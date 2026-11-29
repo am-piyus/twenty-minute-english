@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Twenty Minute English</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3046D6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
@@ -74,6 +80,16 @@ textarea{min-height:120px;resize:vertical}
 .nav .btn{padding:12px 16px;font-size:.95rem}
 ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
 ol.plan li.now{font-weight:700;color:var(--accent)}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.acct button{font:inherit;color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline}
+.hcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.hcard h3{margin:0;font-size:17px}
+.miss{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.miss p{margin:2px 0}
+.lesson{border-left:3px solid var(--accent);padding-left:12px}
+.lesson p{margin:2px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips .on{background:var(--accent);color:var(--on-accent)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
 .modal .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
 </style>
@@ -420,6 +436,7 @@ const where=()=>$("div",{class:"where"},[$("span",{text:"Step "+(S.step+1)+" of 
 function render(){
   document.getElementById("bar").style.width=(S.step/(STEPS-1)*100)+"%";
   const app=document.getElementById("app"); app.replaceChildren();
+  if(S.view==="history"){ history().forEach(x=>app.append(x)); return; }
   if(S.step>1 && !S.who){ S.step=1; }
   if(S.step>3 && !S.topic){ S.step=3; }
   if(S.step>0) app.append(where());
@@ -436,10 +453,79 @@ function countdown(secs, clk, onEnd){ const end=Date.now()+secs*1000;
   const tick=()=>{ const left=Math.max(0,Math.ceil((end-Date.now())/1000)); clk.textContent=fmt(left); if(!left){ clear(); onEnd&&onEnd(); } };
   tick(); timers.push(setInterval(tick,250)); return end; }
 
+/* Google sign-in (Supabase Auth). Optional: the session works without it. Signing in picks your
+   name for you and opens Past sessions. Only Piyus's and Archita's emails are let in (english_members). */
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, detectSessionInUrl:true, flowType:"pkce"}}) : null;
+const ME = {user:null, who:null, ready:false};
+async function refreshMe(){
+  if(!sb){ ME.ready=true; return; }
+  try{ const {data:{session}} = await sb.auth.getSession(); ME.user = session ? session.user : null; ME.who = null;
+    if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; } }catch(e){}
+  ME.ready=true; HIST=null; render();
+}
+if(sb){ sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") setTimeout(refreshMe,0); }); refreshMe(); }
+const signIn=()=>sb && sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:location.origin+location.pathname}});
+const signOut=async()=>{ if(sb) await sb.auth.signOut(); };
+function account(){
+  if(!sb) return $("p",{class:"small",text:"Sign-in needs the internet. The session works without it."});
+  if(!ME.ready) return $("p",{class:"small",text:" "});
+  if(!ME.user) return $("button",{class:"btn line",on:{click:signIn}},"Sign in with Google");
+  const name = ME.who ? NAMES[ME.who] : "This account is not on the list";
+  return $("div",{class:"acct"},[$("span",{text:"Signed in: "+name}), $("button",{on:{click:signOut}},"Sign out")]);
+}
+
+/* What each day taught. Public: the rules are the same for everyone. */
+const LESSONS = [
+  {day:1, title:"Finished time takes the simple past", rule:"Yesterday, last year, in 2019: simple past. Since, for, ever, up to now: has/have.", yes:"I finished my PCB design last year.", no:"I have finished my PCB design last year."},
+  {day:2, title:"A question starts with the helping verb", rule:"Helping verb, then the subject, then the plain verb.", yes:"How does this sensor work?", no:"How this sensor works?"},
+  {day:3, title:"Join two ideas with who, which or that", rule:"A person takes who. A thing takes that or which. Never what.", yes:"The movie that I watched was good.", no:"The movie what I watched was good."}
+].filter(l=>l.day<=DAY);
+
+/* Past sessions: everyone's finished sessions, newest first, each with its mistakes in words. */
+let HIST=null, HWHO="both";
+const SAME={"Past or present perfect":"Finished time vs has/have","Past or has/have":"Finished time vs has/have","Making questions":"Question order","Helping verb":"Question order"};
+async function loadHist(){
+  const {data,error} = await sb.from("english_sessions").select("who,date,day,topic,concept,result,created_at").order("date",{ascending:false}).order("created_at",{ascending:false});
+  HIST = error ? {error:error.message} : data; if(S.view==="history") render();
+}
+function history(){
+  const back=$("button",{class:"btn line",on:{click:()=>{ S.view=null; persist(); render(); scrollTo({top:0}); }}},"← Back");
+  const out=[$("h2",{text:"Past sessions"}), back, $("h3",{text:"What we have learned"})];
+  LESSONS.slice().reverse().forEach(l=>out.push($("div",{class:"lesson"},[
+    $("p",{},[$("b",{text:"Day "+l.day+": "+l.title})]), $("p",{class:"small",text:l.rule}),
+    $("p",{class:"yes",text:"✓ "+l.yes}), $("p",{class:"no",text:l.no})])));
+  if(!sb||!ME.user){ out.push($("p",{class:"small",text:"Sign in to see your scores and the mistakes from each day."}), account()); return out; }
+  if(!ME.who){ out.push($("p",{class:"small",text:"This Google account is not on the list. Ask Piyus to add it."}), account()); return out; }
+  if(HIST===null){ loadHist(); out.push($("p",{class:"small",text:"Loading…"})); return out; }
+  if(HIST.error){ out.push($("p",{class:"small",text:"Could not load: "+HIST.error})); return out; }
+  const chips=$("div",{class:"chips"}); for(const k of ["both","piyus","archita"]) chips.append($("button",{class:"chip"+(HWHO===k?" on":""),on:{click:()=>{ HWHO=k; render(); }}},k==="both"?"Both":NAMES[k]));
+  out.push($("h3",{text:"Your sessions"}), chips);
+  const rows=HIST.filter(r=>HWHO==="both"||r.who===HWHO);
+  // Mistakes that came back on more than one day, per person.
+  const rep={}; rows.forEach(r=>{ const k=new Set([].concat(r.result.wrong||[],r.result.reviewWrong||[]).map(w=>SAME[w.kind]||w.kind));
+    k.forEach(x=>{ const key=NAMES[r.who]+": "+x; rep[key]=(rep[key]||new Set()).add(r.day); }); });
+  const again=Object.entries(rep).filter(([k,d])=>d.size>1).map(([k,d])=>k+" (days "+[...d].sort().join(", ")+")");
+  if(again.length) out.push($("div",{class:"rule"},[$("p",{},[$("b",{text:"Still coming back: "}),again.join(" · ")])]));
+  if(!rows.length) out.push($("p",{class:"small",text:"No finished sessions yet."}));
+  for(const r of rows){ const x=r.result, card=$("div",{class:"hcard"});
+    const d=new Date(r.date+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    card.append($("h3",{text:"Day "+r.day+" · "+d+" · "+NAMES[r.who]}),
+      $("p",{class:"small",text:r.topic+" · "+(r.concept||"")}),
+      $("p",{class:"small",text:"Questions "+x.score+"/"+x.of+(x.review?" · Own mistakes "+x.review.score+"/"+x.review.of:"")+" · Spoke "+(x.recordingSent?"✓":"✗")}));
+    const miss=(list,label)=>{ if(!list||!list.length) return; card.append($("p",{class:"small"},[$("b",{text:label})]));
+      list.forEach(w=>card.append($("div",{class:"miss"},[$("p",{text:w.q}), $("p",{class:"no",text:"You: "+(w.given||"(blank)")}), $("p",{class:"yes",text:"✓ "+w.right}), $("p",{class:"small",text:w.why})]))); };
+    miss(x.wrong,"Missed today"); miss(x.reviewWrong,"Missed again");
+    if(x.writing) card.append($("p",{class:"small",text:"Wrote: "+x.writing}));
+    out.push(card); }
+  return out;
+}
+
 /* 1 */ function welcome(){ return [
   $("h1",{text:"Welcome"}),
   $("p",{class:"muted",text:"Twenty minutes of English, every day. Day "+DAY+"."}),
-  next("Start",1)]; }
+  $("button",{class:"btn",on:{click:()=>{ if(ME.who){ if(S.who!==ME.who){ const k=fresh(); k.who=ME.who; S=k; } go(2); } else go(1); }}},"Start"),
+  $("button",{class:"btn line",on:{click:()=>{ S.view="history"; persist(); render(); scrollTo({top:0}); }}},"Past sessions"),
+  account()]; }
 
 /* 2 */ function who(){
   const g=$("div",{class:"two"});
@@ -575,6 +661,10 @@ function practice(){
   const set=setFor(S.topic);
   return [$("p",{class:"topic",text:S.topic})].concat(quiz(set,"ans","qi",()=>go(7),()=>go(9))); }
 
+const rightOf=q=>q.t==="mcq"?q.o[q.a]:q.t==="error"?q.fix:q.t==="order"?q.words.join(" "):q.t==="fill"?q.acc[0]:(q.model||"");
+const textOf=q=>q.t==="error"?q.parts.join(" "):q.t==="order"?"Put in order: "+q.words.join(" / "):q.q;
+const mistakes=(set,store)=>set.map((q,i)=>[q,S[store][i]]).filter(([q,a])=>a&&a.ok===false)
+  .map(([q,a])=>({kind:q.kind,q:textOf(q),given:String(a.given).replace(/ \| /g," "),right:rightOf(q),why:q.why}));
 /* What reaches the laptop: the same shape mid-session and at the end; `reached` says how far. */
 function snapshot(){
   const set=S.topic?setFor(S.topic):[], rset=REVIEW3[S.who]||[];
@@ -583,7 +673,8 @@ function snapshot(){
     score:score(set,"ans"),of:Math.max(0,set.length-1),ans:pack(set,"ans"),
     review:{score:score(rset,"rev"),of:rset.length,ans:pack(rset,"rev")},
     skipped:Object.values(S.ans).concat(Object.values(S.rev)).filter(a=>a.ok==="skip").length,
-    writing:(S.ans[set.length-1]||{}).given||"",recordingSent:S.sent,nudges:S.nudges||{shown:0,tried:0}};
+    writing:(S.ans[set.length-1]||{}).given||"",recordingSent:S.sent,nudges:S.nudges||{shown:0,tried:0},
+    wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev")};
 }
 /* Progress is saved whenever a step is left and whenever the page is hidden or closed, so a
    session stopped halfway still arrives (Day 2: Archita's never did). The bucket is insert-only,
@@ -604,13 +695,19 @@ addEventListener("pagehide",saveProgress);
   const status=$("p",{class:"center small",text:"Sending…"});
   const result=snapshot();
   const send=async()=>{ status.textContent="Sending…"; try{ await upload(S.who+"/"+today()+"/"+hm()+"-result.json", new Blob([JSON.stringify(result,null,2)],{type:"application/json"}),"application/json"); status.textContent="Saved ✓"; }catch(e){ status.replaceChildren("Not saved. ",$("button",{class:"chip",on:{click:send}},"Try again")); } };
-  if(S.saved) status.textContent="Saved ✓"; else { S.saved=true; persist(); send(); }
+  const keep=()=>{ const row={who:result.who,date:result.date,day:DAY,topic:result.topic,concept:CONCEPT,result};
+    const ins=sb?sb.from("english_sessions").insert(row).then(r=>{ if(r.error) throw r.error; })
+      :fetch(SB_URL+"/rest/v1/english_sessions",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).then(r=>{ if(!r.ok) throw new Error(r.status); });
+    return ins.then(()=>{ HIST=null; }).catch(()=>{}); };
+  if(S.saved) status.textContent="Saved ✓"; else { S.saved=true; persist(); send(); keep(); }
   return [$("h2",{text:"Done"}), $("div",{class:"clock",text:result.score+"/"+result.of}),
     $("p",{class:"center small",text:"Your mistakes, retried: "+result.review.score+"/"+result.review.of}), status,
     $("button",{class:"btn line",on:{click:()=>{ S=fresh(); S.step=1; S.stamp=today(); persist(); render(); }}},"Next person"),
+    $("button",{class:"btn line",on:{click:()=>{ S.view="history"; persist(); render(); scrollTo({top:0}); }}},"Past sessions"),
     nav(()=>{ S.qi=set.length-1; go(8); },null)]; }
 
 render();
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
 </script>
 </body>
 </html>

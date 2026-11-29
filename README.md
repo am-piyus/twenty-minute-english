@@ -7,3 +7,5 @@ One static page (`index.html`) on GitHub Pages. Recordings and results upload to
 Skipping a step shows a short, kind ask to give it a try; "Skip this time" always works, and how often it was shown and heeded is saved with the result.
 
 Day 3: the rule is who / which / that. Piyus's fix round is his own Day 2 mistakes, Archita's is her Day 1 ones.
+
+**Sign-in, history, install (2026-11-29).** Google sign-in through the Day Note project's Supabase Auth; only emails in `english_members` may create an account (a before-user-created hook). Signing in picks your name and opens *Past sessions*: what each day taught, every finished session with its mistakes in words, and which mistakes keep coming back. Finished sessions are also saved as rows in `english_sessions` (anyone may add, members read). The page installs as an app (manifest, service worker: network first, works offline after one visit).
