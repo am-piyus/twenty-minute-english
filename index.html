@@ -132,7 +132,8 @@ summary{cursor:pointer;font-weight:700;font-size:.92rem;min-height:32px;display:
 <nav id="tabs" class="tabbar" aria-label="Main"></nav>
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
-const DAY=3, CONCEPT="who, which or that: joining two ideas, never what";
+const DAY = new Date().toLocaleDateString("en-CA") >= "2026-11-30" ? 4 : 3;
+const CONCEPT = DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -344,8 +345,8 @@ const PIYUS_FIX = [
   Q("From your speaking","I have watched that film ___.",["more then twice","more than two time","more than twice","more than one times"],2,"Say twice, not two times. And more than, not more then."),
   Q("From your speaking","I want to ___ what I learned today.",["reinforcement","reinforce","reinforcing","reinforced"],1,"After want to, use the plain verb: reinforce. Reinforcement is the noun.")
 ];
-const REVIEW3 = {piyus:PIYUS_FIX, archita:DAY1.constitution.filter(Boolean)};
-const FIXINTRO = {piyus:"Eight mistakes from your Day 2, written and spoken. Try them again.", archita:"The seven you missed on Day 1. You have not retried them yet, so this is the moment."};
+const REVIEW3x = {piyus:PIYUS_FIX, archita:DAY1.constitution.filter(Boolean)};
+const FIXINTRO3 = {piyus:"Eight mistakes from your Day 2, written and spoken. Try them again.", archita:"The seven you missed on Day 1. You have not retried them yet, so this is the moment."};
 
 const WH="Who, which or that";
 const Rq=(q,o,a,why)=>Q(WH,q,o,a,why);
@@ -420,10 +421,60 @@ for(const k of Object.keys(T)){
   const old=T[k].qs, r=R3[k], pp=old.filter(q=>q.kind===PP).slice(-2), mq=old.filter(q=>q.kind==="Making questions");
   T[k].qs=[r[0],r[1],pp[0],r[2],r[3],mq[0],r[4],pp[1]];
 }
+
+/* Day 4 (30 Nov). Rule: a finished story stays in the past. From Piyus's Day 3 speech: a finished
+   trip told as "we enjoy, we feel, we are facing". Fix rounds: Piyus's Day 3 misses, written and
+   spoken; Archita's three most important Day 1 misses (she stopped at seven on Day 3). */
+const PS="A finished story";
+const PIYUS_FIX4 = [
+  Q("From your Day 3","The photos ___ we took in the Himalayas are beautiful.",["what","that","who","where"],1,"A thing takes that or which. Never what."),
+  Q("From your Day 3","I have read this book ___.",["more then twice","more than two times","more than twice","more than one time"],2,"Twice, and more than (not more then)."),
+  Q(PP,"I ___ to Delhi twice.",["went","have been","has been","go"],1,"Twice, up to now, no finished time: have been."),
+  {t:"order",kind:"From your Day 3",words:["The place","where","we stayed","was quiet."],why:"The place where we stayed: the joining part sits right after the place."},
+  Q("From your speaking","What is the ___ of travel?",["mean","meaning","means","meant"],1,"Mean is the verb. The noun is meaning."),
+  Q("From your speaking","My last trip was to Uttarakhand ___ 2026.",["to","in","on","at"],1,"A year takes in: in 2026."),
+  Q("From your speaking","Which is correct?",["We have around a 9 group of people.","We were a group of about nine people.","We are a group of nine people around.","We had around a 9 group of people."],1,"A finished trip: we were. And about nine, not around a 9."),
+  F("From your speaking","On that trip, we ___ (face) a lot of problems.",["faced"],"The trip is finished: faced, not are facing.")
+];
+const D1C=DAY1.constitution;
+const REVIEW4 = {piyus:PIYUS_FIX4, archita:[D1C[0],D1C[10],D1C[4]]};
+const FIXINTRO4 = {piyus:"Eight from your Day 3, written and spoken. Try them again.", archita:"Just three today, the most important ones. One try each."};
+const Pf=(q,acc,why)=>F(PS,q,acc,why||"The story is finished, so the verb is in the past.");
+const Pq=(q,o,a,why)=>Q(PS,q,o,a,why||"The story is finished, so the verb is in the past.");
+const Pe=(parts,a,fix)=>({t:"error",kind:PS,q:"Tap the verb that is wrong.",parts,a,fix,why:"Once the story is in the past, every verb stays in the past."});
+const S4 = {
+"The Constitution":[Pf("Last year our class ___ (visit) the Parliament museum.",["visited"]),Pf("We ___ (see) the first copy of the Constitution there.",["saw"],"see → saw."),
+  Pq("The guide ___ us about Dr Ambedkar, and we listened carefully.",["tells","told","has told","telling"],1),Pe(["On Republic Day","we","watch","the parade on TV."],2,"watched"),Pf("After the visit, I ___ (feel) proud of my country.",["felt"],"feel → felt.")],
+"Engineering":[Pf("Yesterday I ___ (build) a small circuit for my lab.",["built"],"build → built."),Pf("At first it ___ (not work), so I checked every wire.",["did not work","didn't work"],"Past negative: did not + plain verb."),
+  Pq("Then I ___ a loose wire and fixed it.",["find","found","have found","finding"],1),Pe(["In the end","the LED","glows","brightly."],2,"glowed"),Pf("My teacher ___ (give) me full marks.",["gave"],"give → gave.")],
+"Technology":[Pf("Last month I ___ (buy) a new phone.",["bought"],"buy → bought."),Pf("I ___ (set) it up in ten minutes.",["set"],"set → set (it does not change)."),
+  Pq("The next day, it ___ an update.",["downloads","downloaded","has downloaded","download"],1),Pe(["After the update,","the battery","lasts","longer."],2,"lasted"),Pf("I ___ (teach) my mother how to use it.",["taught"],"teach → taught.")],
+"Environment":[Pf("Last Sunday we ___ (go) to the river with our friends.",["went"],"go → went."),Pf("We ___ (pick) up plastic for two hours.",["picked"]),
+  Pq("We ___ twenty bags of waste.",["fill","filled","have filled","filling"],1),Pe(["In the evening,","we","are","very tired but happy."],2,"were"),Pf("A local newspaper ___ (write) about us.",["wrote"],"write → wrote.")],
+"Education":[Pf("In school, I ___ (sit) in the first row.",["sat"],"sit → sat."),Pf("My maths teacher ___ (make) every class fun.",["made"],"make → made."),
+  Pq("One day she ___ us a puzzle instead of homework.",["gives","gave","has given","give"],1),Pe(["I","solve","it","before anyone else."],1,"solved"),Pf("That day I ___ (begin) to love mathematics.",["began"],"begin → began.")],
+"Health":[Pf("Last week I ___ (catch) a cold.",["caught"],"catch → caught."),Pf("I ___ (stay) at home for two days.",["stayed"]),
+  Pq("My mother ___ me hot soup every evening.",["makes","made","has made","making"],1),Pe(["On Friday","I","feel","much better."],2,"felt"),Pf("I ___ (drink) a lot of water all week.",["drank"],"drink → drank.")],
+"Sports":[Pf("Last Saturday our team ___ (play) a cricket match.",["played"]),Pf("I ___ (hit) two fours in the first over.",["hit"],"hit → hit (it does not change)."),
+  Pq("Then the other team ___ three quick wickets.",["takes","took","has taken","take"],1),Pe(["In the last over","we","win","by one run."],2,"won"),Pf("Everyone ___ (run) onto the ground to celebrate.",["ran"],"run → ran.")],
+"Films":[Pf("Last night I ___ (watch) a film with my friends.",["watched"]),Pf("The story ___ (be) about a young engineer.",["was"],"be → was (one story)."),
+  Pq("In the middle, the hero ___ everything.",["loses","lost","has lost","lose"],1),Pe(["At the end,","he","comes","back stronger."],2,"came"),Pf("We ___ (talk) about it all the way home.",["talked"])],
+"Food":[Pf("Yesterday my mother ___ (cook) dalma.",["cooked"]),Pf("I ___ (help) her cut the vegetables.",["helped"]),
+  Pq("We ___ lunch together at two o'clock.",["eat","ate","have eaten","eating"],1),Pe(["After lunch,","I","feel","sleepy."],2,"felt"),Pf("In the evening, we ___ (have) tea with biscuits.",["had"],"have → had.")],
+"Travel":[Pf("Last year we ___ (travel) to Uttarakhand.",["travelled","traveled"]),Pf("We ___ (be) a group of nine friends.",["were"],"be → were (we)."),
+  Pq("On the third day, we ___ the snow for the first time.",["see","saw","have seen","seeing"],1),Pe(["We","enjoy","every moment","of the trip."],1,"enjoyed"),Pf("We ___ (take) almost 200 GB of photos.",["took"],"take → took.")],
+"Social media":[Pf("Last week I ___ (post) a photo of my village.",["posted"]),Pf("It ___ (get) a hundred likes in one day.",["got"],"get → got."),
+  Pq("My cousin ___ it with her friends.",["shares","shared","has shared","share"],1),Pe(["Many people","ask","where","it was."],1,"asked"),Pf("I ___ (reply) to every comment that night.",["replied"],"reply → replied.")],
+"My hometown":[Pf("Last Rath Yatra, I ___ (go) back to my hometown.",["went"],"go → went."),Pf("The streets ___ (be) full of people.",["were"],"be → were (the streets)."),
+  Pq("We ___ the chariot for an hour.",["pull","pulled","have pulled","pulling"],1),Pe(["At night,","my friends and I","eat","street food."],2,"ate"),Pf("I ___ (meet) old school friends after five years.",["met"],"meet → met.")]
+};
+/* Each Day 4 set: 5 on the finished story, 2 revising who/which/that, 1 revising question order, 1 to write. */
+const REVIEW3 = DAY===4?REVIEW4:REVIEW3x, FIXINTRO = DAY===4?FIXINTRO4:FIXINTRO3;
+const Q4={}; for(const k of Object.keys(S4)){ const a=S4[k], r=R3[k]; Q4[k]=[a[0],a[1],r[0],a[2],a[3],r[3],T[k].qs[5],a[4]]; }
 const WMODEL={"The Constitution":"The Constitution is a document that protects every citizen. A citizen who knows it can use it.","Engineering":"An engineer is a person who solves problems. The device that I built last year still works.","Technology":"A smartphone is a device that we use every day. The friend who showed me this app is a programmer.","Environment":"Trees are plants that clean the air. The people who plant them help everyone.","Education":"A good teacher is a person who explains clearly. The subject that I enjoy most is mathematics.","Health":"Sleep is something that the body needs. A doctor who listens carefully can help a lot.","Sports":"Cricket is a game that many people love. The player who scored the most was my friend.","Films":"I watched a film that was very long. The actor who played the hero was excellent.","Food":"Dalma is a dish that I eat at home. My mother, who cooks well, taught me the recipe.","Travel":"Puri is a city that I visited last year. The guide who took us around was very kind.","Social media":"Instagram is an app that many students use. The friend who sent me this reel is funny.","My hometown":"My town has a river that flows nearby. The people who live there are friendly."};
 const TOPICS=Object.keys(T);
-const writeQ=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
-const setFor=topic=>T[topic].qs.concat([writeQ(topic)]);
+const writeQ=topic=>DAY===4?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about one finished day connected to "+topic.toLowerCase()+". Keep every verb in the past.",model:"Last Sunday I went to the market with my mother. We bought fresh vegetables and ate samosas. I felt happy because she laughed all the way home.",why:"Once you say when (last Sunday, yesterday), every verb after it stays in the past."}):({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
+const setFor=topic=>(DAY===4?Q4[topic]:T[topic].qs).concat([writeQ(topic)]);
 const NAMES = {piyus:"Piyus", archita:"Archita"};
 const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix your mistakes","Today's rule","Questions","Done"];
 const STEPS=STEP_NAMES.length;
@@ -563,7 +614,8 @@ function installCard(always){
 const LESSONS = [
   {day:1, title:"Finished time takes the simple past", rule:"Yesterday, last year, in 2019: simple past. Since, for, ever, up to now: has/have.", yes:"I finished my PCB design last year.", no:"I have finished my PCB design last year."},
   {day:2, title:"A question starts with the helping verb", rule:"Helping verb, then the subject, then the plain verb.", yes:"How does this sensor work?", no:"How this sensor works?"},
-  {day:3, title:"Join two ideas with who, which or that", rule:"A person takes who. A thing takes that or which. Never what.", yes:"The movie that I watched was good.", no:"The movie what I watched was good."}
+  {day:3, title:"Join two ideas with who, which or that", rule:"A person takes who. A thing takes that or which. Never what.", yes:"The movie that I watched was good.", no:"The movie what I watched was good."},
+  {day:4, title:"A finished story stays in the past", rule:"Once you say when (last year, yesterday, that day), every verb after it stays in the past.", yes:"Last year we went to Uttarakhand. We enjoyed every moment.", no:"Last year we went to Uttarakhand. We enjoy every moment."}
 ].filter(l=>l.day<=DAY);
 
 /* History: sessions grouped by day, newest first. Scores at a glance; mistakes and writing behind a tap. */
@@ -655,7 +707,7 @@ function meView(){
   return [$("h2",{text:"Who are you?"}), g, $("p",{class:"small",text:"Sign in under You and this step is skipped."})]; }
 
 /* 3 */ function plan(){
-  const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes","Fix your own mistakes","Learn today's rule","Answer 9 questions on your topic"];
+  const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes",(DAY===4&&S.who==="archita"?"Fix 3 of your mistakes":"Fix your own mistakes"),"Learn today's rule","Answer 9 questions on your topic"];
   return [
   $("h2",{text:"Today, "+NAMES[S.who]}),
   $("ol",{class:"plan"},items.map(t=>$("li",{text:t}))),
@@ -723,7 +775,8 @@ function speak(){
     end=countdown(120,clk,()=>{ if(r.state==="recording") r.stop(); });
   }}}, S.sent?"Record again":"Record");
   return [$("h2",{text:"Speak"}), $("p",{class:"topic",text:S.topic}),
-    $("ul",{class:"pts"},T[S.topic].speak.map(t=>$("li",{text:t}))),
+    $("ul",{class:"pts"},(DAY===4?["Tell one finished story about "+S.topic.toLowerCase()+": when it was, where, what happened, how you felt.","Keep every verb in the past: went, had, saw, felt."]:T[S.topic].speak).map(t=>$("li",{text:t}))),
+    DAY===4?$("div",{class:"card"},[$("span",{class:"tag",text:"Stuck? Start like this"}),$("p",{class:"small",text:"Last … I went to … · Then I … · After that we … · In the end I felt …"})]):null,
     clk, mic, status,
     $("button",{class:"btn",on:{click:()=>S.sent?go(6):nudge("speak",()=>go(6))}},"Next: fix your mistakes"),
     nav(()=>go(4),()=>go(6),"speak")]; }
@@ -767,7 +820,18 @@ function quiz(set, store, idx, back, finish){
   const intro=[$("h2",{text:"Fix your mistakes"}),$("p",{class:"small",text:FIXINTRO[S.who]})];
   return intro.concat(quiz(set,"rev","ri",()=>go(5),()=>go(7))); }
 
+/* 8, Day 4 */ function concept4(){
+  const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
+  return [
+    $("h2",{text:"A finished story stays in the past"}),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Once you say when, stay in the past. "}),"Last year, yesterday, that day: every verb after it is past."])]),
+    ex("Last year we went to Uttarakhand. We enjoyed a lot and felt the peak moment.","Last year we went to Uttarakhand. We enjoy a lot and feel the peak moment."),
+    ex("On the trip we faced many problems.","On the trip we are facing many problems."),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Ten you will need: "}),"go → went · have → had · see → saw · feel → felt · take → took · eat → ate · come → came · make → made · get → got · meet → met"])]),
+    $("p",{class:"small",text:"Piyus told his whole Day 3 trip in the present. Say your story again in your head now, every verb in the past."}),
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
 /* 8 */ function concept(){
+  if(DAY===4) return concept4();
   const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
   return [
     $("h2",{text:"Join two ideas: who, which, that"}),
