@@ -74,6 +74,8 @@ textarea{min-height:120px;resize:vertical}
 .nav .btn{padding:12px 16px;font-size:.95rem}
 ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
 ol.plan li.now{font-weight:700;color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
 </style>
 </head>
 <body>
@@ -81,7 +83,7 @@ ol.plan li.now{font-weight:700;color:var(--accent)}
 <main id="app"></main>
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
-const DAY=2, CONCEPT="asking questions: the helping verb before the subject";
+const DAY=3, CONCEPT="who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -137,7 +139,7 @@ engineering: [
   o:["carry out","make","take","give"], a:0,
   why:"You carry out (or do) an experiment. You don't make one."}
 ]};
-const REVIEW = {archita:DAY1.constitution.filter(Boolean), piyus:DAY1.engineering.filter(Boolean)};
+
 
 /* Day 2: the wheel's topic drives the reading points, the speaking prompts and the questions.
    Each topic: 5 on today's rule (questions), 3 revising Day 1's rule (past or has/have), 1 to write. */
@@ -280,11 +282,101 @@ const T = {
   E(["My family","has moved","here","in 2010."],1,"moved","In 2010 is finished: My family moved here in 2010.")],
  w:"Do you miss your hometown? When did you last visit it?"}
 };
+
+/* Day 3. The fix round is each person's own mistakes: Piyus's from Day 2 (written and spoken),
+   Archita's Day 1 ones, which she has not yet retried. Today's rule: who / which / that. */
+const PIYUS_FIX = [
+  F(PP,"We ___ (go) to the cinema last Saturday.",["went"],"Last Saturday is finished: went. (You wrote have on Day 2.)"),
+  E(["That film","has come out","in 2019."],1,"came out","In 2019 is finished: That film came out in 2019."),
+  DAY1.engineering[0],
+  Q("From your speaking","The movie ___ I watched last Saturday was very good.",["what","that","who","where"],1,"For a thing, use that or which. Never what: the movie that I watched."),
+  Q("From your speaking","Hollywood films ___ very popular in India.",["is","are","was being","be"],1,"Films is plural: films are."),
+  F("From your speaking","A good film ___ (improve) your English.",["improves"],"One film, so the verb takes -s: improves."),
+  Q("From your speaking","I have watched that film ___.",["more then twice","more than two time","more than twice","more than one times"],2,"Say twice, not two times. And more than, not more then."),
+  Q("From your speaking","I want to ___ what I learned today.",["reinforcement","reinforce","reinforcing","reinforced"],1,"After want to, use the plain verb: reinforce. Reinforcement is the noun.")
+];
+const REVIEW3 = {piyus:PIYUS_FIX, archita:DAY1.constitution.filter(Boolean)};
+const FIXINTRO = {piyus:"Eight mistakes from your Day 2, written and spoken. Try them again.", archita:"The seven you missed on Day 1. You have not retried them yet, so this is the moment."};
+
+const WH="Who, which or that";
+const Rq=(q,o,a,why)=>Q(WH,q,o,a,why);
+const Rf=(q,why)=>F(WH,q,["that","which"],why);
+const Re=(parts,fix,why)=>E(parts,1,fix,why);
+const Ro=(words,why)=>({t:"order",kind:WH,words,why});
+const WT="A thing takes that or which. A person takes who. Never what.";
+const R3 = {
+"The Constitution":[Rq("The Constitution is a document ___ protects every citizen.",["who","what","that","where"],2,WT),
+  Rq("Dr Ambedkar, ___ chaired the Drafting Committee, is called its chief architect.",["which","who","what","whose"],1,"A person takes who."),
+  Rf("The Preamble is the part ___ states the aims of the Constitution.",WT),
+  Re(["The Article","what","protects life","is Article 21."],"that (or which)",WT),
+  Ro(["The rights","that","we have","are called","Fundamental Rights."],"The rights that we have: that joins the two ideas.")],
+"Engineering":[Rq("An engineer is a person ___ designs and builds things.",["which","who","what","where"],1,"A person takes who."),
+  Rq("The circuit ___ you built yesterday works well.",["what","who","that","where"],2,WT),
+  Rf("A resistor is a part ___ limits the current.",WT),
+  Re(["The sensor","what","measures heat","is very cheap."],"that (or which)",WT),
+  Ro(["The device","that","I use","is a multimeter."],"The device that I use: that joins the two ideas.")],
+"Technology":[Rq("The phone ___ I bought last year is slow now.",["who","that","what","where"],1,WT),
+  Rq("A programmer is someone ___ writes code.",["which","what","who","where"],2,"A person takes who."),
+  Rf("Wi-Fi is a technology ___ connects devices without wires.",WT),
+  Re(["The app","what","I use daily","is free."],"that (or which)",WT),
+  Ro(["The laptop","that","he repairs","belongs to me."],"The laptop that he repairs: that joins the two ideas.")],
+"Environment":[Rq("Plastic is a material ___ stays in the soil for hundreds of years.",["who","which","what","whose"],1,WT),
+  Rq("The volunteers ___ planted the trees were students.",["who","which","what","where"],0,"People take who."),
+  Rf("The river ___ flows through our town is very dirty.",WT),
+  Re(["The tree","what","we planted","has grown."],"that (or which)",WT),
+  Ro(["The bags","that","we collect","are recycled."],"The bags that we collect: that joins the two ideas.")],
+"Education":[Rq("A teacher is a person ___ helps students learn.",["what","which","who","where"],2,"A person takes who."),
+  Rq("The book ___ I read yesterday was very useful.",["that","who","what","whose"],0,WT),
+  Rf("The subject ___ I like most is mathematics.",WT),
+  Re(["The teacher","what","taught us physics","was strict."],"who","A teacher is a person: who."),
+  Ro(["The exam","that","we wrote","was easy."],"The exam that we wrote: that joins the two ideas.")],
+"Health":[Rq("A doctor is a person ___ treats patients.",["which","who","what","where"],1,"A person takes who."),
+  Rq("The medicine ___ the doctor gave me works fast.",["what","who","that","where"],2,WT),
+  Rf("Exercise is something ___ keeps the body strong.",WT),
+  Re(["The food","what","I eat","is healthy."],"that (or which)",WT),
+  Ro(["The people","who","exercise daily","sleep better."],"The people who exercise: people take who.")],
+"Sports":[Rq("A captain is a player ___ leads the team.",["which","what","who","where"],2,"A person takes who."),
+  Rq("The match ___ we watched yesterday was exciting.",["that","who","what","where"],0,WT),
+  Rf("Cricket is a game ___ many Indians love.",WT),
+  Re(["The player","what","scored twice","is my friend."],"who","A player is a person: who."),
+  Ro(["The ball","that","he hit","went out of the ground."],"The ball that he hit: that joins the two ideas.")],
+"Films":[Rq("The movie ___ I watched last Saturday was very good.",["what","that","who","where"],1,WT),
+  Rq("An actor is a person ___ plays a role in a film.",["which","who","what","where"],1,"A person takes who."),
+  Rf("The film ___ won the award was made in Odisha.",WT),
+  Re(["The story","what","I liked","was the ending."],"that (or which)",WT),
+  Ro(["The director","who","made it","is very famous."],"The director who made it: a person takes who.")],
+"Food":[Rq("Pakhala is a dish ___ people eat in summer.",["who","what","which","where"],2,WT),
+  Rq("The cook ___ made this curry is my mother.",["who","which","what","where"],0,"A person takes who."),
+  Rf("The dish ___ I like most is dalma.",WT),
+  Re(["The rice","what","we ate","was cold."],"that (or which)",WT),
+  Ro(["The food","that","she cooks","is always tasty."],"The food that she cooks: that joins the two ideas.")],
+"Travel":[Rq("Puri is a city ___ many tourists visit.",["who","what","that","whose"],2,WT),
+  Rq("The guide ___ showed us the temple spoke Odia.",["which","who","what","where"],1,"A person takes who."),
+  Rf("The train ___ we took was late.",WT),
+  Re(["The hotel","what","we booked","was clean."],"that (or which)",WT),
+  Ro(["The place","where","we stayed","was quiet."],"A place can also take where: the place where we stayed.")],
+"Social media":[Rq("Instagram is an app ___ lets you share photos.",["who","what","which","where"],2,WT),
+  Rq("The friend ___ sent me this reel lives in Delhi.",["who","which","what","where"],0,"A person takes who."),
+  Rf("The video ___ went viral was only ten seconds long.",WT),
+  Re(["The post","what","I shared","got many likes."],"that (or which)",WT),
+  Ro(["The people","who","follow me","are my classmates."],"The people who follow me: people take who.")],
+"My hometown":[Rq("Rourkela is a city ___ has a big steel plant.",["who","what","that","whose"],2,WT),
+  Rq("The people ___ live there are friendly.",["which","who","what","where"],1,"People take who."),
+  Rf("The festival ___ everyone enjoys is Rath Yatra.",WT),
+  Re(["The market","what","is near my house","is always crowded."],"that (or which)",WT),
+  Ro(["The river","that","flows nearby","is the Brahmani."],"The river that flows nearby: that joins the two ideas.")]
+};
+/* Each set: 5 on today's rule, 2 revising finished-time vs has/have, 1 revising question order, 1 to write. */
+for(const k of Object.keys(T)){
+  const old=T[k].qs, r=R3[k], pp=old.filter(q=>q.kind===PP).slice(-2), mq=old.filter(q=>q.kind==="Making questions");
+  T[k].qs=[r[0],r[1],pp[0],r[2],r[3],mq[0],r[4],pp[1]];
+}
+const WMODEL={"The Constitution":"The Constitution is a document that protects every citizen. A citizen who knows it can use it.","Engineering":"An engineer is a person who solves problems. The device that I built last year still works.","Technology":"A smartphone is a device that we use every day. The friend who showed me this app is a programmer.","Environment":"Trees are plants that clean the air. The people who plant them help everyone.","Education":"A good teacher is a person who explains clearly. The subject that I enjoy most is mathematics.","Health":"Sleep is something that the body needs. A doctor who listens carefully can help a lot.","Sports":"Cricket is a game that many people love. The player who scored the most was my friend.","Films":"I watched a film that was very long. The actor who played the hero was excellent.","Food":"Dalma is a dish that I eat at home. My mother, who cooks well, taught me the recipe.","Travel":"Puri is a city that I visited last year. The guide who took us around was very kind.","Social media":"Instagram is an app that many students use. The friend who sent me this reel is funny.","My hometown":"My town has a river that flows nearby. The people who live there are friendly."};
 const TOPICS=Object.keys(T);
-const writeQ=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 questions you would ask someone about "+topic.toLowerCase()+": one with do or does, one with did.",model:T[topic].w,why:"Helping verb first, then the subject, then the plain verb."});
+const writeQ=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
 const setFor=topic=>T[topic].qs.concat([writeQ(topic)]);
 const NAMES = {piyus:"Piyus", archita:"Archita"};
-const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix Day 1","Today's rule","Questions","Done"];
+const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix your mistakes","Today's rule","Questions","Done"];
 const STEPS=STEP_NAMES.length;
 
 const fresh=()=>({step:0, who:null, topic:null, qi:0, ri:0, ans:{}, rev:{}, sent:false, saved:false, stamp:null, snaps:0, lastSnap:null});
@@ -303,9 +395,27 @@ let timers=[]; const clear=()=>{ timers.forEach(clearInterval); timers=[]; };
 function go(n){ clear(); if(rec && rec.state==="recording") rec.stop(); if(n>S.step) saveProgress(); S.step=Math.max(0,Math.min(STEPS-1,n)); S.stamp=today(); persist(); render(); scrollTo({top:0}); }
 const next=(label,n,dis)=>$("button",{class:"btn",disabled:!!dis,on:{click:()=>go(n)}},label);
 /* Back and Skip: the same row on every step after the name. Skip moves on without doing the step. */
-const nav=(back,skip)=>$("div",{class:"nav"},[
+const nav=(back,skip,why)=>$("div",{class:"nav"},[
   $("button",{class:"btn line",disabled:!back,on:{click:back||(()=>{})}},"← Back"),
-  $("button",{class:"btn line",disabled:!skip,on:{click:skip||(()=>{})}},"Skip →")]);
+  $("button",{class:"btn line",disabled:!skip,on:{click:skip?(why?()=>nudge(why,skip):skip):(()=>{})}},"Skip →")]);
+/* A kind ask before a skip, never a block: a little effort now is what makes the next day easier.
+   "Skip this time" always works. How often it was shown and heeded is counted, not judged. */
+const NUDGE={
+  read:"Even one minute of looking at the topic gives you something to say. Try the timer once?",
+  speak:"Your voice is the whole point. Reading and questions fix mistakes, but only speaking shows which ones you make. It can be rough and short. Try it?",
+  fix:"These are your own mistakes, so they teach you more than any new question. One try each?",
+  rule:"This is the one idea of the day, and it takes under a minute. Read it once?",
+  q:"A wrong answer teaches you more than a skipped one. Have a go?"};
+function nudge(why,proceed){
+  S.nudges=S.nudges||{shown:0,tried:0}; S.nudges.shown++; persist();
+  const shut=()=>box.remove();
+  const box=$("div",{class:"modal",role:"dialog","aria-modal":"true"},[$("div",{class:"card"},[
+    $("p",{class:"q",text:"Take a little effort, it makes you better."}),
+    $("p",{class:"small",text:NUDGE[why]||NUDGE.q}),
+    $("button",{class:"btn",on:{click:()=>{ S.nudges.tried++; persist(); shut(); }}},"Okay, I'll try"),
+    $("button",{class:"btn line",on:{click:()=>{ shut(); proceed(); }}},"Skip this time")])]);
+  document.body.append(box); box.querySelector(".btn").focus();
+}
 const where=()=>$("div",{class:"where"},[$("span",{text:"Step "+(S.step+1)+" of "+STEPS+" · "+STEP_NAMES[S.step]}),$("span",{text:S.who?NAMES[S.who]+(S.topic?" · "+S.topic:""):""})]);
 function render(){
   document.getElementById("bar").style.width=(S.step/(STEPS-1)*100)+"%";
@@ -337,7 +447,7 @@ function countdown(secs, clk, onEnd){ const end=Date.now()+secs*1000;
   return [$("h2",{text:"Who are you?"}), g, nav(()=>go(0),null)]; }
 
 /* 3 */ function plan(){
-  const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes","Fix your Day 1 mistakes","Learn today's rule","Answer 9 questions on your topic"];
+  const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes","Fix your own mistakes","Learn today's rule","Answer 9 questions on your topic"];
   return [
   $("h2",{text:"Today, "+NAMES[S.who]}),
   $("ol",{class:"plan"},items.map(t=>$("li",{text:t}))),
@@ -380,7 +490,7 @@ function countdown(secs, clk, onEnd){ const end=Date.now()+secs*1000;
   return [$("h2",{text:"Read and explore"}), $("p",{class:"topic",text:S.topic}),
     $("p",{class:"small",text:"Search it, or just think. Find something to say about:"}),
     $("ul",{class:"pts"},T[S.topic].read.map(t=>$("li",{text:t}))),
-    clk, b, next("Next: speak",5), nav(()=>go(3),()=>go(5))]; }
+    clk, b, next("Next: speak",5), nav(()=>go(3),()=>go(5),"read")]; }
 
 /* 6 */ let rec=null;
 function speak(){
@@ -406,7 +516,9 @@ function speak(){
   }}}, S.sent?"Record again":"Record");
   return [$("h2",{text:"Speak"}), $("p",{class:"topic",text:S.topic}),
     $("ul",{class:"pts"},T[S.topic].speak.map(t=>$("li",{text:t}))),
-    clk, mic, status, next("Next: fix Day 1",6), nav(()=>go(4),()=>go(6))]; }
+    clk, mic, status,
+    $("button",{class:"btn",on:{click:()=>S.sent?go(6):nudge("speak",()=>go(6))}},"Next: fix your mistakes"),
+    nav(()=>go(4),()=>go(6),"speak")]; }
 
 /* A round of questions, shared by Fix Day 1 and the topic questions. */
 function quiz(set, store, idx, back, finish){
@@ -438,25 +550,25 @@ function quiz(set, store, idx, back, finish){
   const last=i===set.length-1;
   out.push($("button",{class:"btn",disabled:!a,on:{click:()=>{ if(last) finish(); else move(1); }}},last?"Finish":"Next"));
   out.push(nav(()=>{ if(i>0) move(-1); else back(); },
-               ()=>{ if(!a){ S[store][i]={given:"",ok:"skip"}; persist(); } if(last) finish(); else move(1); }));
+               ()=>{ const doSkip=()=>{ S[store][i]={given:"",ok:"skip"}; persist(); if(last) finish(); else move(1); };
+                     if(a){ if(last) finish(); else move(1); } else nudge(store==="rev"?"fix":"q",doSkip); }));
   return out; }
 
 /* 7 */ function fix(){
-  const set=REVIEW[S.who];
-  const intro=[$("h2",{text:"Fix Day 1"}),$("p",{class:"small",text:"The "+set.length+" you got wrong on Day 1. Try them again."})];
+  const set=REVIEW3[S.who];
+  const intro=[$("h2",{text:"Fix your mistakes"}),$("p",{class:"small",text:FIXINTRO[S.who]})];
   return intro.concat(quiz(set,"rev","ri",()=>go(5),()=>go(7))); }
 
 /* 8 */ function concept(){
   const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
   return [
-    $("h2",{text:"How to ask a question"}),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"The helping verb goes before the subject. "}),"do, does, did, is, are, was, have, has"])]),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"After do, does or did, the verb stays plain. "}),"Did you go? never Did you went? Does it work? never Does it works?"])]),
-    ex("How does this sensor work?","How this sensor works?"),
-    ex("When was the Constitution adopted?","When the Constitution was adopted?"),
-    ex("What did you eat today?","What did you ate today?"),
-    $("p",{class:"small",text:"Both of you got this wrong on Day 1, and both got “has adopted / have finished” wrong too. Those come back in the questions."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW[S.who].length-1); go(6); },()=>go(8))]; }
+    $("h2",{text:"Join two ideas: who, which, that"}),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"A person takes who. "}),"The teacher who taught us was strict."])]),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"A thing takes that or which. Never what. "}),"The movie that I watched was good."])]),
+    ex("I watched a film that was very long.  (I watched a film. It was very long.)","I watched a film what was very long."),
+    ex("The friend who sent me this lives in Delhi.","The friend what sent me this lives in Delhi."),
+    $("p",{class:"small",text:"One long sentence sounds better than two short ones, so use it when you speak. Two old rules come back in the questions: a finished time takes the simple past (I went last Saturday), and a question starts with the helping verb."}),
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
 
 /* 9 */ function score(set,store){ let n=0; set.forEach((q,i)=>{ if(S[store][i]&&S[store][i].ok===true) n++; }); return n; }
 function practice(){
@@ -465,13 +577,13 @@ function practice(){
 
 /* What reaches the laptop: the same shape mid-session and at the end; `reached` says how far. */
 function snapshot(){
-  const set=S.topic?setFor(S.topic):[], rset=REVIEW[S.who]||[];
+  const set=S.topic?setFor(S.topic):[], rset=REVIEW3[S.who]||[];
   const pack=(qs,store)=>qs.map((q,i)=>{ const a=S[store][i]; return a?[a.given, a.ok===true?1:(a.ok===false?0:null)]:null; });
   return {who:S.who,date:today(),day:DAY,topic:S.topic,concept:CONCEPT,reached:STEP_NAMES[S.step],
     score:score(set,"ans"),of:Math.max(0,set.length-1),ans:pack(set,"ans"),
     review:{score:score(rset,"rev"),of:rset.length,ans:pack(rset,"rev")},
     skipped:Object.values(S.ans).concat(Object.values(S.rev)).filter(a=>a.ok==="skip").length,
-    writing:(S.ans[set.length-1]||{}).given||"",recordingSent:S.sent};
+    writing:(S.ans[set.length-1]||{}).given||"",recordingSent:S.sent,nudges:S.nudges||{shown:0,tried:0}};
 }
 /* Progress is saved whenever a step is left and whenever the page is hidden or closed, so a
    session stopped halfway still arrives (Day 2: Archita's never did). The bucket is insert-only,
@@ -494,7 +606,7 @@ addEventListener("pagehide",saveProgress);
   const send=async()=>{ status.textContent="Sending…"; try{ await upload(S.who+"/"+today()+"/"+hm()+"-result.json", new Blob([JSON.stringify(result,null,2)],{type:"application/json"}),"application/json"); status.textContent="Saved ✓"; }catch(e){ status.replaceChildren("Not saved. ",$("button",{class:"chip",on:{click:send}},"Try again")); } };
   if(S.saved) status.textContent="Saved ✓"; else { S.saved=true; persist(); send(); }
   return [$("h2",{text:"Done"}), $("div",{class:"clock",text:result.score+"/"+result.of}),
-    $("p",{class:"center small",text:"Fix Day 1: "+result.review.score+"/"+result.review.of}), status,
+    $("p",{class:"center small",text:"Your mistakes, retried: "+result.review.score+"/"+result.review.of}), status,
     $("button",{class:"btn line",on:{click:()=>{ S=fresh(); S.step=1; S.stamp=today(); persist(); render(); }}},"Next person"),
     nav(()=>{ S.qi=set.length-1; go(8); },null)]; }
 
