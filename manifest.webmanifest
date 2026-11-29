@@ -1,11 +1,13 @@
 {
-  "name": "Twenty Minute English",
-  "short_name": "English 20",
+  "id": "./",
+  "name": "English Quest",
+  "short_name": "English Quest",
   "description": "Twenty minutes of spoken English a day, for two.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FAFAFB",
+  "orientation": "portrait",
+  "background_color": "#111217",
   "theme_color": "#3046D6",
   "icons": [
     {
@@ -23,6 +25,17 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://am-piyus.github.io/twenty-minute-english/manifest.webmanifest"
     }
   ]
 }

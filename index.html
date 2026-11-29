@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Twenty Minute English</title>
+<title>English Quest</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3046D6">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -90,6 +91,37 @@ ol.plan li.now{font-weight:700;color:var(--accent)}
 .lesson p{margin:2px 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips .on{background:var(--accent);color:var(--on-accent)}
+/* Shell: brand row, a bottom bar on the four main screens, hidden inside a session. */
+.brand{display:flex;align-items:center;gap:10px;font:700 1.05rem/1 var(--display)}
+.brand svg{width:30px;height:30px;flex:none}
+body.hasnav main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body:not(.inflow) .bar{display:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
+  display:none;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+body.hasnav .tabbar{display:grid}
+.tabbar button{all:unset;cursor:pointer;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.75rem;color:var(--muted)}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button[aria-current="page"]{color:var(--accent);font-weight:700}
+.tabbar button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px;display:flex;flex-direction:column;gap:12px}
+.tag{align-self:flex-start;font-size:.78rem;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px}
+.install{border:1px solid var(--accent);border-radius:16px;background:var(--soft);padding:16px;display:flex;flex-direction:column;gap:10px}
+.install .row{display:flex;gap:12px;align-items:flex-start}
+.install svg{width:40px;height:40px;flex:none}
+.link{all:unset;cursor:pointer;color:var(--accent);font-size:.9rem;padding:8px 0;align-self:flex-start;text-decoration:underline}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.stat b{display:block;font:700 1.3rem/1.1 var(--display)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.pill.good{color:var(--good);border-color:var(--good)} .pill.bad{color:var(--bad);border-color:var(--bad)}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:700;font-size:.92rem;min-height:32px;display:flex;align-items:center}
+.dayhead{font:700 1.05rem/1.2 var(--display);margin-top:8px}
+.exit{all:unset;cursor:pointer;font-size:1.2rem;line-height:1;padding:10px;margin:-10px}
+.fade{animation:fade .22s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
 .modal .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
 </style>
@@ -97,6 +129,7 @@ ol.plan li.now{font-weight:700;color:var(--accent)}
 <body>
 <div class="bar"><i id="bar" style="width:0"></i></div>
 <main id="app"></main>
+<nav id="tabs" class="tabbar" aria-label="Main"></nav>
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
 const DAY=3, CONCEPT="who, which or that: joining two ideas, never what";
@@ -395,7 +428,7 @@ const NAMES = {piyus:"Piyus", archita:"Archita"};
 const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix your mistakes","Today's rule","Questions","Done"];
 const STEPS=STEP_NAMES.length;
 
-const fresh=()=>({step:0, who:null, topic:null, qi:0, ri:0, ans:{}, rev:{}, sent:false, saved:false, stamp:null, snaps:0, lastSnap:null});
+const fresh=()=>({tab:"today", maxStep:0, step:0, who:null, topic:null, qi:0, ri:0, ans:{}, rev:{}, sent:false, saved:false, stamp:null, snaps:0, lastSnap:null});
 let S=fresh();
 const KEY="tme3";
 const persist=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
@@ -408,7 +441,14 @@ const $=(t,a={},k=[])=>{ const e=document.createElement(t); for(const [x,v] of O
 const norm=s=>String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").trim();
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let timers=[]; const clear=()=>{ timers.forEach(clearInterval); timers=[]; };
-function go(n){ clear(); if(rec && rec.state==="recording") rec.stop(); if(n>S.step) saveProgress(); S.step=Math.max(0,Math.min(STEPS-1,n)); S.stamp=today(); persist(); render(); scrollTo({top:0}); }
+function go(n){ clear(); if(rec && rec.state==="recording") rec.stop(); if(n>S.step) saveProgress();
+  n=Math.max(0,Math.min(STEPS-1,n)); if(n!==S.step) window.history.pushState({tab:"today",step:n},"");
+  S.tab="today"; S.step=n; if(n<STEPS-1) S.maxStep=Math.max(S.maxStep||0,n); S.stamp=today(); persist(); render(); scrollTo({top:0}); }
+function setTab(t){ clear(); if(rec && rec.state==="recording") rec.stop();
+  if(t!==S.tab) window.history.pushState({tab:t,step:S.step},""); S.tab=t; persist(); render(); scrollTo({top:0}); }
+/* The phone's back button walks back through tabs and steps, never out of the app by surprise. */
+addEventListener("popstate",e=>{ const st=e.state||{tab:"today",step:0}; clear(); if(rec && rec.state==="recording") rec.stop();
+  S.tab=st.tab||"today"; if(typeof st.step==="number") S.step=st.step; persist(); render(); });
 const next=(label,n,dis)=>$("button",{class:"btn",disabled:!!dis,on:{click:()=>go(n)}},label);
 /* Back and Skip: the same row on every step after the name. Skip moves on without doing the step. */
 const nav=(back,skip,why)=>$("div",{class:"nav"},[
@@ -432,15 +472,34 @@ function nudge(why,proceed){
     $("button",{class:"btn line",on:{click:()=>{ shut(); proceed(); }}},"Skip this time")])]);
   document.body.append(box); box.querySelector(".btn").focus();
 }
-const where=()=>$("div",{class:"where"},[$("span",{text:"Step "+(S.step+1)+" of "+STEPS+" · "+STEP_NAMES[S.step]}),$("span",{text:S.who?NAMES[S.who]+(S.topic?" · "+S.topic:""):""})]);
+const where=()=>$("div",{class:"where"},[
+  $("button",{class:"exit","aria-label":"Leave the session (progress is kept)",on:{click:()=>go(0)}},"✕"),
+  $("span",{text:"Step "+S.step+" of "+(STEPS-2)+" · "+STEP_NAMES[S.step]}),$("span",{text:S.who?NAMES[S.who]+(S.topic?" · "+S.topic:""):""})]);
+/* Icons: drawn for what each tab means. Today = speaking, History = time going back, Rules = a book, You = a person. */
+const ICON={
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-4 4v-4a3 3 0 0 1-2-3z"/></svg>',
+ history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>',
+ rules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>',
+ me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
+/* The logo: a speech bubble (speaking) holding a four-point star (the quest). Same drawing as the app icon. */
+const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#3046D6"/><path d="M21 13h22a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H29l-9 8v-8.5A9 9 0 0 1 12 34V22a9 9 0 0 1 9-9z" fill="#fff"/><path d="M32 18.5l2.6 6.4 6.4 2.6-6.4 2.6L32 36.5l-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#3046D6"/></svg>';
+const svg=h=>{ const t=document.createElement("span"); t.innerHTML=h; return t.firstChild; };
+const brand=()=>$("div",{class:"brand"},[svg(LOGO),$("span",{text:"English Quest"})]);
+const TABS=[["today","Today"],["history","History"],["rules","Rules"],["me","You"]];
+let lastKey="";
 function render(){
-  document.getElementById("bar").style.width=(S.step/(STEPS-1)*100)+"%";
+  const inFlow = S.tab==="today" && S.step>0 && S.step<STEPS-1;
+  document.body.classList.toggle("inflow", inFlow); document.body.classList.toggle("hasnav", !inFlow);
+  document.getElementById("bar").style.width=(Math.max(0,S.step-1)/(STEPS-2)*100)+"%";
   const app=document.getElementById("app"); app.replaceChildren();
-  if(S.view==="history"){ pastView().forEach(x=>app.append(x)); return; }
-  if(S.step>1 && !S.who){ S.step=1; }
-  if(S.step>3 && !S.topic){ S.step=3; }
-  if(S.step>0) app.append(where());
-  [welcome,who,plan,wheel,read,speak,fix,concept,practice,done][S.step]().forEach(x=>app.append(x));
+  const key=S.tab+":"+S.step; if(key!==lastKey){ app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade"); lastKey=key; }
+  const bar=document.getElementById("tabs"); bar.replaceChildren(...TABS.map(([id,label])=>{
+    const b=$("button",{"aria-current":S.tab===id?"page":false,on:{click:()=>{ if(id==="today" && S.tab==="today" && S.step===STEPS-1) go(0); else setTab(id); }}},[svg(ICON[id]),$("span",{text:label})]); return b; }));
+  let view;
+  if(S.tab==="history") view=pastView(); else if(S.tab==="rules") view=rulesView(); else if(S.tab==="me") view=meView();
+  else { if(S.step>1 && !S.who){ S.step=1; } if(S.step>3 && !S.topic){ S.step=3; }
+    view=(inFlow?[where()]:[]).concat([welcome,who,plan,wheel,read,speak,fix,concept,practice,done][S.step]()); }
+  view.forEach(x=>x&&app.append(x));
 }
 
 async function upload(path, blob, type){
@@ -478,6 +537,28 @@ function account(){
   return $("div",{class:"acct"},[$("span",{text:"Signed in: "+name}), $("button",{on:{click:signOut}},"Sign out")]);
 }
 
+/* Installed or not. Inside the installed app, display-mode is standalone. In the browser, Chrome on
+   Android can say whether this same app is installed (getInstalledRelatedApps); otherwise we ask once a day. */
+const installedHere=()=>matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+let PROMPT=null, ELSEWHERE=false;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); PROMPT=e; render(); });
+addEventListener("appinstalled",()=>{ PROMPT=null; ELSEWHERE=true; render(); });
+if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a=>{ if(a&&a.length){ ELSEWHERE=true; render(); } }).catch(()=>{});
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function installCard(always){
+  if(installedHere()) return null;
+  if(!always && localStorage.getItem("tme-install-later")===today()) return null;
+  if(ELSEWHERE) return $("div",{class:"install"},[$("div",{class:"row"},[svg(LOGO),$("div",{},[
+    $("p",{class:"q",text:"English Quest is installed"}),$("p",{class:"small",text:"Open it from your home screen. It works better there than in the browser."})])])]);
+  const how=PROMPT?null:(IOS?"In Safari, tap Share, then Add to Home Screen.":"Open the browser menu ⋮, then Install app (or Add to Home screen).");
+  return $("div",{class:"install"},[
+    $("div",{class:"row"},[svg(LOGO),$("div",{},[$("p",{class:"q",text:"Please install English Quest as an app"}),
+      $("p",{class:"small",text:"It opens from your home screen, full screen, and keeps working without internet."})])]),
+    how?$("p",{class:"small",text:how}):null,
+    PROMPT?$("button",{class:"btn",on:{click:async()=>{ PROMPT.prompt(); try{ await PROMPT.userChoice; }catch(e){} PROMPT=null; render(); }}},"Install"):null,
+    always?null:$("button",{class:"link",on:{click:()=>{ localStorage.setItem("tme-install-later",today()); render(); }}},"Not now")]);
+}
+
 /* What each day taught. Public: the rules are the same for everyone. */
 const LESSONS = [
   {day:1, title:"Finished time takes the simple past", rule:"Yesterday, last year, in 2019: simple past. Since, for, ever, up to now: has/have.", yes:"I finished my PCB design last year.", no:"I have finished my PCB design last year."},
@@ -485,56 +566,93 @@ const LESSONS = [
   {day:3, title:"Join two ideas with who, which or that", rule:"A person takes who. A thing takes that or which. Never what.", yes:"The movie that I watched was good.", no:"The movie what I watched was good."}
 ].filter(l=>l.day<=DAY);
 
-/* Past sessions: everyone's finished sessions, newest first, each with its mistakes in words. */
-let HIST=null, HWHO="both";
+/* History: sessions grouped by day, newest first. Scores at a glance; mistakes and writing behind a tap. */
+let HIST=null, HWHO="both", HLOAD=false;
 const SAME={"Past or present perfect":"Finished time vs has/have","Past or has/have":"Finished time vs has/have","Making questions":"Question order","Helping verb":"Question order"};
 async function loadHist(){
+  if(HLOAD||!sb) return; HLOAD=true;
   const {data,error} = await sb.from("english_sessions").select("who,date,day,topic,concept,result,created_at").order("date",{ascending:false}).order("created_at",{ascending:false});
-  HIST = error ? {error:error.message} : data; if(S.view==="history") render();
+  HIST = error ? {error:error.message} : data; HLOAD=false; render();
 }
+const shortDate=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const pill=(t,c)=>$("span",{class:"pill"+(c?" "+c:""),text:t});
+function signInFirst(msg){ return [$("p",{class:"small",text:msg}), account()]; }
 function pastView(){
-  const back=$("button",{class:"btn line",on:{click:()=>{ S.view=null; persist(); render(); scrollTo({top:0}); }}},"← Back");
-  const out=[$("h2",{text:"Past sessions"}), back, $("h3",{text:"What we have learned"})];
-  LESSONS.slice().reverse().forEach(l=>out.push($("div",{class:"lesson"},[
-    $("p",{},[$("b",{text:"Day "+l.day+": "+l.title})]), $("p",{class:"small",text:l.rule}),
-    $("p",{class:"yes",text:"✓ "+l.yes}), $("p",{class:"no",text:l.no})])));
-  if(!sb||!ME.user){ out.push($("p",{class:"small",text:"Sign in to see your scores and the mistakes from each day."}), account()); return out; }
-  if(!ME.who){ out.push($("p",{class:"small",text:"This Google account is not on the list. Ask Piyus to add it."}), account()); return out; }
+  const out=[brand(), $("h2",{text:"History"})];
+  if(!sb||!ME.user) return out.concat(signInFirst("Sign in to see your sessions and the mistakes from each day. The rules are in Rules."));
+  if(!ME.who) return out.concat(signInFirst("This Google account is not on the list. Ask Piyus to add it."));
   if(HIST===null){ loadHist(); out.push($("p",{class:"small",text:"Loading…"})); return out; }
   if(HIST.error){ out.push($("p",{class:"small",text:"Could not load: "+HIST.error})); return out; }
-  const chips=$("div",{class:"chips"}); for(const k of ["both","piyus","archita"]) chips.append($("button",{class:"chip"+(HWHO===k?" on":""),on:{click:()=>{ HWHO=k; render(); }}},k==="both"?"Both":NAMES[k]));
-  out.push($("h3",{text:"Your sessions"}), chips);
+  const stats=$("div",{class:"stats"});
+  for(const w of ["piyus","archita"]){ const mine=HIST.filter(r=>r.who===w), last=mine[0];
+    stats.append($("div",{class:"stat"},[$("span",{class:"small",text:NAMES[w]}),$("b",{text:mine.length+(mine.length===1?" session":" sessions")}),
+      $("span",{class:"small",text:last?"Last: Day "+last.day+", "+last.result.score+"/"+last.result.of:"None yet"})])); }
+  const chips=$("div",{class:"chips"}); for(const k of ["both","piyus","archita"]) chips.append($("button",{class:"chip"+(HWHO===k?" on":""),"aria-pressed":HWHO===k?"true":"false",on:{click:()=>{ HWHO=k; render(); }}},k==="both"?"Both":NAMES[k]));
+  out.push(stats, chips);
   const rows=HIST.filter(r=>HWHO==="both"||r.who===HWHO);
-  // Mistakes that came back on more than one day, per person.
-  const rep={}; rows.forEach(r=>{ const k=new Set([].concat(r.result.wrong||[],r.result.reviewWrong||[]).map(w=>SAME[w.kind]||w.kind));
-    k.forEach(x=>{ const key=NAMES[r.who]+": "+x; rep[key]=(rep[key]||new Set()).add(r.day); }); });
+  const rep={}; rows.forEach(r=>{ new Set([].concat(r.result.wrong||[],r.result.reviewWrong||[]).map(w=>SAME[w.kind]||w.kind))
+    .forEach(x=>{ const key=NAMES[r.who]+": "+x; (rep[key]=rep[key]||new Set()).add(r.day); }); });
   const again=Object.entries(rep).filter(([k,d])=>d.size>1).map(([k,d])=>k+" (days "+[...d].sort().join(", ")+")");
-  if(again.length) out.push($("div",{class:"rule"},[$("p",{},[$("b",{text:"Still coming back: "}),again.join(" · ")])]));
-  if(!rows.length) out.push($("p",{class:"small",text:"No finished sessions yet."}));
-  for(const r of rows){ const x=r.result, card=$("div",{class:"hcard"});
-    const d=new Date(r.date+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
-    card.append($("h3",{text:"Day "+r.day+" · "+d+" · "+NAMES[r.who]}),
-      $("p",{class:"small",text:r.topic+" · "+(r.concept||"")}),
-      $("p",{class:"small",text:"Questions "+x.score+"/"+x.of+(x.review?" · Own mistakes "+x.review.score+"/"+x.review.of:"")+" · Spoke "+(x.recordingSent?"✓":"✗")}));
-    const miss=(list,label)=>{ if(!list||!list.length) return; card.append($("p",{class:"small"},[$("b",{text:label})]));
-      list.forEach(w=>card.append($("div",{class:"miss"},[$("p",{text:w.q}), $("p",{class:"no",text:"You: "+(w.given||"(blank)")}), $("p",{class:"yes",text:"✓ "+w.right}), $("p",{class:"small",text:w.why})]))); };
-    miss(x.wrong,"Missed today"); miss(x.reviewWrong,"Missed again");
-    if(x.writing) card.append($("p",{class:"small",text:"Wrote: "+x.writing}));
-    out.push(card); }
+  if(again.length) out.push($("div",{class:"card"},[$("span",{class:"tag",text:"Still coming back"}),$("p",{class:"small",text:again.join(" · ")})]));
+  if(!rows.length){ out.push($("p",{class:"small",text:"No finished sessions yet."})); return out; }
+  const days=[...new Set(rows.map(r=>r.day))].sort((a,b)=>b-a);
+  for(const d of days){ const l=LESSONS.find(x=>x.day===d);
+    out.push($("p",{class:"dayhead",text:"Day "+d+(l?" · "+l.title:"")}));
+    for(const r of rows.filter(x=>x.day===d)){ const x=r.result, miss=[].concat(x.wrong||[],x.reviewWrong||[]);
+      const card=$("div",{class:"card"},[
+        $("div",{class:"where"},[$("b",{text:NAMES[r.who]}),$("span",{text:shortDate(r.date)+" · "+r.topic})]),
+        $("div",{class:"pills"},[pill("Questions "+x.score+"/"+x.of, x.score>=x.of*0.75?"good":""),
+          x.review?pill("Own mistakes "+x.review.score+"/"+x.review.of, x.review.score>=x.review.of*0.75?"good":""):null,
+          pill(x.recordingSent?"Spoke ✓":"Did not speak", x.recordingSent?"good":"bad")])]);
+      if(miss.length){ const det=$("details",{},[$("summary",{text:miss.length+(miss.length===1?" mistake":" mistakes")})]);
+        miss.forEach(w=>det.append($("div",{class:"miss"},[$("p",{text:w.q}),$("p",{class:"no",text:"You: "+(w.given||"(blank)")}),$("p",{class:"yes",text:"✓ "+w.right}),$("p",{class:"small",text:w.why})])));
+        card.append(det); }
+      if(x.writing) card.append($("details",{},[$("summary",{text:"What you wrote"}),$("p",{class:"small",text:x.writing})]));
+      out.push(card); } }
+  return out;
+}
+function rulesView(){
+  const out=[brand(), $("h2",{text:"Rules"}), $("p",{class:"small",text:"One rule a day. Newest first."})];
+  LESSONS.slice().reverse().forEach(l=>out.push($("div",{class:"card"},[
+    $("span",{class:"tag",text:"Day "+l.day+(l.day===DAY?" · today":"")}), $("p",{class:"q",text:l.title}), $("p",{class:"small",text:l.rule}),
+    $("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+l.yes}),$("p",{class:"no",text:l.no})])])));
+  return out;
+}
+function meView(){
+  const out=[brand(), $("h2",{text:ME.who?NAMES[ME.who]:"You"})];
+  out.push($("div",{class:"card"},[$("p",{class:"q",text:"Account"}), account()]));
+  const ic=installCard(true);
+  out.push(ic||$("div",{class:"card"},[$("p",{class:"q",text:"App"}),$("p",{class:"small",text:"Installed ✓ You are using English Quest as an app."})]));
+  out.push($("p",{class:"small",text:"Day "+DAY+" · trial week 24–30 Nov"}));
   return out;
 }
 
-/* 1 */ function welcome(){ return [
-  $("h1",{text:"Welcome"}),
-  $("p",{class:"muted",text:"Twenty minutes of English, every day. Day "+DAY+"."}),
-  $("button",{class:"btn",on:{click:()=>{ if(ME.who){ if(S.who!==ME.who){ const k=fresh(); k.who=ME.who; S=k; } go(2); } else go(1); }}},"Start"),
-  $("button",{class:"btn line",on:{click:()=>{ S.view="history"; persist(); render(); scrollTo({top:0}); }}},"Past sessions"),
-  account()]; }
+/* 1 */ function welcome(){
+  const start=()=>{ if(ME.who){ if(S.who!==ME.who){ const k=fresh(); k.who=ME.who; S=k; } go(2); } else go(1); };
+  const l=LESSONS.find(x=>x.day===DAY);
+  if(ME.who && HIST===null) loadHist();
+  const rows=Array.isArray(HIST)?HIST.filter(r=>r.date===today()):[];
+  const mineDone=ME.who?rows.find(r=>r.who===ME.who):(S.saved?{result:snapshot()}:null);
+  const resume=!mineDone && S.who && !S.saved && (S.maxStep||0)>1;
+  const card=$("div",{class:"card"},[$("span",{class:"tag",text:"Day "+DAY+" · today's rule"}),$("p",{class:"q",text:l?l.title:CONCEPT}),
+    $("p",{class:"small",text:"About 20 minutes: spin a topic, read, speak, fix your mistakes, 9 questions."})]);
+  if(mineDone){ const x=mineDone.result;
+    card.append($("div",{class:"pills"},[pill("Done today ✓","good"),pill("Questions "+x.score+"/"+x.of),x.review?pill("Own mistakes "+x.review.score+"/"+x.review.of):null]),
+      $("button",{class:"btn",on:{click:()=>setTab("history")}},"See today's mistakes"),
+      $("button",{class:"link",on:{click:()=>{ const k=fresh(); k.who=ME.who||S.who; S=k; go(2); }}},"Practise again")); }
+  else if(resume){ card.append($("button",{class:"btn",on:{click:()=>go(Math.min(S.maxStep,STEPS-2))}},"Continue: "+STEP_NAMES[Math.min(S.maxStep,STEPS-2)]),
+      $("button",{class:"link",on:{click:()=>{ const k=fresh(); k.who=S.who; S=k; go(2); }}},"Start over")); }
+  else card.append($("button",{class:"btn",on:{click:start}},"Start"));
+  const out=[brand(), installCard(false), $("h1",{text:ME.who?"Hi, "+NAMES[ME.who]:"Hi"}), card];
+  if(ME.who && Array.isArray(HIST)){ const other=ME.who==="piyus"?"archita":"piyus", o=rows.find(r=>r.who===other);
+    out.push($("p",{class:"small",text:NAMES[other]+(o?": done today ✓ "+o.result.score+"/"+o.result.of:": not yet today")})); }
+  if(!ME.user && sb && ME.ready) out.push($("p",{class:"small",text:"Sign in under You to keep your history."}));
+  return out; }
 
 /* 2 */ function who(){
   const g=$("div",{class:"two"});
   for(const id of ["piyus","archita"]) g.append($("button",{class:"name",on:{click:()=>{ if(S.who!==id){ const k=fresh(); k.who=id; S=k; } go(2); }}},NAMES[id]));
-  return [$("h2",{text:"Who are you?"}), g, nav(()=>go(0),null)]; }
+  return [$("h2",{text:"Who are you?"}), g, $("p",{class:"small",text:"Sign in under You and this step is skipped."})]; }
 
 /* 3 */ function plan(){
   const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes","Fix your own mistakes","Learn today's rule","Answer 9 questions on your topic"];
@@ -702,14 +820,15 @@ addEventListener("pagehide",saveProgress);
   const keep=()=>{ const row={who:result.who,date:result.date,day:DAY,topic:result.topic,concept:CONCEPT,result};
     const ins=sb?sb.from("english_sessions").insert(row).then(r=>{ if(r.error) throw r.error; })
       :fetch(SB_URL+"/rest/v1/english_sessions",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).then(r=>{ if(!r.ok) throw new Error(r.status); });
-    return ins.then(()=>{ HIST=null; }).catch(()=>{}); };
+    return ins.then(()=>{ HIST=null; render(); }).catch(()=>{}); };
   if(S.saved) status.textContent="Saved ✓"; else { S.saved=true; persist(); send(); keep(); }
-  return [$("h2",{text:"Done"}), $("div",{class:"clock",text:result.score+"/"+result.of}),
+  return [$("h2",{text:"Done for today"}), $("div",{class:"clock",text:result.score+"/"+result.of}),
     $("p",{class:"center small",text:"Your mistakes, retried: "+result.review.score+"/"+result.review.of}), status,
-    $("button",{class:"btn line",on:{click:()=>{ S=fresh(); S.step=1; S.stamp=today(); persist(); render(); }}},"Next person"),
-    $("button",{class:"btn line",on:{click:()=>{ S.view="history"; persist(); render(); scrollTo({top:0}); }}},"Past sessions"),
+    $("button",{class:"btn",on:{click:()=>setTab("history")}},"See your mistakes"),
+    $("button",{class:"btn line",on:{click:()=>{ S=fresh(); S.stamp=today(); go(1); }}},"Next person on this phone"),
     nav(()=>{ S.qi=set.length-1; go(8); },null)]; }
 
+window.history.replaceState({tab:S.tab||"today",step:S.step},"");
 render();
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
 </script>
