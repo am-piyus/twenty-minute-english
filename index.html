@@ -436,7 +436,7 @@ const where=()=>$("div",{class:"where"},[$("span",{text:"Step "+(S.step+1)+" of 
 function render(){
   document.getElementById("bar").style.width=(S.step/(STEPS-1)*100)+"%";
   const app=document.getElementById("app"); app.replaceChildren();
-  if(S.view==="history"){ history().forEach(x=>app.append(x)); return; }
+  if(S.view==="history"){ pastView().forEach(x=>app.append(x)); return; }
   if(S.step>1 && !S.who){ S.step=1; }
   if(S.step>3 && !S.topic){ S.step=3; }
   if(S.step>0) app.append(where());
@@ -457,6 +457,9 @@ function countdown(secs, clk, onEnd){ const end=Date.now()+secs*1000;
    name for you and opens Past sessions. Only Piyus's and Archita's emails are let in (english_members). */
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, detectSessionInUrl:true, flowType:"pkce"}}) : null;
 const ME = {user:null, who:null, ready:false};
+/* A failed sign-in comes back with ?error_description=… (or in the #hash). Show it once, then tidy the URL. */
+{ const q=new URLSearchParams(location.search+"&"+location.hash.slice(1)); const d=q.get("error_description");
+  if(d){ ME.err=d.replace(/\+/g," "); window.history.replaceState(null,"",location.pathname); } }
 async function refreshMe(){
   if(!sb){ ME.ready=true; return; }
   try{ const {data:{session}} = await sb.auth.getSession(); ME.user = session ? session.user : null; ME.who = null;
@@ -469,7 +472,8 @@ const signOut=async()=>{ if(sb) await sb.auth.signOut(); };
 function account(){
   if(!sb) return $("p",{class:"small",text:"Sign-in needs the internet. The session works without it."});
   if(!ME.ready) return $("p",{class:"small",text:" "});
-  if(!ME.user) return $("button",{class:"btn line",on:{click:signIn}},"Sign in with Google");
+  if(!ME.user) return $("div",{style:"display:flex;flex-direction:column;gap:10px"},[ ME.err?$("p",{class:"small no",text:"Sign-in failed: "+ME.err}):null,
+    $("button",{class:"btn line",on:{click:signIn}},"Sign in with Google")]);
   const name = ME.who ? NAMES[ME.who] : "This account is not on the list";
   return $("div",{class:"acct"},[$("span",{text:"Signed in: "+name}), $("button",{on:{click:signOut}},"Sign out")]);
 }
@@ -488,7 +492,7 @@ async function loadHist(){
   const {data,error} = await sb.from("english_sessions").select("who,date,day,topic,concept,result,created_at").order("date",{ascending:false}).order("created_at",{ascending:false});
   HIST = error ? {error:error.message} : data; if(S.view==="history") render();
 }
-function history(){
+function pastView(){
   const back=$("button",{class:"btn line",on:{click:()=>{ S.view=null; persist(); render(); scrollTo({top:0}); }}},"← Back");
   const out=[$("h2",{text:"Past sessions"}), back, $("h3",{text:"What we have learned"})];
   LESSONS.slice().reverse().forEach(l=>out.push($("div",{class:"lesson"},[
