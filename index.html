@@ -132,8 +132,9 @@ summary{cursor:pointer;font-weight:700;font-size:.92rem;min-height:32px;display:
 <nav id="tabs" class="tabbar" aria-label="Main"></nav>
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
-const DAY = new Date().toLocaleDateString("en-CA") >= "2026-11-30" ? 4 : 3;
-const CONCEPT = DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+const TODAY0 = new Date().toLocaleDateString("en-CA");
+const DAY = TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
+const CONCEPT = DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -469,12 +470,61 @@ const S4 = {
   Pq("We ___ the chariot for an hour.",["pull","pulled","have pulled","pulling"],1),Pe(["At night,","my friends and I","eat","street food."],2,"ate"),Pf("I ___ (meet) old school friends after five years.",["met"],"meet → met.")]
 };
 /* Each Day 4 set: 5 on the finished story, 2 revising who/which/that, 1 revising question order, 1 to write. */
-const REVIEW3 = DAY===4?REVIEW4:REVIEW3x, FIXINTRO = DAY===4?FIXINTRO4:FIXINTRO3;
 const Q4={}; for(const k of Object.keys(S4)){ const a=S4[k], r=R3[k]; Q4[k]=[a[0],a[1],r[0],a[2],a[3],r[3],T[k].qs[5],a[4]]; }
+
+/* Day 5 (1 Dec). Rule: he, she, it + -s. Piyus's most frequent unfixed mistake in speech: Day 1
+   "each have", Day 2 "improve" for improves, Day 4 "my sister bake", "the way she prepare". Fix
+   rounds: Piyus's Day 4 misses and speech; Archita's three, still not retried (no Day 4 at all). */
+const TS="He, she, it + s";
+const PIYUS_FIX5 = [
+  Q("From your Day 4","The dinner ___ I ate was not so good.",["what","that","who","where"],1,"A thing takes that or which, never what. You wrote it right yourself on Day 4: the dinner that I took."),
+  Q("From your Day 4","Which is correct?",["We had around a 9 group of people.","We were a group of about nine people.","We are a group of nine people around.","We have around a 9 group of people."],1,"We were a group of about nine people. Missed twice now, say it aloud once."),
+  F("From your speaking","The water ___ (evaporate) and bakes the dough.",["evaporates"],"Not will be evaporate: the water evaporates."),
+  Q("From your speaking","Put whatever ___ on it.",["what we can see","we have","what we have","whatever we have"],1,"Whatever already means anything that: whatever we have."),
+  F("From your writing","Yesterday I ___ (try) to explain it in the audio.",["tried"],"Finished: tried, not try."),
+  Q("From your writing","I ___ the timer.",["miss calculate","miscalculated","miss calculated","miscalculating"],1,"One word, and past: miscalculated."),
+  Q("From your writing","It was a funny ___.",["instance","incident","impressing","incidence"],1,"A funny thing that happened is an incident."),
+  Q("From your speaking","I love the way she ___ food.",["prepare","prepares","preparing","is prepare"],1,"She takes -s: she prepares.")
+];
+const REVIEW5 = {piyus:PIYUS_FIX5, archita:[D1C[0],D1C[10],D1C[4]]};
+const FIXINTRO5 = {piyus:"Eight from your Day 4: the quiz, your speaking and your writing.", archita:"The same three, still waiting. One try each, then you are through."};
+const Tf=(q,acc,why)=>F(TS,q,acc,why||"He, she, it, or one thing: the verb takes -s.");
+const Tq=(q,o,a,why)=>Q(TS,q,o,a,why||"He, she, it, or one thing: the verb takes -s.");
+const Te=(parts,a,fix,why)=>({t:"error",kind:TS,q:"Tap the verb that is wrong.",parts,a,fix,why:why||"One person or thing: the verb takes -s."});
+const NEG="She, he, it: does not + plain verb.";
+const S5 = {
+"The Constitution":[Tf("The President ___ (sign) every new law.",["signs"]),Tf("The Constitution ___ (protect) every citizen.",["protects"]),
+  Tq("The Supreme Court ___ the Constitution.",["protect","protects","protecting","are protecting"],1),Te(["The Preamble","begin","with","We, the people."],1,"begins"),Tf("She ___ (not know) her Fundamental Duties.",["doesn't know","does not know"],NEG)],
+"Engineering":[Tf("My father ___ (repair) motors in his shop.",["repairs"]),Tf("This sensor ___ (measure) heat.",["measures"]),
+  Tq("The motor ___ when the battery is low.",["stop","stops","stopping","are stop"],1),Te(["An engineer","solve","problems","every day."],1,"solves"),Tf("___ this circuit work?",["does"],"A question about it: Does it work? Work stays plain.")],
+"Technology":[Tf("My phone ___ (charge) in one hour.",["charges"]),Tf("My brother ___ (watch) videos on his laptop.",["watches"],"After ch, sh, s, x, o add -es: watches."),
+  Tq("This app ___ my steps.",["count","counts","counting","are count"],1),Te(["The laptop","run","fast","after the update."],1,"runs"),Tf("She ___ (not use) Instagram.",["doesn't use","does not use"],NEG)],
+"Environment":[Tf("The river ___ (flow) past our college.",["flows"]),Tf("My mother ___ (carry) a cloth bag to the market.",["carries"],"Consonant + y: carries."),
+  Tq("A tree ___ the air clean.",["keep","keeps","keeping","are keeping"],1),Te(["Plastic","stay","in the soil","for years."],1,"stays"),Tf("Our town ___ (not recycle) much.",["doesn't recycle","does not recycle"],NEG)],
+"Education":[Tf("Our teacher ___ (explain) every step.",["explains"]),Tf("My sister ___ (study) late at night.",["studies"],"Consonant + y: studies."),
+  Tq("The class ___ at nine o'clock.",["start","starts","starting","are start"],1),Te(["She","teach","Political Science","at the college."],1,"teaches"),Tf("He ___ (not like) exams.",["doesn't like","does not like"],NEG)],
+"Health":[Tf("My grandfather ___ (walk) every morning.",["walks"]),Tf("Sleep ___ (help) the brain.",["helps"]),
+  Tq("The doctor ___ me to drink more water.",["tell","tells","telling","are telling"],1),Te(["She","eat","fruit","every day."],1,"eats"),Tf("He ___ (not smoke).",["doesn't smoke","does not smoke"],NEG)],
+"Sports":[Tf("Virat ___ (practise) for hours every day.",["practises","practices"]),Tf("Our coach ___ (watch) every match.",["watches"],"After ch add -es: watches."),
+  Tq("The team ___ on Sundays.",["train","trains","training","are train"],1,"The team is one group: trains."),Te(["My friend","play","football","after college."],1,"plays"),Tf("___ she play any sport?",["does"],"A question about she: Does she play…?")],
+"Films":[Tf("My sister ___ (love) Odia films.",["loves"]),Tf("The hero ___ (fight) for his village.",["fights"]),
+  Tq("The film ___ at 6 p.m.",["start","starts","starting","are start"],1),Te(["He","watch","a movie","every Sunday."],1,"watches"),Tf("She ___ (not watch) horror films.",["doesn't watch","does not watch"],NEG)],
+"Food":[Tf("My sister ___ (bake) delicious food at home.",["bakes"],"Your Day 4 speech: my sister bake → bakes."),Tf("She ___ (make) pizza on a pan.",["makes"]),
+  Tq("My mother ___ dalma every Sunday.",["cook","cooks","cooking","are cook"],1),Te(["The water","evaporate","and","bakes the dough."],1,"evaporates"),Tf("He ___ (not eat) meat.",["doesn't eat","does not eat"],NEG)],
+"Travel":[Tf("The train ___ (leave) at 7 a.m.",["leaves"]),Tf("My uncle ___ (drive) a bus to Puri.",["drives"]),
+  Tq("This road ___ to the temple.",["go","goes","going","are go"],1,"go → goes."),Te(["The guide","speak","three","languages."],1,"speaks"),Tf("___ the bus stop here?",["does"],"A question about it: Does the bus stop…?")],
+"Social media":[Tf("My friend ___ (post) a reel every day.",["posts"]),Tf("Instagram ___ (show) you more of what you like.",["shows"]),
+  Tq("He ___ on his phone for hours.",["scroll","scrolls","scrolling","are scroll"],1),Te(["She","reply","to","every comment."],1,"replies"),Tf("My father ___ (not have) Instagram.",["doesn't have","does not have"],NEG)],
+"My hometown":[Tf("My town ___ (have) a big market.",["has"],"have → has with he, she, it."),Tf("The festival ___ (bring) everyone together.",["brings"]),
+  Tq("My grandmother ___ near the temple.",["live","lives","living","are live"],1),Te(["The river","flow","through","the town."],1,"flows"),Tf("It ___ (rain) a lot in July.",["rains"])]
+};
+/* Each Day 5 set: 5 on he/she/it + s, 2 revising the finished story, 1 revising who/which/that, 1 to write. */
+const REVIEW3 = DAY===5?REVIEW5:DAY===4?REVIEW4:REVIEW3x, FIXINTRO = DAY===5?FIXINTRO5:DAY===4?FIXINTRO4:FIXINTRO3;
+const Q5={}; for(const k of Object.keys(S5)){ const a=S5[k], b=S4[k], r=R3[k]; Q5[k]=[a[0],a[1],b[2],a[2],a[3],r[0],b[3],a[4]]; }
 const WMODEL={"The Constitution":"The Constitution is a document that protects every citizen. A citizen who knows it can use it.","Engineering":"An engineer is a person who solves problems. The device that I built last year still works.","Technology":"A smartphone is a device that we use every day. The friend who showed me this app is a programmer.","Environment":"Trees are plants that clean the air. The people who plant them help everyone.","Education":"A good teacher is a person who explains clearly. The subject that I enjoy most is mathematics.","Health":"Sleep is something that the body needs. A doctor who listens carefully can help a lot.","Sports":"Cricket is a game that many people love. The player who scored the most was my friend.","Films":"I watched a film that was very long. The actor who played the hero was excellent.","Food":"Dalma is a dish that I eat at home. My mother, who cooks well, taught me the recipe.","Travel":"Puri is a city that I visited last year. The guide who took us around was very kind.","Social media":"Instagram is an app that many students use. The friend who sent me this reel is funny.","My hometown":"My town has a river that flows nearby. The people who live there are friendly."};
 const TOPICS=Object.keys(T);
-const writeQ=topic=>DAY===4?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about one finished day connected to "+topic.toLowerCase()+". Keep every verb in the past.",model:"Last Sunday I went to the market with my mother. We bought fresh vegetables and ate samosas. I felt happy because she laughed all the way home.",why:"Once you say when (last Sunday, yesterday), every verb after it stays in the past."}):({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
-const setFor=topic=>(DAY===4?Q4[topic]:T[topic].qs).concat([writeQ(topic)]);
+const writeQ=topic=>DAY===5?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about someone you know and "+topic.toLowerCase()+": what he or she does every day.",model:"My sister bakes bread every Sunday. She works at a bank and comes home at six. She doesn't like spicy food.",why:"He, she, it: the verb takes -s. Does not + plain verb."}):DAY===4?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about one finished day connected to "+topic.toLowerCase()+". Keep every verb in the past.",model:"Last Sunday I went to the market with my mother. We bought fresh vegetables and ate samosas. I felt happy because she laughed all the way home.",why:"Once you say when (last Sunday, yesterday), every verb after it stays in the past."}):({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
+const setFor=topic=>(DAY===5?Q5[topic]:DAY===4?Q4[topic]:T[topic].qs).concat([writeQ(topic)]);
 const NAMES = {piyus:"Piyus", archita:"Archita"};
 const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix your mistakes","Today's rule","Questions","Done"];
 const STEPS=STEP_NAMES.length;
@@ -615,7 +665,8 @@ const LESSONS = [
   {day:1, title:"Finished time takes the simple past", rule:"Yesterday, last year, in 2019: simple past. Since, for, ever, up to now: has/have.", yes:"I finished my PCB design last year.", no:"I have finished my PCB design last year."},
   {day:2, title:"A question starts with the helping verb", rule:"Helping verb, then the subject, then the plain verb.", yes:"How does this sensor work?", no:"How this sensor works?"},
   {day:3, title:"Join two ideas with who, which or that", rule:"A person takes who. A thing takes that or which. Never what.", yes:"The movie that I watched was good.", no:"The movie what I watched was good."},
-  {day:4, title:"A finished story stays in the past", rule:"Once you say when (last year, yesterday, that day), every verb after it stays in the past.", yes:"Last year we went to Uttarakhand. We enjoyed every moment.", no:"Last year we went to Uttarakhand. We enjoy every moment."}
+  {day:4, title:"A finished story stays in the past", rule:"Once you say when (last year, yesterday, that day), every verb after it stays in the past.", yes:"Last year we went to Uttarakhand. We enjoyed every moment.", no:"Last year we went to Uttarakhand. We enjoy every moment."},
+  {day:5, title:"He, she, it: the verb takes -s", rule:"One person or one thing doing something regularly: add -s. In a negative or a question, does carries it.", yes:"My sister bakes pizza on a pan.", no:"My sister bake pizza on a pan."}
 ].filter(l=>l.day<=DAY);
 
 /* History: sessions grouped by day, newest first. Scores at a glance; mistakes and writing behind a tap. */
@@ -707,7 +758,7 @@ function meView(){
   return [$("h2",{text:"Who are you?"}), g, $("p",{class:"small",text:"Sign in under You and this step is skipped."})]; }
 
 /* 3 */ function plan(){
-  const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes",(DAY===4&&S.who==="archita"?"Fix 3 of your mistakes":"Fix your own mistakes"),"Learn today's rule","Answer 9 questions on your topic"];
+  const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes",(DAY>=4&&S.who==="archita"?"Fix 3 of your mistakes":"Fix your own mistakes"),"Learn today's rule","Answer 9 questions on your topic"];
   return [
   $("h2",{text:"Today, "+NAMES[S.who]}),
   $("ol",{class:"plan"},items.map(t=>$("li",{text:t}))),
@@ -746,8 +797,9 @@ function meView(){
 
 /* 5 */ function read(){
   const clk=$("div",{class:"clock",text:"3:00"});
-  const b=$("button",{class:"btn line",on:{click:()=>{ clear(); b.textContent="Restart"; countdown(180,clk); }}},"Start 3 minutes");
+  const b=$("button",{class:"btn line",on:{click:()=>{ clear(); b.textContent="Restart reading time"; countdown(180,clk); }}},"Start 3 minutes of reading");
   return [$("h2",{text:"Read and explore"}), $("p",{class:"topic",text:S.topic}),
+    $("div",{class:"card"},[$("span",{class:"tag",text:"Silent: nothing is recorded here"}),$("p",{class:"small",text:"Read or think for 3 minutes. You speak on the next step, where the red button records."})]),
     $("p",{class:"small",text:"Search it, or just think. Find something to say about:"}),
     $("ul",{class:"pts"},T[S.topic].read.map(t=>$("li",{text:t}))),
     clk, b, next("Next: speak",5), nav(()=>go(3),()=>go(5),"read")]; }
@@ -775,8 +827,8 @@ function speak(){
     end=countdown(120,clk,()=>{ if(r.state==="recording") r.stop(); });
   }}}, S.sent?"Record again":"Record");
   return [$("h2",{text:"Speak"}), $("p",{class:"topic",text:S.topic}),
-    $("ul",{class:"pts"},(DAY===4?["Tell one finished story about "+S.topic.toLowerCase()+": when it was, where, what happened, how you felt.","Keep every verb in the past: went, had, saw, felt."]:T[S.topic].speak).map(t=>$("li",{text:t}))),
-    DAY===4?$("div",{class:"card"},[$("span",{class:"tag",text:"Stuck? Start like this"}),$("p",{class:"small",text:"Last … I went to … · Then I … · After that we … · In the end I felt …"})]):null,
+    $("ul",{class:"pts"},(DAY===5?["Describe someone close to you and "+S.topic.toLowerCase()+": what he or she does every day.","Every he or she verb takes -s: she cooks, he works, it opens."]:DAY===4?["Tell one finished story about "+S.topic.toLowerCase()+": when it was, where, what happened, how you felt.","Keep every verb in the past: went, had, saw, felt."]:T[S.topic].speak).map(t=>$("li",{text:t}))),
+    DAY>=4?$("div",{class:"card"},[$("span",{class:"tag",text:"Stuck? Start like this"}),$("p",{class:"small",text:DAY===5?"My sister … every morning. · She works … · She likes … · She doesn't …":"Last … I went to … · Then I … · After that we … · In the end I felt …"})]):null,
     clk, mic, status,
     $("button",{class:"btn",on:{click:()=>S.sent?go(6):nudge("speak",()=>go(6))}},"Next: fix your mistakes"),
     nav(()=>go(4),()=>go(6),"speak")]; }
@@ -830,7 +882,19 @@ function quiz(set, store, idx, back, finish){
     $("div",{class:"rule"},[$("p",{},[$("b",{text:"Ten you will need: "}),"go → went · have → had · see → saw · feel → felt · take → took · eat → ate · come → came · make → made · get → got · meet → met"])]),
     $("p",{class:"small",text:"Piyus told his whole Day 3 trip in the present. Say your story again in your head now, every verb in the past."}),
     next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
+/* 8, Day 5 */ function concept5(){
+  const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
+  return [
+    $("h2",{text:"He, she, it: the verb takes -s"}),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"One person or one thing, doing it regularly: add -s. "}),"she bakes, he works, it opens, my sister cooks, the team trains."])]),
+    ex("My sister bakes delicious food.","My sister bake delicious food."),
+    ex("I love the way she prepares it.","I love the way she prepare it."),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Does carries the -s, so the verb stays plain. "}),"She doesn't eat meat. Does it work? Never: she doesn't eats, does it works."])]),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Spelling: "}),"watch → watches · go → goes · study → studies · have → has"])]),
+    $("p",{class:"small",text:"Your Day 4 speech had this four times. Say one sentence about your sister now, out loud, with the -s."}),
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
 /* 8 */ function concept(){
+  if(DAY===5) return concept5();
   if(DAY===4) return concept4();
   const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
   return [
