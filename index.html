@@ -48,6 +48,8 @@ p{margin:0}
 .name{all:unset;cursor:pointer;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:34px 10px;font:700 1.4rem/1 var(--display)}
 .name:hover{border-color:var(--accent)}
 ol.plan{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.clock.over{color:var(--good)}
+.good{color:var(--good)}
 .clock{font:700 4.2rem/1 var(--display);font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.02em}
 .topic{font:700 1.5rem/1.2 var(--display);text-align:center}
 .wheel{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:0 auto;max-width:100%}
@@ -807,16 +809,19 @@ function meView(){
 /* 6 */ let rec=null;
 function speak(){
   const clk=$("div",{class:"clock",text:"2:00"});
-  const status=$("p",{class:"center small",text:S.sent?"Recording sent ✓":"Speak close to the phone, in a quiet room."});
+  const status=$("p",{class:"center small",text:S.sent?"Recording sent ✓":"Speak close to the phone, in a quiet room. Two minutes is the goal; you can go past it."});
+  const extra=$("p",{class:"center small good",text:S.extraSecs?"You spoke "+fmt(S.extraSecs)+" beyond the 2 minutes. Extra speaking is extra practice ✓":""});
   const mic=$("button",{class:"mic",on:{click:async()=>{
     if(rec && rec.state==="recording"){ rec.stop(); return; }
     let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ status.textContent="Allow the microphone to record."; return; }
     const mime=["audio/webm","audio/mp4","audio/ogg"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
     const chunks=[]; const r=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); rec=r;
-    let end=0;
-    r.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); if(end && Date.now()>=end && r.state==="recording") r.stop(); };
+    const t0=Date.now(), CAP=600000;
+    r.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); if(Date.now()-t0>=CAP && r.state==="recording") r.stop(); };
     r.onstop=async()=>{
       clear(); stream.getTracks().forEach(t=>t.stop()); mic.classList.remove("on"); mic.textContent="Record again";
+      const secs=Math.round((Date.now()-t0)/1000); S.spokeSecs=secs; S.extraSecs=Math.max(0,secs-120); persist();
+      if(S.extraSecs) extra.textContent="You spoke "+fmt(S.extraSecs)+" beyond the 2 minutes. Extra speaking is extra practice ✓";
       const type=(r.mimeType||mime||"audio/webm").split(";")[0];
       const blob=new Blob(chunks,{type}); const ext={"audio/mp4":"m4a","audio/ogg":"ogg"}[type]||"webm";
       const path=S.who+"/"+today()+"/"+hm()+"-speaking."+ext;
@@ -824,12 +829,14 @@ function speak(){
       send();
     };
     r.start(1000); mic.classList.add("on"); mic.textContent="Stop";
-    end=countdown(120,clk,()=>{ if(r.state==="recording") r.stop(); });
+    countdown(120,clk,()=>{ if(r.state!=="recording") return;
+      clk.classList.add("over"); extra.textContent="Time's up, and you can keep going. Every extra second counts ✓";
+      const up=()=>{ clk.textContent="+"+fmt(Math.floor((Date.now()-t0)/1000)-120); }; up(); timers.push(setInterval(up,250)); });
   }}}, S.sent?"Record again":"Record");
   return [$("h2",{text:"Speak"}), $("p",{class:"topic",text:S.topic}),
     $("ul",{class:"pts"},(DAY===5?["Describe someone close to you and "+S.topic.toLowerCase()+": what he or she does every day.","Every he or she verb takes -s: she cooks, he works, it opens."]:DAY===4?["Tell one finished story about "+S.topic.toLowerCase()+": when it was, where, what happened, how you felt.","Keep every verb in the past: went, had, saw, felt."]:T[S.topic].speak).map(t=>$("li",{text:t}))),
     DAY>=4?$("div",{class:"card"},[$("span",{class:"tag",text:"Stuck? Start like this"}),$("p",{class:"small",text:DAY===5?"My sister … every morning. · She works … · She likes … · She doesn't …":"Last … I went to … · Then I … · After that we … · In the end I felt …"})]):null,
-    clk, mic, status,
+    clk, mic, extra, status,
     $("button",{class:"btn",on:{click:()=>S.sent?go(6):nudge("speak",()=>go(6))}},"Next: fix your mistakes"),
     nav(()=>go(4),()=>go(6),"speak")]; }
 
@@ -923,7 +930,7 @@ function snapshot(){
     score:score(set,"ans"),of:Math.max(0,set.length-1),ans:pack(set,"ans"),
     review:{score:score(rset,"rev"),of:rset.length,ans:pack(rset,"rev")},
     skipped:Object.values(S.ans).concat(Object.values(S.rev)).filter(a=>a.ok==="skip").length,
-    writing:(S.ans[set.length-1]||{}).given||"",recordingSent:S.sent,nudges:S.nudges||{shown:0,tried:0},
+    writing:(S.ans[set.length-1]||{}).given||"",recordingSent:S.sent,spokeSecs:S.spokeSecs||0,extraSecs:S.extraSecs||0,nudges:S.nudges||{shown:0,tried:0},
     wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev")};
 }
 /* Progress is saved whenever a step is left and whenever the page is hidden or closed, so a
