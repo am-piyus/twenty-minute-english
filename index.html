@@ -135,8 +135,8 @@ summary{cursor:pointer;font-weight:700;font-size:.92rem;min-height:32px;display:
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
 const TODAY0 = new Date().toLocaleDateString("en-CA");
-const DAY = TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
-const CONCEPT = DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+const DAY = TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
+const CONCEPT = DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -521,12 +521,63 @@ const S5 = {
   Tq("My grandmother ___ near the temple.",["live","lives","living","are live"],1),Te(["The river","flow","through","the town."],1,"flows"),Tf("It ___ (rain) a lot in July.",["rains"])]
 };
 /* Each Day 5 set: 5 on he/she/it + s, 2 revising the finished story, 1 revising who/which/that, 1 to write. */
-const REVIEW3 = DAY===5?REVIEW5:DAY===4?REVIEW4:REVIEW3x, FIXINTRO = DAY===5?FIXINTRO5:DAY===4?FIXINTRO4:FIXINTRO3;
 const Q5={}; for(const k of Object.keys(S5)){ const a=S5[k], b=S4[k], r=R3[k]; Q5[k]=[a[0],a[1],b[2],a[2],a[3],r[0],b[3],a[4]]; }
+
+/* Day 6 (2 Dec). Rule: the time word picks the verb. Days 4 and 5 joined: every day → she makes,
+   last week → she made. Why: on Day 5 Piyus had the -s right in the quiz and dropped it twice when
+   speaking (my mother have, she also need), and the page itself blurred the two: the Health
+   revision "My mother ___ me hot soup every evening" lost its story, so his "makes" was marked wrong
+   when it was right. Fix rounds: Piyus's Day 5 misses and speech; Archita's three, still waiting. */
+const TW="The time word picks the verb";
+const PIYUS_FIX6 = [
+  F("From your Day 5","He ___ (not smoke).",["doesn't smoke","does not smoke"],"You wrote does. Does carries the -s, then not + the plain verb: doesn't smoke."),
+  Q("From your Day 5","Last week I caught a cold. My mother ___ me hot soup every evening.",["makes","made","has made","making"],1,"Last week is finished, so even every evening stays past: made. Without last week, makes was right: Day 5's question was unfair to you."),
+  F("From your Day 4, again","Yesterday I ___ (try) to explain it in the audio.",["tried"],"Tried (try → tried). Tired means sleepy. Missed twice: say it aloud, tried."),
+  Q("From your Day 4, again","It was a funny ___.",["incidence","incident","instance","accident"],1,"Something that happened: an incident. Incidence is a rate (the incidence of a disease). Missed twice."),
+  F("From your Day 4, again","I ___ (miscalculate) the timer.",["miscalculated"],"One word, past: miscalculated. Missed twice."),
+  Q("From your speaking","My mother also ___ health issues.",["have","has","having","is have"],1,"Your Day 5 speech: my mother have. One person: has."),
+  F("From your speaking","She also ___ (need) to take care of her body.",["needs"],"Your Day 5 speech: she also need. She: needs."),
+  Q("From your speaking","___ yourself comes first; then you can help others.",["Help","Helping","To helping","Helped"],1,"An action as the subject takes -ing: helping yourself comes first.")
+];
+const REVIEW6 = {piyus:PIYUS_FIX6, archita:[D1C[0],D1C[10],D1C[4]]};
+const FIXINTRO6 = {piyus:"Eight from your Day 5: the quiz, your speaking, and three you have now missed twice.", archita:"The same three, still waiting. One try each, then you are through."};
+const Kf=(q,acc,why)=>F(TW,q,acc,why);
+const Kq=(q,o,a,why)=>Q(TW,q,o,a,why);
+const Ke=(parts,a,fix,why)=>({t:"error",kind:TW,q:"Tap the verb that is wrong.",parts,a,fix,why});
+const NOW="Every day, usually, always: now-time. He, she, it takes -s.", THEN="A finished time (yesterday, last week, in 2019): the past.";
+const S6 = {
+"The Constitution":[Kf("Every year, India ___ (celebrate) Republic Day on 26 January.",["celebrates"],NOW),Kf("In 1950, India ___ (become) a republic.",["became"],THEN+" become → became."),
+  Kq("Last year the President ___ a new law.",["signs","signed","has sign","sign"],1,THEN),Ke(["Yesterday","the Parliament","passes","a new bill."],2,"passed",THEN),Kf("The Supreme Court ___ (sit) in New Delhi.",["sits"],NOW)],
+"Engineering":[Kf("My father usually ___ (repair) motors in his shop.",["repairs"],NOW),Kf("Last week he ___ (repair) a water pump in one hour.",["repaired"],THEN),
+  Kq("Yesterday the sensor ___ wrong values.",["shows","showed","show","has show"],1,THEN),Ke(["Every morning","the lab","open","at nine."],2,"opens",NOW),Kf("Last month I ___ (make) a robot for the college fest.",["made"],THEN+" make → made.")],
+"Technology":[Kf("My phone usually ___ (charge) in one hour.",["charges"],NOW),Kf("Yesterday it ___ (take) three hours.",["took"],THEN+" take → took."),
+  Kq("Every night my brother ___ his laptop off.",["switch","switches","switched","switching"],1,NOW+" After ch, sh: -es."),Ke(["Last week","the app","crashes","twice."],2,"crashed",THEN),Kf("She ___ (send) me a long message last night.",["sent"],THEN+" send → sent.")],
+"Environment":[Kf("The river ___ (flow) past our college every day.",["flows"],NOW),Kf("Last July it ___ (flood) the road.",["flooded"],THEN),
+  Kq("My mother always ___ a cloth bag to the market.",["carry","carries","carried","carrying"],1,NOW+" Consonant + y: carries."),Ke(["Last Sunday","we","plant","ten trees."],2,"planted",THEN),Kf("Every June our town ___ (plant) new trees.",["plants"],NOW)],
+"Education":[Kf("Our teacher ___ (explain) every step in class.",["explains"],NOW),Kf("Yesterday she ___ (explain) a hard problem twice.",["explained"],THEN),
+  Kq("My sister usually ___ late at night.",["study","studies","studied","studying"],1,NOW+" Consonant + y: studies."),Ke(["Last week","the class","starts","at eight."],2,"started",THEN),Kf("Last year I ___ (fail) one test, but I passed the next.",["failed"],THEN)],
+"Health":[Kf("My grandfather ___ (walk) every morning.",["walks"],NOW),Kf("Last week I ___ (catch) a cold.",["caught"],THEN+" catch → caught."),
+  Kq("When I was ill last week, my mother ___ me hot soup every evening.",["makes","made","has made","making"],1,"Last week is finished, so even every evening stays past: made."),Ke(["Now","she","make","soup every Sunday."],2,"makes",NOW),Kf("Yesterday the doctor ___ (tell) me to rest.",["told"],THEN+" tell → told.")],
+"Sports":[Kf("Our team ___ (train) every Sunday.",["trains"],NOW+" The team is one group."),Kf("Last Sunday we ___ (win) by one run.",["won"],THEN+" win → won."),
+  Kq("Virat usually ___ for hours before a match.",["practise","practises","practised","practising"],1,NOW),Ke(["Yesterday","my friend","plays","football for three hours."],2,"played",THEN),Kf("Our coach ___ (watch) every match.",["watches"],NOW+" After ch: -es.")],
+"Films":[Kf("My sister ___ (love) Odia films.",["loves"],NOW),Kf("Last night she ___ (watch) one with me.",["watched"],THEN),
+  Kq("The film usually ___ at 6 p.m.",["start","starts","started","starting"],1,NOW),Ke(["Yesterday","the show","starts","late."],2,"started",THEN),Kf("Last Friday a new film ___ (come) out.",["came"],THEN+" come → came.")],
+"Food":[Kf("My mother ___ (cook) dalma every Sunday.",["cooks"],NOW),Kf("Last Sunday she ___ (cook) it for our guests.",["cooked"],THEN),
+  Kq("My sister usually ___ pizza on a pan.",["bake","bakes","baked","baking"],1,NOW+" Your Day 4 speech: my sister bake."),Ke(["Yesterday","she","bakes","a cake for me."],2,"baked",THEN),Kf("Last night we ___ (eat) at home.",["ate"],THEN+" eat → ate.")],
+"Travel":[Kf("The train ___ (leave) at 7 a.m. every day.",["leaves"],NOW),Kf("Yesterday it ___ (leave) at eight.",["left"],THEN+" leave → left."),
+  Kq("Last year we ___ to Uttarakhand.",["travel","travels","travelled","travelling"],2,THEN),Ke(["Every summer","my uncle","drove","us to Puri."],2,"drives",NOW+" Every summer is a habit, not a finished time."),Kf("On that trip we ___ (see) snow for the first time.",["saw"],THEN+" see → saw.")],
+"Social media":[Kf("My friend ___ (post) a reel every day.",["posts"],NOW),Kf("Yesterday she ___ (post) three.",["posted"],THEN),
+  Kq("He usually ___ to every comment.",["reply","replies","replied","replying"],1,NOW+" Consonant + y: replies."),Ke(["Last week","my photo","gets","a hundred likes."],2,"got",THEN+" get → got."),Kf("Last night I ___ (reply) to her message.",["replied"],THEN)],
+"My hometown":[Kf("My grandmother ___ (live) near the temple.",["lives"],NOW),Kf("Last Rath Yatra, I ___ (go) back home.",["went"],THEN+" go → went."),
+  Kq("Every July it ___ a lot in my town.",["rain","rains","rained","raining"],1,NOW),Ke(["Last year","the festival","brings","everyone together."],2,"brought",THEN+" bring → brought."),Kf("My town ___ (have) a big market.",["has"],NOW+" have → has.")]
+};
+/* Each Day 6 set: 5 on the time word, 1 revising he/she/it + s, 1 revising who/which/that, 1 revising question order, 1 to write. */
+const Q6={}; for(const k of Object.keys(S6)){ const a=S6[k], r=R3[k]; Q6[k]=[a[0],a[1],S5[k][3],a[2],a[3],r[0],T[k].qs[5],a[4]]; }
+const REVIEW3 = DAY===6?REVIEW6:DAY===5?REVIEW5:DAY===4?REVIEW4:REVIEW3x, FIXINTRO = DAY===6?FIXINTRO6:DAY===5?FIXINTRO5:DAY===4?FIXINTRO4:FIXINTRO3;
 const WMODEL={"The Constitution":"The Constitution is a document that protects every citizen. A citizen who knows it can use it.","Engineering":"An engineer is a person who solves problems. The device that I built last year still works.","Technology":"A smartphone is a device that we use every day. The friend who showed me this app is a programmer.","Environment":"Trees are plants that clean the air. The people who plant them help everyone.","Education":"A good teacher is a person who explains clearly. The subject that I enjoy most is mathematics.","Health":"Sleep is something that the body needs. A doctor who listens carefully can help a lot.","Sports":"Cricket is a game that many people love. The player who scored the most was my friend.","Films":"I watched a film that was very long. The actor who played the hero was excellent.","Food":"Dalma is a dish that I eat at home. My mother, who cooks well, taught me the recipe.","Travel":"Puri is a city that I visited last year. The guide who took us around was very kind.","Social media":"Instagram is an app that many students use. The friend who sent me this reel is funny.","My hometown":"My town has a river that flows nearby. The people who live there are friendly."};
 const TOPICS=Object.keys(T);
-const writeQ=topic=>DAY===5?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about someone you know and "+topic.toLowerCase()+": what he or she does every day.",model:"My sister bakes bread every Sunday. She works at a bank and comes home at six. She doesn't like spicy food.",why:"He, she, it: the verb takes -s. Does not + plain verb."}):DAY===4?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about one finished day connected to "+topic.toLowerCase()+". Keep every verb in the past.",model:"Last Sunday I went to the market with my mother. We bought fresh vegetables and ate samosas. I felt happy because she laughed all the way home.",why:"Once you say when (last Sunday, yesterday), every verb after it stays in the past."}):({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
-const setFor=topic=>(DAY===5?Q5[topic]:DAY===4?Q4[topic]:T[topic].qs).concat([writeQ(topic)]);
+const writeQ=topic=>DAY===6?({t:"write",kind:"Write it yourself",q:"Write 2 sentences about someone you know and "+topic.toLowerCase()+": one about what he or she does every day, one about what he or she did last week.",model:"My mother cooks dalma every Sunday. Last Sunday she cooked it for our guests too.",why:"Every day: she cooks. Last Sunday: she cooked. The time word picks the verb."}):DAY===5?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about someone you know and "+topic.toLowerCase()+": what he or she does every day.",model:"My sister bakes bread every Sunday. She works at a bank and comes home at six. She doesn't like spicy food.",why:"He, she, it: the verb takes -s. Does not + plain verb."}):DAY===4?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about one finished day connected to "+topic.toLowerCase()+". Keep every verb in the past.",model:"Last Sunday I went to the market with my mother. We bought fresh vegetables and ate samosas. I felt happy because she laughed all the way home.",why:"Once you say when (last Sunday, yesterday), every verb after it stays in the past."}):({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
+const setFor=topic=>(DAY===6?Q6[topic]:DAY===5?Q5[topic]:DAY===4?Q4[topic]:T[topic].qs).concat([writeQ(topic)]);
 const NAMES = {piyus:"Piyus", archita:"Archita"};
 const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix your mistakes","Today's rule","Questions","Done"];
 const STEPS=STEP_NAMES.length;
@@ -668,7 +719,8 @@ const LESSONS = [
   {day:2, title:"A question starts with the helping verb", rule:"Helping verb, then the subject, then the plain verb.", yes:"How does this sensor work?", no:"How this sensor works?"},
   {day:3, title:"Join two ideas with who, which or that", rule:"A person takes who. A thing takes that or which. Never what.", yes:"The movie that I watched was good.", no:"The movie what I watched was good."},
   {day:4, title:"A finished story stays in the past", rule:"Once you say when (last year, yesterday, that day), every verb after it stays in the past.", yes:"Last year we went to Uttarakhand. We enjoyed every moment.", no:"Last year we went to Uttarakhand. We enjoy every moment."},
-  {day:5, title:"He, she, it: the verb takes -s", rule:"One person or one thing doing something regularly: add -s. In a negative or a question, does carries it.", yes:"My sister bakes pizza on a pan.", no:"My sister bake pizza on a pan."}
+  {day:5, title:"He, she, it: the verb takes -s", rule:"One person or one thing doing something regularly: add -s. In a negative or a question, does carries it.", yes:"My sister bakes pizza on a pan.", no:"My sister bake pizza on a pan."},
+  {day:6, title:"The time word picks the verb", rule:"Every day, usually, always: now, so he/she takes -s. Yesterday, last week, in 2019: finished, so past.", yes:"Every Sunday she cooks dalma. Last Sunday she cooked it for guests.", no:"Every Sunday she cook dalma. Last Sunday she cooks it for guests."}
 ].filter(l=>l.day<=DAY);
 
 /* History: sessions grouped by day, newest first. Scores at a glance; mistakes and writing behind a tap. */
@@ -834,8 +886,8 @@ function speak(){
       const up=()=>{ clk.textContent="+"+fmt(Math.floor((Date.now()-t0)/1000)-120); }; up(); timers.push(setInterval(up,250)); });
   }}}, S.sent?"Record again":"Record");
   return [$("h2",{text:"Speak"}), $("p",{class:"topic",text:S.topic}),
-    $("ul",{class:"pts"},(DAY===5?["Describe someone close to you and "+S.topic.toLowerCase()+": what he or she does every day.","Every he or she verb takes -s: she cooks, he works, it opens."]:DAY===4?["Tell one finished story about "+S.topic.toLowerCase()+": when it was, where, what happened, how you felt.","Keep every verb in the past: went, had, saw, felt."]:T[S.topic].speak).map(t=>$("li",{text:t}))),
-    DAY>=4?$("div",{class:"card"},[$("span",{class:"tag",text:"Stuck? Start like this"}),$("p",{class:"small",text:DAY===5?"My sister … every morning. · She works … · She likes … · She doesn't …":"Last … I went to … · Then I … · After that we … · In the end I felt …"})]):null,
+    $("ul",{class:"pts"},(DAY===6?["Talk about someone close to you and "+S.topic.toLowerCase()+": first what he or she does every day, then one thing he or she did last week.","Every day: she cooks, he works. Last week: she cooked, he worked."]:DAY===5?["Describe someone close to you and "+S.topic.toLowerCase()+": what he or she does every day.","Every he or she verb takes -s: she cooks, he works, it opens."]:DAY===4?["Tell one finished story about "+S.topic.toLowerCase()+": when it was, where, what happened, how you felt.","Keep every verb in the past: went, had, saw, felt."]:T[S.topic].speak).map(t=>$("li",{text:t}))),
+    DAY>=4?$("div",{class:"card"},[$("span",{class:"tag",text:"Stuck? Start like this"}),$("p",{class:"small",text:DAY===6?"Every day my mother … · She usually … · Last week she … · Then she …":DAY===5?"My sister … every morning. · She works … · She likes … · She doesn't …":"Last … I went to … · Then I … · After that we … · In the end I felt …"})]):null,
     clk, mic, extra, status,
     $("button",{class:"btn",on:{click:()=>S.sent?go(6):nudge("speak",()=>go(6))}},"Next: fix your mistakes"),
     nav(()=>go(4),()=>go(6),"speak")]; }
@@ -900,7 +952,19 @@ function quiz(set, store, idx, back, finish){
     $("div",{class:"rule"},[$("p",{},[$("b",{text:"Spelling: "}),"watch → watches · go → goes · study → studies · have → has"])]),
     $("p",{class:"small",text:"Your Day 4 speech had this four times. Say one sentence about your sister now, out loud, with the -s."}),
     next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
+/* 8, Day 6 */ function concept6(){
+  const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
+  return [
+    $("h2",{text:"The time word picks the verb"}),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Every day, usually, always: now-time. "}),"He, she, it takes -s: she makes, he works, my mother has."])]),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Yesterday, last week, in 2019: finished. "}),"Past, for everyone: she made, he worked, my mother had."])]),
+    ex("My mother has health issues, so she needs to take care of her body.","My mother have health issues, so she need to take care of her body."),
+    ex("Last week I caught a cold, and my mother made me soup every evening.","Last week I caught a cold, and my mother makes me soup every evening."),
+    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Find the time word first. "}),"If it is finished (last week), even every evening stays in the past."])]),
+    $("p",{class:"small",text:S.who==="piyus"?"On Day 5 you got the -s right in the quiz and dropped it twice when you spoke. Say both green sentences out loud now.":"Say both green sentences out loud now, once each."}),
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
 /* 8 */ function concept(){
+  if(DAY===6) return concept6();
   if(DAY===5) return concept5();
   if(DAY===4) return concept4();
   const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
