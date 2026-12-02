@@ -578,6 +578,23 @@ const WMODEL={"The Constitution":"The Constitution is a document that protects e
 const TOPICS=Object.keys(T);
 const writeQ=topic=>DAY===6?({t:"write",kind:"Write it yourself",q:"Write 2 sentences about someone you know and "+topic.toLowerCase()+": one about what he or she does every day, one about what he or she did last week.",model:"My mother cooks dalma every Sunday. Last Sunday she cooked it for our guests too.",why:"Every day: she cooks. Last Sunday: she cooked. The time word picks the verb."}):DAY===5?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about someone you know and "+topic.toLowerCase()+": what he or she does every day.",model:"My sister bakes bread every Sunday. She works at a bank and comes home at six. She doesn't like spicy food.",why:"He, she, it: the verb takes -s. Does not + plain verb."}):DAY===4?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about one finished day connected to "+topic.toLowerCase()+". Keep every verb in the past.",model:"Last Sunday I went to the market with my mother. We bought fresh vegetables and ate samosas. I felt happy because she laughed all the way home.",why:"Once you say when (last Sunday, yesterday), every verb after it stays in the past."}):({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
 const setFor=topic=>(DAY===6?Q6[topic]:DAY===5?Q5[topic]:DAY===4?Q4[topic]:T[topic].qs).concat([writeQ(topic)]);
+/* Tomorrow's fix round, written by the laptop: daynote.english moves each recording, Whisper writes
+   it down, Claude marks the spoken mistakes and drafts up to 5 drill items into english_speech. The
+   page adds the newest drill from before today to the written fix round. FIX_FROM is the last day
+   whose speech was already hand-written into the static round, so it is never asked twice. Members
+   only (sign-in); signed out, the round is the written one. Frozen at first use (S.drill), so a
+   late load never moves the answers. Reasoning: the-dots, English Partner Sessions. */
+const FIX_FROM="2026-12-01";
+let DRILLS=null;
+async function loadDrills(){
+  if(!sb||!ME.who) return;
+  const {data,error}=await sb.from("english_speech").select("who,date,drill").gt("date",FIX_FROM).lt("date",today())
+    .order("date",{ascending:false}).order("created_at",{ascending:false});
+  if(error) return; DRILLS={}; for(const r of data||[]) if(!DRILLS[r.who] && Array.isArray(r.drill) && r.drill.length) DRILLS[r.who]=r.drill;
+  render(); }
+function fixSet(){
+  if(S.drill===undefined && DRILLS && S.who){ S.drill=DRILLS[S.who]||[]; persist(); }
+  return (REVIEW3[S.who]||[]).concat(S.drill||[]); }
 const NAMES = {piyus:"Piyus", archita:"Archita"};
 const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix your mistakes","Today's rule","Questions","Done"];
 const STEPS=STEP_NAMES.length;
@@ -676,7 +693,7 @@ const ME = {user:null, who:null, ready:false};
 async function refreshMe(){
   if(!sb){ ME.ready=true; return; }
   try{ const {data:{session}} = await sb.auth.getSession(); ME.user = session ? session.user : null; ME.who = null;
-    if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; } }catch(e){}
+    if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; if(ME.who) loadDrills(); } }catch(e){}
   ME.ready=true; HIST=null; render();
 }
 if(sb){ sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") setTimeout(refreshMe,0); }); refreshMe(); }
@@ -927,8 +944,9 @@ function quiz(set, store, idx, back, finish){
   return out; }
 
 /* 7 */ function fix(){
-  const set=REVIEW3[S.who];
-  const intro=[$("h2",{text:"Fix your mistakes"}),$("p",{class:"small",text:FIXINTRO[S.who]})];
+  const set=fixSet();
+  const extra=(S.drill||[]).length;
+  const intro=[$("h2",{text:"Fix your mistakes"}),$("p",{class:"small",text:FIXINTRO[S.who]+(extra?" Then "+extra+" from your last speaking, marked by Claude.":"")})];
   return intro.concat(quiz(set,"rev","ri",()=>go(5),()=>go(7))); }
 
 /* 8, Day 4 */ function concept4(){
@@ -940,7 +958,7 @@ function quiz(set, store, idx, back, finish){
     ex("On the trip we faced many problems.","On the trip we are facing many problems."),
     $("div",{class:"rule"},[$("p",{},[$("b",{text:"Ten you will need: "}),"go → went · have → had · see → saw · feel → felt · take → took · eat → ate · come → came · make → made · get → got · meet → met"])]),
     $("p",{class:"small",text:"Piyus told his whole Day 3 trip in the present. Say your story again in your head now, every verb in the past."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
 /* 8, Day 5 */ function concept5(){
   const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
   return [
@@ -951,7 +969,7 @@ function quiz(set, store, idx, back, finish){
     $("div",{class:"rule"},[$("p",{},[$("b",{text:"Does carries the -s, so the verb stays plain. "}),"She doesn't eat meat. Does it work? Never: she doesn't eats, does it works."])]),
     $("div",{class:"rule"},[$("p",{},[$("b",{text:"Spelling: "}),"watch → watches · go → goes · study → studies · have → has"])]),
     $("p",{class:"small",text:"Your Day 4 speech had this four times. Say one sentence about your sister now, out loud, with the -s."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
 /* 8, Day 6 */ function concept6(){
   const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
   return [
@@ -962,7 +980,7 @@ function quiz(set, store, idx, back, finish){
     ex("Last week I caught a cold, and my mother made me soup every evening.","Last week I caught a cold, and my mother makes me soup every evening."),
     $("div",{class:"rule"},[$("p",{},[$("b",{text:"Find the time word first. "}),"If it is finished (last week), even every evening stays in the past."])]),
     $("p",{class:"small",text:S.who==="piyus"?"On Day 5 you got the -s right in the quiz and dropped it twice when you spoke. Say both green sentences out loud now.":"Say both green sentences out loud now, once each."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
 /* 8 */ function concept(){
   if(DAY===6) return concept6();
   if(DAY===5) return concept5();
@@ -975,7 +993,7 @@ function quiz(set, store, idx, back, finish){
     ex("I watched a film that was very long.  (I watched a film. It was very long.)","I watched a film what was very long."),
     ex("The friend who sent me this lives in Delhi.","The friend what sent me this lives in Delhi."),
     $("p",{class:"small",text:"One long sentence sounds better than two short ones, so use it when you speak. Two old rules come back in the questions: a finished time takes the simple past (I went last Saturday), and a question starts with the helping verb."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,REVIEW3[S.who].length-1); go(6); },()=>go(8),"rule")]; }
+    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
 
 /* 9 */ function score(set,store){ let n=0; set.forEach((q,i)=>{ if(S[store][i]&&S[store][i].ok===true) n++; }); return n; }
 function practice(){
@@ -988,7 +1006,7 @@ const mistakes=(set,store)=>set.map((q,i)=>[q,S[store][i]]).filter(([q,a])=>a&&a
   .map(([q,a])=>({kind:q.kind,q:textOf(q),given:String(a.given).replace(/ \| /g," "),right:rightOf(q),why:q.why}));
 /* What reaches the laptop: the same shape mid-session and at the end; `reached` says how far. */
 function snapshot(){
-  const set=S.topic?setFor(S.topic):[], rset=REVIEW3[S.who]||[];
+  const set=S.topic?setFor(S.topic):[], rset=fixSet();
   const pack=(qs,store)=>qs.map((q,i)=>{ const a=S[store][i]; return a?[a.given, a.ok===true?1:(a.ok===false?0:null)]:null; });
   return {who:S.who,date:today(),day:DAY,topic:S.topic,concept:CONCEPT,reached:STEP_NAMES[S.step],
     score:score(set,"ans"),of:Math.max(0,set.length-1),ans:pack(set,"ans"),
