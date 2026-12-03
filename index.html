@@ -7,136 +7,211 @@
 <title>English Quest</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3046D6">
+<meta name="theme-color" content="#1A1512" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FBF7F0" media="(prefers-color-scheme: light)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* One quiet column, one step per screen, one accent. */
+/* English Quest design system (the-dots: English Quest — Design System). Ember, two voices, four
+   distances, three corners, no shadows, Fade only. Every value below is a named rule. */
 :root{
-  --bg:#FAFAFB; --surface:#FFFFFF; --ink:#16181F; --muted:#6B7080; --line:#E4E6EC;
-  --accent:#3046D6; --on-accent:#FFFFFF; --good:#1A7F52; --bad:#C23347; --soft:#F1F2F6;
-  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --bg:#FBF7F0; --soft:#F3EBDC; --surface:#FFFDF9; --ink:#1F1D1A; --muted:#6B665F; --line:#E9E0D2;
+  --accent:#C2410C; --accent-text:#C2410C; --on-accent:#FFFFFF; --flame-soft:#FEEBD2; --flame-text:#9A3412;
+  --gold:#A16207; --good:#11772F; --bad:#B91C1C; --ember:#EA580C;
+  --display:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --peers:8px; --group:16px; --section:32px; --inset:20px;
+  --control:12px; --card:16px; --round:999px;
+  --safe-b:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111217; --surface:#1A1C23; --ink:#ECEDF2; --muted:#9A9FB0; --line:#2B2E38;
-  --accent:#8FA0FF; --on-accent:#111217; --good:#5BD19C; --bad:#FF8597; --soft:#20232B; color-scheme:dark}}
+  --bg:#1A1512; --soft:#241C16; --surface:#2B2119; --ink:#F5EFE6; --muted:#B4A897; --line:#3A2E24;
+  --accent:#FDBA74; --accent-text:#FDBA74; --on-accent:#1A1512; --flame-soft:#3A2A14; --flame-text:#FDBA74;
+  --gold:#FACC15; --good:#4ADE80; --bad:#F87171; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111217; --surface:#1A1C23; --ink:#ECEDF2; --muted:#9A9FB0; --line:#2B2E38;
-  --accent:#8FA0FF; --on-accent:#111217; --good:#5BD19C; --bad:#FF8597; --soft:#20232B; color-scheme:dark}
+  --bg:#1A1512; --soft:#241C16; --surface:#2B2119; --ink:#F5EFE6; --muted:#B4A897; --line:#3A2E24;
+  --accent:#FDBA74; --accent-text:#FDBA74; --on-accent:#1A1512; --flame-soft:#3A2A14; --flame-text:#FDBA74;
+  --gold:#FACC15; --good:#4ADE80; --bad:#F87171; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body)}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);height:3px;background:var(--line);z-index:2}
-.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
-main{max-width:520px;margin:0 auto;padding-inline:20px;padding-block:40px 56px;display:flex;flex-direction:column;gap:22px}
-h1,h2{font-family:var(--display);font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:2.4rem}
-h2{font-size:1.7rem}
+body{background:var(--bg);color:var(--ink);font:17px/26px var(--body);-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:var(--inset) var(--inset) 56px;display:flex;flex-direction:column;gap:var(--group)}
+body.hasnav main{padding-bottom:calc(104px + var(--safe-b))}
+body.hasdock main{padding-bottom:calc(152px + var(--safe-b))}
+/* Type: two voices. */
+h1,h2,h3,.heading,.title,.hero{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.hero,h1{font-size:36px;line-height:40px}
+.title,h2{font-size:28px;line-height:32px}
+.heading,h3,.q{font-family:var(--display);font-weight:700;font-size:20px;line-height:26px;margin:0}
+.label{font:700 15px/20px var(--body)}
+.caption,.small{font-size:13px;line-height:18px;color:var(--muted)}
+.clock{font:700 64px/64px var(--display);font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.02em}
+.clock.over{color:var(--good)}
 p{margin:0}
 .muted{color:var(--muted)}
-.small{font-size:.9rem;color:var(--muted)}
-.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:12px;padding:15px 20px;font:700 1rem/1 var(--body);background:var(--accent);color:var(--on-accent);width:100%}
+.center{text-align:center}
+.good{color:var(--good)} .bad{color:var(--bad)}
+.sec{margin-top:var(--group)}
+/* Buttons: the primary fills with accent; text buttons carry accent-text. 52 and 48 tall. */
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:var(--control);min-height:52px;padding:16px 20px;
+  font:700 15px/20px var(--body);background:var(--accent);color:var(--on-accent);width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn[disabled]{opacity:.35;cursor:not-allowed}
-.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.name{all:unset;cursor:pointer;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:34px 10px;font:700 1.4rem/1 var(--display)}
-.name:hover{border-color:var(--accent)}
-ol.plan{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
-.clock.over{color:var(--good)}
-.good{color:var(--good)}
-.clock{font:700 4.2rem/1 var(--display);font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.02em}
-.topic{font:700 1.5rem/1.2 var(--display);text-align:center}
+.btn[disabled],.tbtn[disabled]{opacity:.4;cursor:not-allowed}
+.tbtn{all:unset;cursor:pointer;min-height:48px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:700 15px/20px var(--body);color:var(--accent-text);border-radius:var(--control)}
+.btn:focus-visible,.tbtn:focus-visible,.opt:focus-visible,.chip:focus-visible,.sw:focus-visible,.preset:focus-visible,input:focus-visible,textarea:focus-visible,.name:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* The action dock: the primary never moves between screens, so the thumb learns one place. */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);display:none}
+body.hasdock #dock{display:block}
+.dock{max-width:520px;margin:0 auto;padding:var(--peers) var(--inset) calc(var(--inset) + var(--safe-b));display:flex;flex-direction:column;gap:var(--peers)}
+.trow{min-height:48px;display:flex;justify-content:center;align-items:center;gap:var(--peers)}
+.trow.split{justify-content:space-between}
+/* The top bar inside a session: leave, where am I, how far. */
+.topbar{display:flex;flex-direction:column;gap:10px}
+.topbar .row{display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
+.topbar .row span{text-align:center}
+.exit{all:unset;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;margin-left:-14px;color:var(--muted);border-radius:var(--control)}
+.exit svg{width:22px;height:22px}
+.track{height:3px;background:var(--line);border-radius:var(--round);overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent)}
+/* Surfaces: told apart by border and fill, never by shadow. */
+.card{border:1px solid var(--line);border-radius:var(--card);background:var(--surface);padding:var(--group);display:flex;flex-direction:column;gap:var(--group)}
+.card.soft{background:var(--soft)}
+.tag{align-self:flex-start;font:700 13px/18px var(--body);color:var(--flame-text);background:var(--flame-soft);border-radius:var(--round);padding:5px 10px}
+.pills{display:flex;flex-wrap:wrap;gap:var(--peers)}
+.pill{display:inline-flex;align-items:center;gap:8px;font:700 13px/18px var(--body);border-radius:var(--round);padding:5px 12px;border:1px solid var(--line);color:var(--ink)}
+.pill svg{width:16px;height:16px}
+.pill.flame{background:var(--flame-soft);color:var(--flame-text);border-color:transparent;min-height:36px;padding:8px 16px}
+.pill.flame.gold{color:var(--gold)}
+.pill.good{color:var(--good);border-color:var(--good)}
+.say .lab{font-size:13px;line-height:18px;color:var(--muted)}
+.say .no{color:var(--bad)} .say .yes{color:var(--good)}
+.say{display:flex;flex-direction:column;gap:4px}
+.ex p{margin:0}
+.ex .no,.no{color:var(--bad)} .ex .no{text-decoration:line-through}
+.ex .yes,.yes{color:var(--good)}
+.rule{display:flex;flex-direction:column;gap:var(--peers)}
+.rule p b{font-weight:700}
+/* Questions. */
+.kind{font-size:13px;line-height:18px;color:var(--muted);display:flex;justify-content:space-between;gap:var(--peers)}
+.opts{display:flex;flex-direction:column;gap:var(--peers)}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);min-height:52px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:var(--peers)}
+.opt.right,.chip.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.opt.wrong,.chip.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.opt .tick{color:var(--good);font-weight:700}
+.opts.answered .opt:not(.right):not(.wrong){opacity:.55}
+.parts{display:flex;flex-wrap:wrap;gap:var(--peers)}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);min-height:48px;padding:12px 14px;display:inline-flex;align-items:center}
+.chip.on{background:var(--flame-soft);color:var(--flame-text);border-color:transparent;font-weight:700}
+.tray{min-height:58px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:var(--peers);padding-bottom:var(--peers);align-items:flex-end}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--control);padding:15px 16px;min-height:56px}
+input.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)} input.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+textarea{min-height:120px;resize:vertical}
+.fb{display:flex;flex-direction:column;gap:4px;padding:var(--group);border-radius:var(--control);background:var(--soft)}
+.fb b{font:700 15px/20px var(--body)} .fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.topic{font:700 28px/32px var(--display);text-align:center}
+/* Plan rows: number, name, minutes. */
+.rows{display:flex;flex-direction:column}
+.prow{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:12px;min-height:44px}
+.prow .n{width:28px;height:28px;border-radius:var(--round);background:var(--soft);display:grid;place-items:center;font:700 13px/1 var(--body);color:var(--flame-text)}
+/* Make it yours: presets, part switches, question types. */
+.presets{display:flex;flex-direction:column;gap:var(--peers)}
+.preset{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}
+.preset[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.preset .caption{flex:none}
+.preset .dot{width:20px;height:20px;border-radius:var(--round);border:2px solid var(--line);flex:none}
+.preset .pick{width:20px;height:20px;color:var(--accent-text);flex:none}.preset .pick svg{width:20px;height:20px}
+.plist{padding:0 var(--group);gap:0}
+.part{display:flex;flex-direction:column;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.part:first-child{border-top:0}
+.part .top{display:flex;align-items:center;gap:12px}
+.part .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:52px;height:32px;border-radius:var(--round);background:var(--soft);border:1px solid var(--line);position:relative}
+.sw::after{content:"";position:absolute;top:5px;left:5px;width:20px;height:20px;border-radius:var(--round);background:var(--muted);transition:transform .22s ease-out}
+.sw[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.sw[aria-checked="true"]::after{background:var(--on-accent);transform:translateX(20px)}
+.always{font-size:13px;line-height:18px;color:var(--muted);flex:none;width:60px;white-space:nowrap;text-align:right}
+.part .top>.sw{margin-left:8px}
+.part .top>.caption{flex:none}
+/* Speaking. */
+.mic{all:unset;cursor:pointer;width:112px;height:112px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 15px/20px var(--body)}
+.mic.on{background:var(--bad);color:var(--bg)}
+@media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--bad) 20%,transparent)}}}
+.toast{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);padding:16px;min-height:60px}
+.toast svg{width:20px;height:20px;color:var(--good);flex:none}
+/* The wheel's spin is the one motion that is not a fade: the spin is the content. */
 .wheel{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:0 auto;max-width:100%}
 .wheel canvas{width:100%;height:100%;display:block;border-radius:50%;transition:transform 4s cubic-bezier(.15,.85,.2,1)}
 .wheel::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:10px solid transparent;border-top:16px solid var(--accent)}
-.mic{all:unset;cursor:pointer;width:112px;height:112px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 1rem/1 var(--body)}
-.mic.on{background:var(--bad)}
-@media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--bad) 20%,transparent)}}}
 @media (prefers-reduced-motion:reduce){.wheel canvas{transition:none}}
-.rule{border-left:3px solid var(--accent);padding-left:14px;display:flex;flex-direction:column;gap:6px}
-.ex p{margin:0}
-.ex .no{color:var(--bad);text-decoration:line-through}
-.ex .yes{color:var(--good)}
-.q{font-size:1.15rem;font-weight:700}
-.kind{font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{all:unset;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 15px}
-.opt.right,.chip.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
-.opt.wrong,.chip.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
-.parts{display:flex;flex-wrap:wrap;gap:8px}
-.chip{all:unset;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px}
-.tray{min-height:50px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}
-input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
-textarea{min-height:120px;resize:vertical}
-.fb{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:var(--soft)}
-.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
-.center{text-align:center}
-/* Where am I, and the way back or past: one row, on every step. */
-.where{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted)}
-.nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.nav .btn{padding:12px 16px;font-size:.95rem}
-ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
-ol.plan li.now{font-weight:700;color:var(--accent)}
-.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
-.acct button{font:inherit;color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline}
-.hcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
-.hcard h3{margin:0;font-size:17px}
-.miss{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+/* Brand, avatar, onboarding glow, celebration. */
+.toprow{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.brand{display:flex;align-items:center;gap:8px;font:700 20px/26px var(--display)}
+.brand svg{width:28px;height:28px;flex:none}
+.avatar{all:unset;cursor:pointer;width:48px;height:48px;display:grid;place-items:center}
+.avatar span{width:36px;height:36px;border-radius:var(--round);background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:700 15px/1 var(--body)}
+.mark{position:relative;display:grid;place-items:center;margin:0 auto}
+.mark::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ember) 26%,transparent),transparent);pointer-events:none}
+.mark svg{position:relative;width:72px;height:72px}
+.mark.flame svg{width:96px;height:96px;color:var(--accent)}
+.stat{display:flex;align-items:center;gap:var(--peers)}
+.stat svg{width:20px;height:20px;flex:none}
+.spacer{flex:1;min-height:var(--section)}
+.onb{min-height:calc(100dvh - 200px);display:flex;flex-direction:column;justify-content:center;gap:var(--group);text-align:center}
+/* History and calendar. */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--peers)}
+.statbox{border:1px solid var(--line);border-radius:var(--control);padding:12px;background:var(--surface)}
+.statbox b{display:block;font:700 20px/26px var(--display)}
+details{border-top:1px solid var(--line);padding-top:var(--peers)}
+summary{cursor:pointer;font:700 15px/20px var(--body);min-height:44px;display:flex;align-items:center}
+.miss{border-top:1px solid var(--line);padding-top:var(--peers);font-size:15px;line-height:22px}
 .miss p{margin:2px 0}
-.lesson{border-left:3px solid var(--accent);padding-left:12px}
-.lesson p{margin:2px 0}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips .on{background:var(--accent);color:var(--on-accent)}
-/* Shell: brand row, a bottom bar on the four main screens, hidden inside a session. */
-.brand{display:flex;align-items:center;gap:10px;font:700 1.05rem/1 var(--display)}
-.brand svg{width:30px;height:30px;flex:none}
-body.hasnav main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-body:not(.inflow) .bar{display:none}
+.dayhead{font:700 20px/26px var(--display);margin-top:var(--peers)}
+.chips{display:flex;gap:var(--peers);flex-wrap:wrap}
+.chips .chip[aria-pressed="true"]{background:var(--flame-soft);color:var(--flame-text);border-color:transparent;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal .wd{font-size:13px;line-height:18px;color:var(--muted)}
+.cal .d{height:40px;display:grid;place-items:center;border-radius:var(--round);font-size:15px}
+.cal .d.done{background:var(--accent);color:var(--on-accent);font-weight:700}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal .d.future{color:var(--muted)}
+/* Install card. */
+.install{border:1px solid var(--line);border-radius:var(--card);background:var(--surface);padding:var(--group);display:flex;flex-direction:column;gap:12px}
+.install .row{display:flex;gap:var(--group);align-items:center}
+.install svg{width:48px;height:48px;flex:none}
+/* Tab bar. */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
-  display:none;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+  display:none;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-b)}
 body.hasnav .tabbar{display:grid}
-.tabbar button{all:unset;cursor:pointer;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.75rem;color:var(--muted)}
+.tabbar button{all:unset;cursor:pointer;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;line-height:18px;color:var(--muted)}
 .tabbar button svg{width:24px;height:24px}
-.tabbar button[aria-current="page"]{color:var(--accent);font-weight:700}
+.tabbar button[aria-current="page"]{color:var(--accent-text);font-weight:700}
 .tabbar button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px;display:flex;flex-direction:column;gap:12px}
-.tag{align-self:flex-start;font-size:.78rem;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px}
-.install{border:1px solid var(--accent);border-radius:16px;background:var(--soft);padding:16px;display:flex;flex-direction:column;gap:10px}
-.install .row{display:flex;gap:12px;align-items:flex-start}
-.install svg{width:40px;height:40px;flex:none}
-.link{all:unset;cursor:pointer;color:var(--accent);font-size:.9rem;padding:8px 0;align-self:flex-start;text-decoration:underline}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
-.stat b{display:block;font:700 1.3rem/1.1 var(--display)}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
-.pill.good{color:var(--good);border-color:var(--good)} .pill.bad{color:var(--bad);border-color:var(--bad)}
-details{border-top:1px solid var(--line);padding-top:8px}
-summary{cursor:pointer;font-weight:700;font-size:.92rem;min-height:32px;display:flex;align-items:center}
-.dayhead{font:700 1.05rem/1.2 var(--display);margin-top:8px}
-.exit{all:unset;cursor:pointer;font-size:1.2rem;line-height:1;padding:10px;margin:-10px}
+.name{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:var(--card);padding:36px 10px;font:700 20px/26px var(--display)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--peers)}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--muted)}
+/* Motion: Fade only, 220 ms, none when the phone asks for less. */
 .fade{animation:fade .22s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.fade{animation:none}}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
-.modal .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}.sw::after{transition:none}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal .sheet{background:var(--surface);border-top:1px solid var(--line);border-radius:var(--card) var(--card) 0 0;padding:var(--inset) var(--inset) calc(var(--inset) + var(--safe-b));max-width:520px;width:100%;display:flex;flex-direction:column;gap:var(--group)}
 </style>
 </head>
 <body>
-<div class="bar"><i id="bar" style="width:0"></i></div>
 <main id="app"></main>
+<div id="dock"></div>
 <nav id="tabs" class="tabbar" aria-label="Main"></nav>
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
 const TODAY0 = new Date().toLocaleDateString("en-CA");
-const DAY = TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
-const CONCEPT = DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+const DAY = TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
+const CONCEPT = DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -573,11 +648,81 @@ const S6 = {
 };
 /* Each Day 6 set: 5 on the time word, 1 revising he/she/it + s, 1 revising who/which/that, 1 revising question order, 1 to write. */
 const Q6={}; for(const k of Object.keys(S6)){ const a=S6[k], r=R3[k]; Q6[k]=[a[0],a[1],S5[k][3],a[2],a[3],r[0],T[k].qs[5],a[4]]; }
-const REVIEW3 = DAY===6?REVIEW6:DAY===5?REVIEW5:DAY===4?REVIEW4:REVIEW3x, FIXINTRO = DAY===6?FIXINTRO6:DAY===5?FIXINTRO5:DAY===4?FIXINTRO4:FIXINTRO3;
-const WMODEL={"The Constitution":"The Constitution is a document that protects every citizen. A citizen who knows it can use it.","Engineering":"An engineer is a person who solves problems. The device that I built last year still works.","Technology":"A smartphone is a device that we use every day. The friend who showed me this app is a programmer.","Environment":"Trees are plants that clean the air. The people who plant them help everyone.","Education":"A good teacher is a person who explains clearly. The subject that I enjoy most is mathematics.","Health":"Sleep is something that the body needs. A doctor who listens carefully can help a lot.","Sports":"Cricket is a game that many people love. The player who scored the most was my friend.","Films":"I watched a film that was very long. The actor who played the hero was excellent.","Food":"Dalma is a dish that I eat at home. My mother, who cooks well, taught me the recipe.","Travel":"Puri is a city that I visited last year. The guide who took us around was very kind.","Social media":"Instagram is an app that many students use. The friend who sent me this reel is funny.","My hometown":"My town has a river that flows nearby. The people who live there are friendly."};
+
+/* Day 7 (3 Dec). Rule: is, was, will be never sit before a plain verb. From Piyus's own speech, three
+   days running: Day 5 "will be evaporate", Day 6 "I was play" and "that is create a lot of memory".
+   Either -ing (I was playing) or the verb alone (I played). Each topic: fill, fill (-ing), choose,
+   spot the error, word order, so every question type has a Day 7 item. */
+const BV="Is, was + plain verb";
+const BVW="Is, was, will be go with -ing, or step aside and let the verb alone do the work.";
+const Bf=(q,acc,why)=>F(BV,q,acc,why||BVW);
+const Bq=(q,o,a,why)=>Q(BV,q,o,a,why||BVW);
+const Be=(parts,a,fix,why)=>({t:"error",kind:BV,q:"Tap the part that is wrong.",parts,a,fix,why:why||BVW});
+const Bo=(words,why)=>({t:"order",kind:BV,words,why});
+const S7 = {
+"The Constitution":[Bf("In 1949, the Assembly ___ (sign) the Constitution.",["signed"],"In 1949 is finished: signed. Never was sign."),Bf("Right now, the students ___ (read) the Preamble.",["are reading"],"Right now: are + -ing. Never are read."),
+  Bq("Every year the President ___ the Republic Day parade.",["is watch","watches","was watch","watching"],1,"A habit: the verb alone, with -s. Never is watch."),Be(["Dr Ambedkar","was write","much of","the draft."],1,"wrote","Finished: wrote. Was write is never right."),Bo(["The Constitution","protects","every","citizen."],"The verb alone does the work: protects. Never is protect.")],
+"Engineering":[Bf("Last week our team ___ (test) the new circuit.",["tested"],"Last week is finished: tested. Never was test."),Bf("At ten last night I ___ (debug) my code.",["was debugging"],"Going on at a moment: was + -ing."),
+  Bq("This sensor ___ heat.",["is measure","measures","was measure","measuring"],1,"A fact: measures. Never is measure."),Be(["The motor","is stop","when","the battery is low."],1,"stops","A fact: the motor stops. Never is stop."),Bo(["Yesterday","we","built","a small robot."],"Finished: built. Never was build.")],
+"Technology":[Bf("Yesterday my phone ___ (stop) working.",["stopped"],"Finished: stopped. Never was stop."),Bf("Look, the app ___ (update) right now.",["is updating"],"Right now: is + -ing."),
+  Bq("This app ___ a lot of my time.",["is take","takes","was take","taking"],1,"A fact: takes. Never is take."),Be(["My brother","was buy","a laptop","last month."],1,"bought","Finished: bought (buy → bought)."),Bo(["She","was watching","a video","when I called."],"Going on when something happened: was + -ing.")],
+"Environment":[Bf("Last July the river ___ (flood) our road.",["flooded"],"Finished: flooded."),Bf("Look, it ___ (rain) again.",["is raining"],"Right now: is + -ing."),
+  Bq("Trees ___ the air clean.",["are keep","keep","were keep","keeping"],1,"A fact: trees keep. Never are keep."),Be(["Plastic","is create","a lot of","waste."],1,"creates","A fact: plastic creates. Your Day 6 speech had that is create."),Bo(["We","were planting","trees","at six."],"Going on at a moment: were + -ing.")],
+"Education":[Bf("Last year I ___ (pass) all my exams.",["passed"],"Finished: passed."),Bf("At nine yesterday we ___ (write) a test.",["were writing"],"Going on at a moment: were + -ing."),
+  Bq("Our teacher ___ every step.",["is explain","explains","was explain","explaining"],1,"A habit: explains. Never is explain."),Be(["She","was teach","us physics","in class 12."],1,"taught","Finished: taught (teach → taught)."),Bo(["My sister","studies","late","at night."],"A habit: studies. Never is study.")],
+"Health":[Bf("Last week I ___ (catch) a cold.",["caught"],"Finished: caught. Never was catch."),Bf("At seven this morning I ___ (walk) in the park.",["was walking"],"Going on at a moment: was + -ing."),
+  Bq("Sleep ___ the brain.",["is help","helps","was help","helping"],1,"A fact: helps. Never is help."),Be(["My grandfather","is walk","every","morning."],1,"walks","A habit: walks. Never is walk."),Bo(["The doctor","told","me","to rest."],"Finished: told. Never was tell.")],
+"Sports":[Bf("When I was a child, we ___ (play) cricket every evening.",["played"],"Childhood is finished: played. Your Day 6 speech: I was play."),Bf("At five yesterday I ___ (play) badminton.",["was playing"],"Going on at a moment: was + -ing."),
+  Bq("Sports ___ a lot of memories.",["is create","create","was create","creating"],1,"Sports create memories. Your Day 6 speech: that is create."),Be(["Last Sunday","we","were win","by one run."],2,"won","Finished: won. Never were win."),Bo(["Our team","trains","every","Sunday."],"A habit: trains. Never is train.")],
+"Films":[Bf("Last night we ___ (watch) a film.",["watched"],"Finished: watched."),Bf("At ten I ___ (sleep), so I missed the end.",["was sleeping"],"Going on at a moment: was + -ing."),
+  Bq("The hero ___ for his village.",["is fight","fights","was fight","fighting"],1,"The story's fact: fights. Never is fight."),Be(["The film","was come","out","in 2019."],1,"came","Finished: came out."),Bo(["We","were talking","when","the film started."],"Going on when something happened: were + -ing.")],
+"Food":[Bf("Yesterday my mother ___ (cook) dalma.",["cooked"],"Finished: cooked."),Bf("Right now she ___ (cut) vegetables.",["is cutting"],"Right now: is + -ing. Cut → cutting."),
+  Bq("The water ___ and bakes the dough.",["will be evaporate","evaporates","is evaporate","evaporating"],1,"Your Day 5 speech: will be evaporate. The verb alone: evaporates."),Be(["My sister","is bake","pizza","on a pan."],1,"bakes","A habit: bakes. Never is bake."),Bo(["We","ate","lunch","at two."],"Finished: ate. Never were eat.")],
+"Travel":[Bf("Last year we ___ (travel) to Uttarakhand.",["travelled","traveled"],"Finished: travelled."),Bf("At midnight we ___ (sit) on the train.",["were sitting"],"Going on at a moment: were + -ing."),
+  Bq("The train ___ at 7 a.m. every day.",["is leave","leaves","was leave","leaving"],1,"A timetable fact: leaves. Never is leave."),Be(["We","were see","snow","for the first time."],1,"saw","Finished: saw (see → saw)."),Bo(["The guide","was speaking","Odia","to us."],"Going on: was + -ing.")],
+"Social media":[Bf("Last night I ___ (post) a reel.",["posted"],"Finished: posted."),Bf("Don't call now, I ___ (record) a video.",["am recording"],"Right now, with I: am + -ing."),
+  Bq("Instagram ___ you more of what you like.",["is show","shows","was show","showing"],1,"A fact: shows. Never is show."),Be(["My friend","was reply","to","every comment."],1,"replied","Finished: replied."),Bo(["People","post","reels","every day."],"A habit: post. Never are post.")],
+"My hometown":[Bf("Last Rath Yatra I ___ (go) back home.",["went"],"Finished: went (go → went)."),Bf("At that moment, the crowd ___ (pull) the chariot.",["was pulling"],"Going on at a moment: was + -ing. The crowd is one group."),
+  Bq("My town ___ a big market.",["is have","has","was have","having"],1,"A fact: has. Never is have."),Be(["My grandmother","is live","near","the temple."],1,"lives","A fact: lives. Never is live."),Bo(["The festival","brings","everyone","together."],"A fact: brings. Never is bring.")]
+};
+/* Each Day 7 set: 5 on today's rule, 1 revising the time word, 1 revising -s, 1 revising who/which/that, 1 to write. */
+const Q7={}; for(const k of Object.keys(S7)){ const a=S7[k]; Q7[k]=[a[0],a[1],S6[k][2],a[2],a[3],S5[k][3],R3[k][0],a[4]]; }
+/* Fix round: Piyus's Day 6 quiz misses (4 of 8, all on the time word or question order) and the one
+   own-mistake miss, now missed twice. Claude's drill from his Day 6 speech (english_speech, 5 items)
+   joins after these by itself when he is signed in. Archita: the same three, still waiting. */
+const PIYUS_FIX7 = [
+  F("From your Day 6","Our team ___ (train) every Sunday.",["trains"],"Every Sunday is a habit, and the team is one group: trains. You wrote trained."),
+  F("From your Day 6","Last Sunday we ___ (win) by one run.",["won"],"Last Sunday is finished: won (win → won). You wrote win."),
+  Q("From your Day 6","Virat usually ___ for hours before a match.",["practise","practises","practised","practising"],1,"Usually is a habit, and Virat is one person: practises."),
+  Q("From your Day 6","Which question is correct?",["Who does you support in cricket?","Who do you support in cricket?","Who you support in cricket?","Who you do support in cricket?"],1,"With you it is do, never does: Who do you support?"),
+  Q("From your Day 6, again","___ yourself comes first; then you can help others.",["Help","Helping","To helping","Helped"],1,"An action as the subject takes -ing: Helping yourself comes first. Missed twice now.")
+];
+const REVIEW7 = {piyus:PIYUS_FIX7, archita:[D1C[0],D1C[10],D1C[4]]};
+const FIXINTRO7 = {piyus:"Five from your Day 6: four from the quiz, one you have now missed twice.", archita:"The same three, still waiting. One try each, then you are through."};
+/* Relearn: yesterday's rule comes back first, then two questions on it that were never asked. */
+const AGAIN = {
+  6:[Q("The time word picks the verb","Every evening my father ___ the news.",["watch","watches","watched","watching"],1,"Every evening is a habit, and he is one person: watches."),
+     Q("The time word picks the verb","Last evening my father ___ the news.",["watches","watched","has watch","watch"],1,"Last evening is finished: watched.")]
+};
+const RELEARN_MINE = {6:{piyus:{said:"My childhood is also going…",right:"My childhood went…"}}};
+/* Today's rule: learned first, then three quick checks before any practice. */
+const RULE = {
+  7:{title:"Is, was, will be: never before a plain verb",
+     blocks:[["Was + -ing: ","something going on at a moment. At five I was playing."],["The verb alone: ","everything else. I played. She cooks. It creates."],["Never: ","is play, was play, is create, will be evaporate."]],
+     yes:"When I was a child, I played cricket. It creates memories.", no:"When I was a child, I was play cricket. It is create memories.",
+     mine:{piyus:"Your Day 5 and Day 6 speech had this three times: will be evaporate, I was play, that is create. Say both green sentences out loud now."},
+     say:"Say both green sentences out loud now, once each."}
+};
+const CHECK = {
+  7:[Q(BV,"When I was a child, I ___ cricket every evening.",["was play","played","am play","was played"],1,"Childhood is finished: played. Was play is never right."),
+     Q(BV,"Right now she ___ her homework.",["is do","is doing","doing","do"],1,"Is goes with -ing: is doing."),
+     Q(BV,"That trip ___ a lot of memories.",["is create","created","was create","creating"],1,"The verb alone does the work: created. Never is create.")]
+};
+
+const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7};
+const REVIEW3=REVIEWS[DAY]||REVIEW7, FIXINTRO=INTROS[DAY]||FIXINTRO7;
 const TOPICS=Object.keys(T);
-const writeQ=topic=>DAY===6?({t:"write",kind:"Write it yourself",q:"Write 2 sentences about someone you know and "+topic.toLowerCase()+": one about what he or she does every day, one about what he or she did last week.",model:"My mother cooks dalma every Sunday. Last Sunday she cooked it for our guests too.",why:"Every day: she cooks. Last Sunday: she cooked. The time word picks the verb."}):DAY===5?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about someone you know and "+topic.toLowerCase()+": what he or she does every day.",model:"My sister bakes bread every Sunday. She works at a bank and comes home at six. She doesn't like spicy food.",why:"He, she, it: the verb takes -s. Does not + plain verb."}):DAY===4?({t:"write",kind:"Write it yourself",q:"Write 3 sentences about one finished day connected to "+topic.toLowerCase()+". Keep every verb in the past.",model:"Last Sunday I went to the market with my mother. We bought fresh vegetables and ate samosas. I felt happy because she laughed all the way home.",why:"Once you say when (last Sunday, yesterday), every verb after it stays in the past."}):({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+". Join two ideas in each, using who, which or that.",model:WMODEL[topic],why:"A person takes who. A thing takes that or which. Never what."});
-const setFor=topic=>(DAY===6?Q6[topic]:DAY===5?Q5[topic]:DAY===4?Q4[topic]:T[topic].qs).concat([writeQ(topic)]);
+const writeQ=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about something that was going on at a moment yesterday (was + -ing), one about something you did.",model:"At eight last night my brother was cooking. After dinner we watched a match.",why:"Was goes with -ing: was cooking. Otherwise the verb alone does the work: watched. Never was cook."});
 /* Tomorrow's fix round, written by the laptop: daynote.english moves each recording, Whisper writes
    it down, Claude marks the spoken mistakes and drafts up to 5 drill items into english_speech. The
    page adds the newest drill from before today to the written fix round. FIX_FROM is the last day
@@ -596,37 +741,111 @@ function fixSet(){
   if(S.drill===undefined && DRILLS && S.who){ S.drill=DRILLS[S.who]||[]; persist(); }
   return (REVIEW3[S.who]||[]).concat(S.drill||[]); }
 const NAMES = {piyus:"Piyus", archita:"Archita"};
-const STEP_NAMES=["Welcome","Your name","Today's plan","Topic wheel","Read","Speak","Fix your mistakes","Today's rule","Questions","Done"];
-const STEPS=STEP_NAMES.length;
 
-const fresh=()=>({tab:"today", maxStep:0, step:0, who:null, topic:null, qi:0, ri:0, ans:{}, rev:{}, sent:false, saved:false, stamp:null, snaps:0, lastSnap:null});
+/* ---- The session is made of parts, and each learner chooses which (the-dots: English Quest —
+   Your Session). The order is the system's, because the order is what teaches: relearn before
+   retry, speak before the rule, learn before practice. The choice is the learner's. Today's rule is
+   the spine and is always in. A started session keeps the parts it started with. ---- */
+const PARTS=[
+  {id:"relearn", name:"Yesterday's rule", what:"Relearn it, then two new questions", min:2, steps:["relearn","again"]},
+  {id:"fix", name:"Your mistakes", what:"Your own misses from last time, one try each", min:3, steps:["fix"]},
+  {id:"wheel", name:"Spin a topic", what:"Off: a topic is picked for you", min:1, steps:["wheel"]},
+  {id:"read", name:"Read", what:"Three quiet minutes to find something to say", min:3, steps:["read"]},
+  {id:"speak", name:"Speak", what:"Two minutes, recorded, marked by Claude", min:3, steps:["speak"]},
+  {id:"rule", name:"Today's rule", what:"One idea, then three quick checks", min:3, steps:["rule","check"], always:true},
+  {id:"practice", name:"Practice", what:"Questions on your topic", min:6, steps:["practice"]}];
+const TYPES=[["mcq","Choose the answer"],["fill","Fill the gap"],["error","Spot the error"],["order","Word order"],["write","Write your own"]];
+const PRESETS=[
+  {id:"all", name:"Everything", what:"Every part"},
+  {id:"learn", name:"Learn and practise", what:"No speaking", off:["read","speak"]},
+  {id:"speakfirst", name:"Speak first", what:"Read, speak, today's rule", on:["wheel","read","speak","rule"]}];
+const presetParts=id=>{ const p=PRESETS.find(x=>x.id===id)||PRESETS[0], o={}; PARTS.forEach(x=>o[x.id]=x.always||(p.on?p.on.includes(x.id):!(p.off||[]).includes(x.id))); return o; };
+const defaultMix=()=>({parts:presetParts("all"), types:Object.fromEntries(TYPES.map(([t])=>[t,true]))});
+const presetOf=m=>{ const p=PRESETS.find(x=>{ const pp=presetParts(x.id); return PARTS.every(y=>y.always||!!m.parts[y.id]===pp[y.id]); }); return p?p.id:"own"; };
+const presetName=m=>{ const id=presetOf(m); return id==="own"?"Your own mix":PRESETS.find(p=>p.id===id).name; };
+const minutes=m=>PARTS.reduce((n,p)=>n+((p.always||m.parts[p.id])?p.min:0),0);
+const MIXKEY="eq-mix";
+const readMixes=()=>{ try{ return JSON.parse(localStorage.getItem(MIXKEY)||"{}"); }catch(e){ return {}; } };
+const mixOf=who=>who?(readMixes()[who]||null):null;
+const keepMix=(who,m)=>{ const a=readMixes(); a[who]={parts:m.parts,types:m.types,at:new Date().toISOString()}; try{ localStorage.setItem(MIXKEY,JSON.stringify(a)); }catch(e){} };
+const clone=o=>JSON.parse(JSON.stringify(o));
+const STEP={plan:"Your plan",relearn:"Relearn",again:"Try it",fix:"Your misses",wheel:"Topic",read:"Read",speak:"Speak",rule:"Today's rule",check:"Quick check",practice:"Practice",done:"Done"};
+const LESSON=d=>LESSONS_ALL.find(l=>l.day===d);
+function buildFlow(m, who){
+  const f=["plan"];
+  for(const p of PARTS){ if(!(p.always||m.parts[p.id])) continue;
+    for(const s of p.steps){
+      if((s==="relearn"||s==="again") && !(LESSON(DAY-1) && (AGAIN[DAY-1]||[]).length)) continue;
+      if(s==="check" && !(CHECK[DAY]||[]).length) continue;
+      if(s==="rule" && !RULE[DAY]) continue;
+      if(s==="practice" && !TYPES.some(([t])=>m.types[t])) continue;
+      if(s==="fix" && !(REVIEW3[who]||[]).length) continue;
+      f.push(s); } }
+  f.push("done"); return f; }
+const needsTopic=f=>f.some(s=>s==="read"||s==="speak"||s==="practice");
+
+/* Practice: today's set, only the question types the learner chose. When a choice leaves fewer than
+   eight, older days' questions on the same topic fill the gap, so a narrow choice still practises. */
+function practiceSet(){
+  const k=S.topic, ty=(S.mix&&S.mix.types)||{}; if(!k||!T[k]) return [];
+  const id=q=>[q.t,q.q||"",(q.o||[]).join("/"),(q.parts||q.words||[]).join(" ")].join("|");
+  const out=[], seen=new Set();
+  const add=q=>{ if(q && ty[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
+  (Q7[k]||[]).forEach(add); for(const src of [S7,S6,S5,S4,R3]) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
+  if(ty.write) out.push(writeQ(k));
+  return out; }
+
+const fresh=()=>({tab:"today", view:null, inflow:false, flow:null, mix:null, step:0, maxStep:0, who:null, topic:null,
+  qi:0, ri:0, li:0, ci:0, ans:{}, rev:{}, rl:{}, ck:{}, sent:false, saved:false, stamp:null, snaps:0, lastSnap:null});
 let S=fresh();
-const KEY="tme3";
+const KEY="eq4";
 const persist=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
 try{ const v=JSON.parse(localStorage.getItem(KEY)||"null"); if(v && v.stamp===today()) S=Object.assign(S,v); }catch(e){}
+S.view=null;
 function today(){ return new Date().toLocaleDateString("en-CA"); }
 const lastTopic=()=>{ try{ return (JSON.parse(localStorage.getItem("tme-last")||"{}"))[S.who]; }catch(e){ return null; } };
 const keepTopic=()=>{ try{ const m=JSON.parse(localStorage.getItem("tme-last")||"{}"); m[S.who]=S.topic; localStorage.setItem("tme-last",JSON.stringify(m)); }catch(e){} };
+const pickTopic=()=>{ const last=lastTopic(); const pool=TOPICS.filter(t=>t!==last && t!==S.topic); return pool[Math.floor(Math.random()*pool.length)]; };
 
 const $=(t,a={},k=[])=>{ const e=document.createElement(t); for(const [x,v] of Object.entries(a)){ if(x==="text") e.textContent=v; else if(x==="on") for(const [ev,f] of Object.entries(v)) e.addEventListener(ev,f); else if(v!==false&&v!=null) e.setAttribute(x,v===true?"":v); } for(const c of [].concat(k)) if(c!=null) e.append(c); return e; };
 const norm=s=>String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").trim();
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let timers=[]; const clear=()=>{ timers.forEach(clearInterval); timers=[]; };
-function go(n){ clear(); if(rec && rec.state==="recording") rec.stop(); if(n>S.step) saveProgress();
-  n=Math.max(0,Math.min(STEPS-1,n)); if(n!==S.step) window.history.pushState({tab:"today",step:n},"");
-  S.tab="today"; S.step=n; if(n<STEPS-1) S.maxStep=Math.max(S.maxStep||0,n); S.stamp=today(); persist(); render(); scrollTo({top:0}); }
-function setTab(t){ clear(); if(rec && rec.state==="recording") rec.stop();
-  if(t!==S.tab) window.history.pushState({tab:t,step:S.step},""); S.tab=t; persist(); render(); scrollTo({top:0}); }
-/* The phone's back button walks back through tabs and steps, never out of the app by surprise. */
-addEventListener("popstate",e=>{ const st=e.state||{tab:"today",step:0}; clear(); if(rec && rec.state==="recording") rec.stop();
-  S.tab=st.tab||"today"; if(typeof st.step==="number") S.step=st.step; persist(); render(); });
-const next=(label,n,dis)=>$("button",{class:"btn",disabled:!!dis,on:{click:()=>go(n)}},label);
-/* Back and Skip: the same row on every step after the name. Skip moves on without doing the step. */
-const nav=(back,skip,why)=>$("div",{class:"nav"},[
-  $("button",{class:"btn line",disabled:!back,on:{click:back||(()=>{})}},"← Back"),
-  $("button",{class:"btn line",disabled:!skip,on:{click:skip?(why?()=>nudge(why,skip):skip):(()=>{})}},"Skip →")]);
-/* A kind ask before a skip, never a block: a little effort now is what makes the next day easier.
-   "Skip this time" always works. How often it was shown and heeded is counted, not judged. */
+let rec=null; const stopRec=()=>{ if(rec && rec.state==="recording") rec.stop(); };
+const push=()=>window.history.pushState({tab:S.tab,step:S.step,view:S.view,inflow:S.inflow,ob:S.ob||0},"");
+const cur=()=>S.flow?S.flow[S.step]:null;
+function go(n){ clear(); stopRec(); if(n>S.step) saveProgress();
+  n=Math.max(0,Math.min(S.flow.length-1,n)); const moved=n!==S.step||!S.inflow;
+  S.tab="today"; S.view=null; S.inflow=true; S.step=n; if(n<S.flow.length-1) S.maxStep=Math.max(S.maxStep||0,n); S.stamp=today();
+  if(moved) push(); persist(); render(); scrollTo({top:0}); }
+const fwd=()=>go(S.step+1);
+const back=()=>{ if(S.step>0) go(S.step-1); else leave(); };
+function leave(){ clear(); stopRec(); saveProgress(); S.inflow=false; S.view=null; S.tab="today"; push(); persist(); render(); scrollTo({top:0}); }
+function setTab(t){ clear(); stopRec(); if(S.inflow) saveProgress(); S.inflow=false; S.view=null; if(t!==S.tab) { S.tab=t; push(); } persist(); render(); scrollTo({top:0}); }
+function openView(v){ clear(); stopRec(); S.view=v; push(); render(); scrollTo({top:0}); }
+function closeView(){ S.view=null; push(); render(); scrollTo({top:0}); }
+/* The phone's back button walks back through tabs, steps and screens, never out of the app by surprise. */
+addEventListener("popstate",e=>{ const st=e.state||{tab:"today",step:0}; clear(); stopRec();
+  S.tab=st.tab||"today"; S.view=st.view||null; S.inflow=!!st.inflow && !!S.flow; S.ob=st.ob||0; if(typeof st.step==="number") S.step=st.step; persist(); render(); });
+
+/* Starting: who you are, then your parts (asked once, the first time), then the session. */
+let MIXDRAFT=null, MIXTHEN=false, AFTERWHO=null, MIXWHO=null;
+function begin(){ const who=ME.who||S.who;
+  if(!who){ AFTERWHO="start"; openView("who"); return; }
+  if(S.who!==who){ const k=fresh(); k.who=who; S=k; }
+  if(!mixOf(who)){ openMix(true); return; }
+  startSession(); }
+function startSession(){
+  const who=S.who, m=clone(mixOf(who)||defaultMix());
+  const k=fresh(); k.who=who; k.mix=m; S=k; S.flow=buildFlow(m,who);
+  if(needsTopic(S.flow) && !S.flow.includes("wheel")){ S.topic=pickTopic(); keepTopic(); }
+  S.stamp=today(); S.inflow=false; go(0); }
+function openMix(then){ const who=ME.who||S.who;
+  if(!who){ AFTERWHO="mix"; openView("who"); return; }
+  MIXWHO=who;
+  MIXDRAFT=clone(mixOf(who)||defaultMix()); MIXTHEN=!!then; openView("mix"); }
+
+/* Back and Skip sit in the dock's text row. Skip asks kindly once, never blocks. */
 const NUDGE={
   read:"Even one minute of looking at the topic gives you something to say. Try the timer once?",
   speak:"Your voice is the whole point. Reading and questions fix mistakes, but only speaking shows which ones you make. It can be rough and short. Try it?",
@@ -636,41 +855,61 @@ const NUDGE={
 function nudge(why,proceed){
   S.nudges=S.nudges||{shown:0,tried:0}; S.nudges.shown++; persist();
   const shut=()=>box.remove();
-  const box=$("div",{class:"modal",role:"dialog","aria-modal":"true"},[$("div",{class:"card"},[
-    $("p",{class:"q",text:"Take a little effort, it makes you better."}),
-    $("p",{class:"small",text:NUDGE[why]||NUDGE.q}),
+  const box=$("div",{class:"modal",role:"dialog","aria-modal":"true",on:{click:e=>{ if(e.target===box) shut(); }}},[$("div",{class:"sheet fade"},[
+    $("p",{class:"heading",text:"Take a little effort, it makes you better."}),
+    $("p",{class:"muted",text:NUDGE[why]||NUDGE.q}),
     $("button",{class:"btn",on:{click:()=>{ S.nudges.tried++; persist(); shut(); }}},"Okay, I'll try"),
-    $("button",{class:"btn line",on:{click:()=>{ shut(); proceed(); }}},"Skip this time")])]);
+    $("div",{class:"trow"},[$("button",{class:"tbtn",on:{click:()=>{ shut(); proceed(); }}},"Skip this time")])])]);
   document.body.append(box); box.querySelector(".btn").focus();
 }
-const where=()=>$("div",{class:"where"},[
-  $("button",{class:"exit","aria-label":"Leave the session (progress is kept)",on:{click:()=>go(0)}},"✕"),
-  $("span",{text:"Step "+S.step+" of "+(STEPS-2)+" · "+STEP_NAMES[S.step]}),$("span",{text:S.who?NAMES[S.who]+(S.topic?" · "+S.topic:""):""})]);
-/* Icons: drawn for what each tab means. Today = speaking, History = time going back, Rules = a book, You = a person. */
+const btn=(label,fn,dis,cls)=>$("button",{class:"btn"+(cls?" "+cls:""),disabled:!!dis,on:{click:fn}},label);
+const tbtn=(label,fn,dis)=>$("button",{class:"tbtn",disabled:!!dis,on:{click:fn}},label);
+const dock=(primary,...texts)=>{ const t=texts.filter(Boolean); return $("div",{class:"dock"},[primary, $("div",{class:"trow"+(t.length>1?" split":"")},t)]); };
+const skipT=why=>tbtn("Skip →",()=>why?nudge(why,fwd):fwd());
+const backT=()=>tbtn("← Back",back);
+const tag=t=>$("span",{class:"tag",text:t});
+const cap=t=>$("p",{class:"caption",text:t});
+
+/* Icons. Today = speaking, History = time going back, Rules = a book, You = a person. */
+const I=(d,fill)=>'<svg viewBox="0 0 24 24" '+(fill?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')+' aria-hidden="true">'+d+'</svg>';
 const ICON={
- today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-4 4v-4a3 3 0 0 1-2-3z"/></svg>',
- history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>',
- rules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>',
- me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
-/* The logo: a speech bubble (speaking) holding a four-point star (the quest). Same drawing as the app icon. */
-const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#3046D6"/><path d="M21 13h22a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H29l-9 8v-8.5A9 9 0 0 1 12 34V22a9 9 0 0 1 9-9z" fill="#fff"/><path d="M32 18.5l2.6 6.4 6.4 2.6-6.4 2.6L32 36.5l-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#3046D6"/></svg>';
+ today:I('<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-4 4v-4a3 3 0 0 1-2-3z"/>'),
+ history:I('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/>'),
+ rules:I('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'),
+ me:I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+ x:I('<path d="M6 6l12 12M18 6L6 18"/>'),
+ check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+ flame:I('<path d="M12 2.5c.6 3.2 3 5 4.7 7.2A7 7 0 1 1 5 13.5c0-1.6.6-3 1.6-4.1.2 1.9 1.3 3 2.6 3.2-.4-3.8 1-7.4 2.8-10.1z"/>',true),
+ star:I('<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>',true),
+ badge:I('<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" style="stroke:var(--bg)"/>')};
+/* The logo: a speech bubble (speaking) holding a four-point star (the quest), on an ember tile. */
+const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#EA580C"/><path d="M21 13h22a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H29l-9 8v-8.5A9 9 0 0 1 12 34V22a9 9 0 0 1 9-9z" fill="#fff"/><path d="M32 18.5l2.6 6.4 6.4 2.6-6.4 2.6L32 36.5l-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#EA580C"/></svg>';
 const svg=h=>{ const t=document.createElement("span"); t.innerHTML=h; return t.firstChild; };
 const brand=()=>$("div",{class:"brand"},[svg(LOGO),$("span",{text:"English Quest"})]);
+const toprow=()=>{ const who=ME.who||S.who; return $("div",{class:"toprow"},[brand(), $("button",{class:"avatar","aria-label":"You",on:{click:()=>setTab("me")}},[$("span",{text:who?NAMES[who][0]:"?"})])]); };
 const TABS=[["today","Today"],["history","History"],["rules","Rules"],["me","You"]];
+function topbar(){
+  const n=S.flow.length-2, i=S.step, c=cur();
+  const label=c==="plan"?"Today, "+(NAMES[S.who]||""):"Step "+i+" of "+n+" · "+STEP[c];
+  return $("div",{class:"topbar"},[$("div",{class:"row"},[
+    $("button",{class:"exit","aria-label":"Leave the session (progress is kept)",on:{click:leave}},svg(ICON.x)),
+    $("span",{class:"caption",text:label}),$("span")]),
+    $("div",{class:"track"},$("i",{style:"width:"+(c==="plan"?0:Math.round(i/n*100))+"%"}))]); }
 let lastKey="";
 function render(){
-  const inFlow = S.tab==="today" && S.step>0 && S.step<STEPS-1;
-  document.body.classList.toggle("inflow", inFlow); document.body.classList.toggle("hasnav", !inFlow);
-  document.getElementById("bar").style.width=(Math.max(0,S.step-1)/(STEPS-2)*100)+"%";
-  const app=document.getElementById("app"); app.replaceChildren();
-  const key=S.tab+":"+S.step; if(key!==lastKey){ app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade"); lastKey=key; }
-  const bar=document.getElementById("tabs"); bar.replaceChildren(...TABS.map(([id,label])=>{
-    const b=$("button",{"aria-current":S.tab===id?"page":false,on:{click:()=>{ if(id==="today" && S.tab==="today" && S.step===STEPS-1) go(0); else setTab(id); }}},[svg(ICON[id]),$("span",{text:label})]); return b; }));
+  const v=S.view, inFlow=!v && S.tab==="today" && S.inflow && !!S.flow;
+  const app=document.getElementById("app"), dk=document.getElementById("dock"); app.replaceChildren(); dk.replaceChildren();
+  const key=(v||S.tab)+":"+(inFlow?S.step:"")+":"+(S.ob||0); if(key!==lastKey){ app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade"); lastKey=key; }
   let view;
-  if(S.tab==="history") view=pastView(); else if(S.tab==="rules") view=rulesView(); else if(S.tab==="me") view=meView();
-  else { if(S.step>1 && !S.who){ S.step=1; } if(S.step>3 && !S.topic){ S.step=3; }
-    view=(inFlow?[where()]:[]).concat([welcome,who,plan,wheel,read,speak,fix,concept,practice,done][S.step]()); }
-  view.forEach(x=>x&&app.append(x));
+  if(v==="ob") view=onboard(); else if(v==="who") view=whoView(); else if(v==="mix") view=mixView();
+  else if(!inFlow){ view = S.tab==="history"?pastView():S.tab==="rules"?rulesView():S.tab==="me"?meView():home(); }
+  else { const c=cur(); if(["read","speak","practice"].includes(c) && !S.topic){ const w=S.flow.indexOf("wheel"); if(w>=0){ S.step=w; } else { S.topic=pickTopic(); keepTopic(); } }
+    view=(cur()==="done"?[]:[topbar()]).concat(VIEWS[cur()]()); }
+  let hasDock=false;
+  view.forEach(x=>{ if(!x) return; if(x.classList && x.classList.contains("dock")){ dk.append(x); hasDock=true; } else app.append(x); });
+  const tabsOn=!v && !inFlow;
+  document.body.classList.toggle("hasnav", tabsOn); document.body.classList.toggle("hasdock", hasDock && !tabsOn);
+  const bar=document.getElementById("tabs"); bar.replaceChildren(...TABS.map(([id,label])=>$("button",{"aria-current":S.tab===id?"page":false,on:{click:()=>setTab(id)}},[svg(ICON[id]),$("span",{text:label})])));
 }
 
 async function upload(path, blob, type){
@@ -684,10 +923,9 @@ function countdown(secs, clk, onEnd){ const end=Date.now()+secs*1000;
   tick(); timers.push(setInterval(tick,250)); return end; }
 
 /* Google sign-in (Supabase Auth). Optional: the session works without it. Signing in picks your
-   name for you and opens Past sessions. Only Piyus's and Archita's emails are let in (english_members). */
+   name for you and opens History. Only Piyus's and Archita's emails are let in (english_members). */
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, detectSessionInUrl:true, flowType:"pkce"}}) : null;
 const ME = {user:null, who:null, ready:false};
-/* A failed sign-in comes back with ?error_description=… (or in the #hash). Show it once, then tidy the URL. */
 { const q=new URLSearchParams(location.search+"&"+location.hash.slice(1)); const d=q.get("error_description");
   if(d){ ME.err=d.replace(/\+/g," "); window.history.replaceState(null,"",location.pathname); } }
 async function refreshMe(){
@@ -700,12 +938,12 @@ if(sb){ sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") 
 const signIn=()=>sb && sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:location.origin+location.pathname}});
 const signOut=async()=>{ if(sb) await sb.auth.signOut(); };
 function account(){
-  if(!sb) return $("p",{class:"small",text:"Sign-in needs the internet. The session works without it."});
-  if(!ME.ready) return $("p",{class:"small",text:" "});
-  if(!ME.user) return $("div",{style:"display:flex;flex-direction:column;gap:10px"},[ ME.err?$("p",{class:"small no",text:"Sign-in failed: "+ME.err}):null,
-    $("button",{class:"btn line",on:{click:signIn}},"Sign in with Google")]);
+  if(!sb) return cap("Sign-in needs the internet. The session works without it.");
+  if(!ME.ready) return cap(" ");
+  if(!ME.user) return $("div",{style:"display:flex;flex-direction:column;gap:8px"},[ ME.err?$("p",{class:"caption bad",text:"Sign-in failed: "+ME.err}):null,
+    btn("Continue with Google",signIn,false,"line")]);
   const name = ME.who ? NAMES[ME.who] : "This account is not on the list";
-  return $("div",{class:"acct"},[$("span",{text:"Signed in: "+name}), $("button",{on:{click:signOut}},"Sign out")]);
+  return $("div",{class:"acct"},[$("span",{text:"Signed in: "+name}), tbtn("Sign out",signOut)]);
 }
 
 /* Installed or not. Inside the installed app, display-mode is standalone. In the browser, Chrome on
@@ -716,29 +954,30 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); PROMPT=e; render
 addEventListener("appinstalled",()=>{ PROMPT=null; ELSEWHERE=true; render(); });
 if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a=>{ if(a&&a.length){ ELSEWHERE=true; render(); } }).catch(()=>{});
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const installHow=()=>PROMPT?null:(IOS?"In Safari, tap Share, then Add to Home Screen.":"Open the browser menu ⋮, then Install app (or Add to Home screen).");
+const doInstall=async()=>{ if(!PROMPT) return; PROMPT.prompt(); try{ await PROMPT.userChoice; }catch(e){} PROMPT=null; render(); };
+const appCard=(title,detail)=>$("div",{class:"row"},[svg(LOGO),$("div",{},[$("p",{class:"heading",text:title}),cap(detail)])]);
 function installCard(always){
   if(installedHere()) return null;
   if(!always && localStorage.getItem("tme-install-later")===today()) return null;
-  if(ELSEWHERE) return $("div",{class:"install"},[$("div",{class:"row"},[svg(LOGO),$("div",{},[
-    $("p",{class:"q",text:"English Quest is installed"}),$("p",{class:"small",text:"Open it from your home screen. It works better there than in the browser."})])])]);
-  const how=PROMPT?null:(IOS?"In Safari, tap Share, then Add to Home Screen.":"Open the browser menu ⋮, then Install app (or Add to Home screen).");
-  return $("div",{class:"install"},[
-    $("div",{class:"row"},[svg(LOGO),$("div",{},[$("p",{class:"q",text:"Please install English Quest as an app"}),
-      $("p",{class:"small",text:"It opens from your home screen, full screen, and keeps working without internet."})])]),
-    how?$("p",{class:"small",text:how}):null,
-    PROMPT?$("button",{class:"btn",on:{click:async()=>{ PROMPT.prompt(); try{ await PROMPT.userChoice; }catch(e){} PROMPT=null; render(); }}},"Install"):null,
-    always?null:$("button",{class:"link",on:{click:()=>{ localStorage.setItem("tme-install-later",today()); render(); }}},"Not now")]);
+  if(ELSEWHERE) return $("div",{class:"install"},[appCard("English Quest is installed","Open it from your home screen. It works better there than in the browser.")]);
+  const how=installHow();
+  return $("div",{class:"install"},[appCard("Install English Quest","Opens full screen from your home screen. Works without internet."),
+    how?cap(how):null, PROMPT?btn("Install",doInstall):null,
+    always?null:$("div",{class:"trow"},[tbtn("Not now",()=>{ localStorage.setItem("tme-install-later",today()); render(); })])]);
 }
 
 /* What each day taught. Public: the rules are the same for everyone. */
-const LESSONS = [
+const LESSONS_ALL = [
   {day:1, title:"Finished time takes the simple past", rule:"Yesterday, last year, in 2019: simple past. Since, for, ever, up to now: has/have.", yes:"I finished my PCB design last year.", no:"I have finished my PCB design last year."},
   {day:2, title:"A question starts with the helping verb", rule:"Helping verb, then the subject, then the plain verb.", yes:"How does this sensor work?", no:"How this sensor works?"},
   {day:3, title:"Join two ideas with who, which or that", rule:"A person takes who. A thing takes that or which. Never what.", yes:"The movie that I watched was good.", no:"The movie what I watched was good."},
   {day:4, title:"A finished story stays in the past", rule:"Once you say when (last year, yesterday, that day), every verb after it stays in the past.", yes:"Last year we went to Uttarakhand. We enjoyed every moment.", no:"Last year we went to Uttarakhand. We enjoy every moment."},
   {day:5, title:"He, she, it: the verb takes -s", rule:"One person or one thing doing something regularly: add -s. In a negative or a question, does carries it.", yes:"My sister bakes pizza on a pan.", no:"My sister bake pizza on a pan."},
-  {day:6, title:"The time word picks the verb", rule:"Every day, usually, always: now, so he/she takes -s. Yesterday, last week, in 2019: finished, so past.", yes:"Every Sunday she cooks dalma. Last Sunday she cooked it for guests.", no:"Every Sunday she cook dalma. Last Sunday she cooks it for guests."}
-].filter(l=>l.day<=DAY);
+  {day:6, title:"The time word picks the verb", rule:"Every day, usually, always: now, so he/she takes -s. Yesterday, last week, in 2019: finished, so past.", yes:"Every Sunday she cooks dalma. Last Sunday she cooked it for guests.", no:"Every Sunday she cook dalma. Last Sunday she cooks it for guests."},
+  {day:7, title:"Is, was, will be: never before a plain verb", rule:"Was + -ing for something going on at a moment (I was playing). Otherwise the verb alone does the work (I played, it creates). Never is play, was play, is create.", yes:"When I was a child, I played cricket.", no:"When I was a child, I was play cricket."}
+];
+const LESSONS = LESSONS_ALL.filter(l=>l.day<=DAY);
 
 /* History: sessions grouped by day, newest first. Scores at a glance; mistakes and writing behind a tap. */
 let HIST=null, HWHO="both", HLOAD=false;
@@ -750,93 +989,175 @@ async function loadHist(){
 }
 const shortDate=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 const pill=(t,c)=>$("span",{class:"pill"+(c?" "+c:""),text:t});
-function signInFirst(msg){ return [$("p",{class:"small",text:msg}), account()]; }
+const missesOf=x=>[].concat(x.wrong||[],x.reviewWrong||[],x.relearnWrong||[],x.checkWrong||[]);
+const daysOf=w=>Array.isArray(HIST)?new Set(HIST.filter(r=>r.who===w).map(r=>r.date)):new Set();
+/* Mistakes that came back on more than one day, per person: the habit's real signal. */
+function comingBack(w){ if(!Array.isArray(HIST)) return [];
+  const rep={}; HIST.filter(r=>r.who===w).forEach(r=>new Set(missesOf(r.result).map(m=>SAME[m.kind]||m.kind)).forEach(k=>{ (rep[k]=rep[k]||new Set()).add(r.day); }));
+  return Object.entries(rep).filter(([k,d])=>d.size>1 && !/^From your/.test(k)).map(([k,d])=>k); }
+function speakPill(x){ if(Array.isArray(x.parts) && !x.parts.includes("speak")) return pill("Speaking off");
+  return x.recordingSent?pill("Spoke ✓","good"):pill("No recording"); }
+function signInFirst(msg){ return [cap(msg), account()]; }
+function calendar(w){
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth(), done=daysOf(w), first=new Date(y,m,1), dim=new Date(y,m+1,0).getDate();
+  const g=$("div",{class:"cal"}); "MTWTFSS".split("").forEach(c=>g.append($("span",{class:"wd",text:c})));
+  for(let i=0;i<(first.getDay()+6)%7;i++) g.append($("span"));
+  for(let d=1; d<=dim; d++){ const iso=new Date(y,m,d).toLocaleDateString("en-CA"), t=iso===today();
+    g.append($("span",{class:"d"+(done.has(iso)?" done":"")+(t?" today":"")+(iso>today()?" future":""),text:String(d)})); }
+  return [$("p",{class:"title",text:now.toLocaleDateString("en-GB",{month:"long"})}), g,
+    cap(done.size+(done.size===1?" day":" days")+" practised. Empty days are just empty.")]; }
 function pastView(){
-  const out=[brand(), $("h2",{text:"History"})];
+  const out=[toprow(), $("h2",{text:"History"})];
   if(!sb||!ME.user) return out.concat(signInFirst("Sign in to see your sessions and the mistakes from each day. The rules are in Rules."));
   if(!ME.who) return out.concat(signInFirst("This Google account is not on the list. Ask Piyus to add it."));
-  if(HIST===null){ loadHist(); out.push($("p",{class:"small",text:"Loading…"})); return out; }
-  if(HIST.error){ out.push($("p",{class:"small",text:"Could not load: "+HIST.error})); return out; }
+  if(HIST===null){ loadHist(); out.push(cap("Loading…")); return out; }
+  if(HIST.error){ out.push(cap("Could not load: "+HIST.error)); return out; }
+  out.push($("div",{class:"card"},calendar(ME.who)));
   const stats=$("div",{class:"stats"});
   for(const w of ["piyus","archita"]){ const mine=HIST.filter(r=>r.who===w), last=mine[0];
-    stats.append($("div",{class:"stat"},[$("span",{class:"small",text:NAMES[w]}),$("b",{text:mine.length+(mine.length===1?" session":" sessions")}),
-      $("span",{class:"small",text:last?"Last: Day "+last.day+", "+last.result.score+"/"+last.result.of:"None yet"})])); }
-  const chips=$("div",{class:"chips"}); for(const k of ["both","piyus","archita"]) chips.append($("button",{class:"chip"+(HWHO===k?" on":""),"aria-pressed":HWHO===k?"true":"false",on:{click:()=>{ HWHO=k; render(); }}},k==="both"?"Both":NAMES[k]));
+    stats.append($("div",{class:"statbox"},[cap(NAMES[w]),$("b",{text:mine.length+(mine.length===1?" session":" sessions")}),
+      cap(last?"Last: Day "+last.day+(last.result.of?", "+last.result.score+"/"+last.result.of:""):"None yet")])); }
+  const chips=$("div",{class:"chips"}); for(const k of ["both","piyus","archita"]) chips.append($("button",{class:"chip","aria-pressed":HWHO===k?"true":"false",on:{click:()=>{ HWHO=k; render(); }}},k==="both"?"Both":NAMES[k]));
   out.push(stats, chips);
   const rows=HIST.filter(r=>HWHO==="both"||r.who===HWHO);
-  const rep={}; rows.forEach(r=>{ new Set([].concat(r.result.wrong||[],r.result.reviewWrong||[]).map(w=>SAME[w.kind]||w.kind))
-    .forEach(x=>{ const key=NAMES[r.who]+": "+x; (rep[key]=rep[key]||new Set()).add(r.day); }); });
-  const again=Object.entries(rep).filter(([k,d])=>d.size>1).map(([k,d])=>k+" (days "+[...d].sort().join(", ")+")");
-  if(again.length) out.push($("div",{class:"card"},[$("span",{class:"tag",text:"Still coming back"}),$("p",{class:"small",text:again.join(" · ")})]));
-  if(!rows.length){ out.push($("p",{class:"small",text:"No finished sessions yet."})); return out; }
+  if(!rows.length){ out.push(cap("No finished sessions yet.")); return out; }
   const days=[...new Set(rows.map(r=>r.day))].sort((a,b)=>b-a);
-  for(const d of days){ const l=LESSONS.find(x=>x.day===d);
+  for(const d of days){ const l=LESSON(d);
     out.push($("p",{class:"dayhead",text:"Day "+d+(l?" · "+l.title:"")}));
-    for(const r of rows.filter(x=>x.day===d)){ const x=r.result, miss=[].concat(x.wrong||[],x.reviewWrong||[]);
+    for(const r of rows.filter(x=>x.day===d)){ const x=r.result, miss=missesOf(x);
       const card=$("div",{class:"card"},[
-        $("div",{class:"where"},[$("b",{text:NAMES[r.who]}),$("span",{text:shortDate(r.date)+" · "+r.topic})]),
-        $("div",{class:"pills"},[pill("Questions "+x.score+"/"+x.of, x.score>=x.of*0.75?"good":""),
-          x.review?pill("Own mistakes "+x.review.score+"/"+x.review.of, x.review.score>=x.review.of*0.75?"good":""):null,
-          pill(x.recordingSent?"Spoke ✓":"Did not speak", x.recordingSent?"good":"bad")])]);
+        $("div",{class:"kind"},[$("b",{class:"label",text:NAMES[r.who]}),$("span",{text:shortDate(r.date)+" · "+(r.topic||"")})]),
+        $("div",{class:"pills"},[x.of?pill("Questions "+x.score+"/"+x.of, x.score>=x.of*0.75?"good":""):null,
+          x.review&&x.review.of?pill("Own mistakes "+x.review.score+"/"+x.review.of, x.review.score>=x.review.of*0.75?"good":""):null,
+          x.check&&x.check.of?pill("Quick check "+x.check.score+"/"+x.check.of):null, speakPill(x)])]);
       if(miss.length){ const det=$("details",{},[$("summary",{text:miss.length+(miss.length===1?" mistake":" mistakes")})]);
-        miss.forEach(w=>det.append($("div",{class:"miss"},[$("p",{text:w.q}),$("p",{class:"no",text:"You: "+(w.given||"(blank)")}),$("p",{class:"yes",text:"✓ "+w.right}),$("p",{class:"small",text:w.why})])));
+        miss.forEach(w=>det.append($("div",{class:"miss"},[$("p",{text:w.q}),$("p",{class:"no",text:"You: "+(w.given||"(blank)")}),$("p",{class:"yes",text:"✓ "+w.right}),cap(w.why)])));
         card.append(det); }
-      if(x.writing) card.append($("details",{},[$("summary",{text:"What you wrote"}),$("p",{class:"small",text:x.writing})]));
+      if(x.writing) card.append($("details",{},[$("summary",{text:"What you wrote"}),cap(x.writing)]));
       out.push(card); } }
   return out;
 }
 function rulesView(){
-  const out=[brand(), $("h2",{text:"Rules"}), $("p",{class:"small",text:"One rule a day. Newest first."})];
+  const out=[toprow(), $("h2",{text:"Rules"}), cap("One rule a day. Newest first.")];
   LESSONS.slice().reverse().forEach(l=>out.push($("div",{class:"card"},[
-    $("span",{class:"tag",text:"Day "+l.day+(l.day===DAY?" · today":"")}), $("p",{class:"q",text:l.title}), $("p",{class:"small",text:l.rule}),
+    tag("Day "+l.day+(l.day===DAY?" · today":"")), $("p",{class:"heading",text:l.title}), $("p",{class:"muted",text:l.rule}),
     $("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+l.yes}),$("p",{class:"no",text:l.no})])])));
   return out;
 }
 function meView(){
-  const out=[brand(), $("h2",{text:ME.who?NAMES[ME.who]:"You"})];
-  out.push($("div",{class:"card"},[$("p",{class:"q",text:"Account"}), account()]));
+  const who=ME.who||S.who, m=mixOf(who);
+  const out=[toprow(), $("h2",{text:who?NAMES[who]:"You"})];
+  out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Your session"}),
+    $("p",{class:"muted",text:m?presetName(m)+" · about "+minutes(m)+" minutes":"Not chosen yet. You choose before your first session."}),
+    btn("Change your session",()=>openMix(false),false,"line")]));
+  out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Account"}), account()]));
   const ic=installCard(true);
-  out.push(ic||$("div",{class:"card"},[$("p",{class:"q",text:"App"}),$("p",{class:"small",text:"Installed ✓ You are using English Quest as an app."})]));
-  out.push($("p",{class:"small",text:"Day "+DAY+" · trial week 24–30 Nov"}));
+  out.push(ic||$("div",{class:"card"},[$("p",{class:"heading",text:"App"}),cap("Installed ✓ You are using English Quest as an app.")]));
+  out.push(cap("Day "+DAY));
   return out;
 }
 
-/* 1 */ function welcome(){
-  const start=()=>{ if(ME.who){ if(S.who!==ME.who){ const k=fresh(); k.who=ME.who; S=k; } go(2); } else go(1); };
-  const l=LESSONS.find(x=>x.day===DAY);
+/* Today: one card, one next action. */
+function home(){
+  const who=ME.who||S.who, l=LESSON(DAY);
   if(ME.who && HIST===null) loadHist();
   const rows=Array.isArray(HIST)?HIST.filter(r=>r.date===today()):[];
-  const mineDone=ME.who?rows.find(r=>r.who===ME.who):(S.saved?{result:snapshot()}:null);
-  const resume=!mineDone && S.who && !S.saved && (S.maxStep||0)>1;
-  const card=$("div",{class:"card"},[$("span",{class:"tag",text:"Day "+DAY+" · today's rule"}),$("p",{class:"q",text:l?l.title:CONCEPT}),
-    $("p",{class:"small",text:"About 20 minutes: spin a topic, read, speak, fix your mistakes, 9 questions."})]);
+  const mineDone=ME.who?rows.find(r=>r.who===ME.who):(S.saved&&S.stamp===today()?{result:snapshot()}:null);
+  const resume=!mineDone && S.flow && !S.saved && S.stamp===today() && (S.maxStep||0)>0;
+  const m=who?mixOf(who):null;
+  const card=$("div",{class:"card"},[tag("Day "+DAY+" · today's rule"),$("p",{class:"heading",text:l?l.title:CONCEPT}),
+    l?$("p",{class:"yes",text:"✓ "+l.yes}):null]);
   if(mineDone){ const x=mineDone.result;
-    card.append($("div",{class:"pills"},[pill("Done today ✓","good"),pill("Questions "+x.score+"/"+x.of),x.review?pill("Own mistakes "+x.review.score+"/"+x.review.of):null]),
-      $("button",{class:"btn",on:{click:()=>setTab("history")}},"See today's mistakes"),
-      $("button",{class:"link",on:{click:()=>{ const k=fresh(); k.who=ME.who||S.who; S=k; go(2); }}},"Practise again")); }
-  else if(resume){ card.append($("button",{class:"btn",on:{click:()=>go(Math.min(S.maxStep,STEPS-2))}},"Continue: "+STEP_NAMES[Math.min(S.maxStep,STEPS-2)]),
-      $("button",{class:"link",on:{click:()=>{ const k=fresh(); k.who=S.who; S=k; go(2); }}},"Start over")); }
-  else card.append($("button",{class:"btn",on:{click:start}},"Start"));
-  const out=[brand(), installCard(false), $("h1",{text:ME.who?"Hi, "+NAMES[ME.who]:"Hi"}), card];
+    card.append($("div",{class:"pills"},[pill("Done today ✓","good"),x.of?pill("Questions "+x.score+"/"+x.of):null,x.review&&x.review.of?pill("Own mistakes "+x.review.score+"/"+x.review.of):null]),
+      btn("See today's mistakes",()=>setTab("history")),
+      $("div",{class:"trow"},[tbtn("Practise again",()=>{ const k=fresh(); k.who=who; S=k; begin(); })])); }
+  else if(resume){ const at=Math.min(S.maxStep,S.flow.length-2);
+    card.append(btn("Continue: "+STEP[S.flow[at]],()=>go(at)),
+      $("div",{class:"trow"},[tbtn("Start over",()=>startSession())])); }
+  else card.append($("div",{style:"display:flex;flex-direction:column;gap:8px"},[btn("Start today's session",begin),
+      $("p",{class:"caption center",text:m?"About "+minutes(m)+" minutes · "+presetName(m):"About 20 minutes"})]),
+    $("div",{class:"trow",style:"margin-top:-8px"},[tbtn(m?"Change your session":"Choose your session",()=>openMix(false))]));
+  const out=[toprow(), installCard(false)];
+  if(ME.who && Array.isArray(HIST)){ const n=daysOf(ME.who).size;
+    out.push($("div",{class:"pills"},[$("span",{class:"pill flame"},[svg(ICON.flame),$("span",{text:n+(n===1?" day":" days")+" practised"})])])); }
+  out.push(card);
+  if(ME.who){ const cb=comingBack(ME.who).slice(0,4);
+    if(cb.length) out.push($("div",{class:"sec",style:"display:flex;flex-direction:column;gap:8px"},[$("p",{class:"heading",text:"Coming back"}),
+      $("div",{class:"parts"},cb.map(k=>$("span",{class:"chip",text:k})))])); }
   if(ME.who && Array.isArray(HIST)){ const other=ME.who==="piyus"?"archita":"piyus", o=rows.find(r=>r.who===other);
-    out.push($("p",{class:"small",text:NAMES[other]+(o?": done today ✓ "+o.result.score+"/"+o.result.of:": not yet today")})); }
-  if(!ME.user && sb && ME.ready) out.push($("p",{class:"small",text:"Sign in under You to keep your history."}));
+    out.push(cap(NAMES[other]+(o?" · done today ✓":" · not started today"))); }
+  if(!ME.user && sb && ME.ready) out.push(cap("Sign in under You to keep your history."));
   return out; }
 
-/* 2 */ function who(){
+/* First visit on a new phone: Welcome → Your 20 minutes → Install → Sign in. Shown once. */
+function onboard(){ const i=S.ob||0;
+  const fin=()=>{ try{ localStorage.setItem("eq-ob","1"); }catch(e){} S.ob=0; closeView(); };
+  const nx=()=>{ let n=i+1; if(n===2 && installedHere()) n=3; if(n>3) return fin(); S.ob=n; push(); render(); scrollTo({top:0}); };
+  if(i===0) return [$("div",{class:"onb"},[$("div",{class:"mark"},svg(LOGO)),$("h1",{text:"Speak English without mistakes"}),
+      $("p",{class:"muted",text:"20 minutes a day. Read, speak, fix one thing."})]),
+    dock(btn("Start",nx), tbtn("I already have an account",()=>{ fin(); signIn(); }))];
+  if(i===1) return [cap("1 of 3"), $("h2",{text:"Your 20 minutes"}),
+      $("div",{class:"card"},$("div",{class:"rows"},PARTS.map((p,k)=>$("div",{class:"prow"},[$("span",{class:"n",text:String(k+1)}),$("span",{text:p.name}),cap(p.min+" min")])))),
+      cap("Mistakes are retaught first, then retried. You choose which parts you want."), dock(btn("Next",nx))];
+  if(i===2){ const how=installHow(); return [cap("2 of 3"), $("h2",{text:"Keep it on your home screen"}),
+      $("div",{class:"install"},[appCard("English Quest","Opens full screen. Works without internet.")]), how?cap(how):null,
+      dock(btn(PROMPT?"Install":"Next",PROMPT?async()=>{ await doInstall(); nx(); }:nx), tbtn("Not now",nx))]; }
+  return [cap("3 of 3"), $("h2",{text:"Sign in to keep your history"}), $("p",{class:"muted",text:"Your mistakes and progress follow you to any phone."}),
+    cap("Invite only for now."), dock(btn("Continue with Google",()=>{ fin(); signIn(); },false,"line"), tbtn("Not now",fin))]; }
+
+function whoView(){
   const g=$("div",{class:"two"});
-  for(const id of ["piyus","archita"]) g.append($("button",{class:"name",on:{click:()=>{ if(S.who!==id){ const k=fresh(); k.who=id; S=k; } go(2); }}},NAMES[id]));
-  return [$("h2",{text:"Who are you?"}), g, $("p",{class:"small",text:"Sign in under You and this step is skipped."})]; }
+  for(const id of ["piyus","archita"]) g.append($("button",{class:"name",on:{click:()=>{ if(S.who!==id){ const k=fresh(); k.who=id; S=k; persist(); }
+    const then=AFTERWHO; AFTERWHO=null; S.view=null; if(then==="mix") openMix(false); else begin(); }}},NAMES[id]));
+  return [$("h2",{text:"Who are you?"}), g, cap("Sign in under You and this step is skipped."), dock(btn("Back",closeView,false,"line"))]; }
 
-/* 3 */ function plan(){
-  const items=["Spin for a topic","Read for 3 minutes","Speak for 2 minutes",(DAY>=4&&S.who==="archita"?"Fix 3 of your mistakes":"Fix your own mistakes"),"Learn today's rule","Answer 9 questions on your topic"];
-  return [
-  $("h2",{text:"Today, "+NAMES[S.who]}),
-  $("ol",{class:"plan"},items.map(t=>$("li",{text:t}))),
-  $("p",{class:"small",text:"Back and Skip are at the bottom of every step."}),
-  next("Spin the wheel",3), nav(()=>go(1),()=>go(3))]; }
+/* Make it yours: three presets, then each part on or off, and Practice's question types. */
+function mixView(){
+  const m=MIXDRAFT, who=MIXWHO, pid=presetOf(m);
+  const setPreset=id=>{ m.parts=presetParts(id); render(); };
+  const presets=$("div",{class:"presets",role:"radiogroup","aria-label":"Presets"},PRESETS.map(p=>{ const pp=presetParts(p.id), mins=PARTS.reduce((n,x)=>n+(pp[x.id]?x.min:0),0);
+    return $("button",{class:"preset",role:"radio","aria-checked":pid===p.id?"true":"false",on:{click:()=>setPreset(p.id)}},[
+      $("span",{style:"display:flex;flex-direction:column;gap:2px;text-align:left;flex:1"},[$("span",{class:"label",text:p.name}),cap(p.what)]),cap("about "+mins+" min"),
+      pid===p.id?$("span",{class:"pick"},svg(ICON.check)):$("span",{class:"dot"})]); }));
+  const list=$("div",{class:"card plist"});
+  for(const p of PARTS){ const on=p.always||!!m.parts[p.id];
+    const top=$("div",{class:"top"},[$("div",{class:"txt"},[$("span",{class:"label",text:p.name}),cap(p.what)]),cap(p.min+" min"),
+      p.always?$("span",{class:"always",text:"Always in"}):$("button",{class:"sw",role:"switch","aria-checked":on?"true":"false","aria-label":p.name,
+        on:{click:()=>{ m.parts[p.id]=!m.parts[p.id]; if(p.id==="practice" && m.parts.practice && !TYPES.some(([t])=>m.types[t])) TYPES.forEach(([t])=>m.types[t]=true); render(); }}})]);
+    const row=$("div",{class:"part"},[top]);
+    if(p.id==="practice" && on){ const n=TYPES.filter(([t])=>m.types[t]).length;
+      row.append($("div",{class:"parts"},TYPES.map(([t,label])=>$("button",{class:"chip"+(m.types[t]?" on":""),"aria-pressed":m.types[t]?"true":"false",
+        on:{click:()=>{ if(m.types[t] && n===1) return; m.types[t]=!m.types[t]; render(); }}},label)))); }
+    list.append(row); }
+  const started=S.flow && !S.saved && S.stamp===today() && (S.maxStep||0)>0;
+  const save=()=>{ keepMix(who,m); if(MIXTHEN){ MIXTHEN=false; S.view=null; if(S.who!==who){ const k=fresh(); k.who=who; S=k; } startSession(); } else closeView(); };
+  return [cap(who?"Your session · "+NAMES[who]:"Your session"), $("h2",{text:"Make it yours"}),
+    $("p",{class:"muted",text:"Pick what goes in. The order stays the same, because the order is what teaches."}),
+    presets, pid==="own"?cap("Your own mix"):null,
+    $("p",{class:"heading sec",text:"Parts"}), list,
+    started&&!MIXTHEN?cap("Today's session keeps the parts it started with. This applies from your next one."):null,
+    dock(btn("Save · about "+minutes(m)+" min",save), tbtn("Not now",()=>{ MIXTHEN=false; closeView(); }))]; }
 
-/* 4 */ function wheel(){
+/* ---- The session's steps ---- */
+function plan(){
+  const parts=PARTS.filter(p=>p.steps.some(s=>S.flow.includes(s)));
+  return [$("h2",{text:"Today, "+NAMES[S.who]}),
+    $("div",{class:"card"},$("div",{class:"rows"},parts.map((p,k)=>$("div",{class:"prow"},[$("span",{class:"n",text:String(k+1)}),$("span",{text:p.name}),cap(p.min+" min")])))),
+    cap("About "+minutes(S.mix)+" minutes · "+presetName(S.mix)+(S.flow.includes("relearn")?". Mistakes are retaught first, then retried.":"")),
+    dock(btn("Start",fwd), tbtn("Change your session",()=>openMix(true)))]; }
+
+function relearn(){ const d=DAY-1, l=LESSON(d), mine=(RELEARN_MINE[d]||{})[S.who];
+  return [tag("Came back from Day "+d), $("h2",{text:l.title}),
+    $("div",{class:"card"},[$("div",{class:"say"},[$("span",{class:"lab",text:mine?"You said":"Not like this"}),$("p",{class:"no",text:mine?mine.said:l.no})]),
+      $("div",{class:"say"},[$("span",{class:"lab",text:"Say it like this"}),$("p",{class:"yes",text:mine?mine.right:l.yes})])]),
+    $("p",{text:l.rule}),
+    dock(btn("Got it, try two",fwd), backT(), skipT("rule"))]; }
+const again=()=>[cap("Day "+(DAY-1)+" · two new questions")].concat(quiz(AGAIN[DAY-1]||[],"rl","li","q"));
+function fix(){ const set=fixSet(), extra=(S.drill||[]).length;
+  return [$("h2",{text:"Your misses"}),$("p",{class:"muted",text:(FIXINTRO[S.who]||"Your own mistakes, one try each.")+(extra?" Then "+extra+" from your last speaking, marked by Claude.":"")})]
+    .concat(quiz(set,"rev","ri","fix")); }
+
+function wheel(){
   const n=TOPICS.length, seg=360/n;
   const c=$("canvas",{width:600,height:600,"aria-label":"Topic wheel"});
   const box=$("div",{class:"wheel"},c);
@@ -852,34 +1173,33 @@ function meView(){
   }
   let turned=0;
   const out=$("p",{class:"topic",text:S.topic||" "});
-  const go1=next("Next: read",4,!S.topic);
-  const pick=()=>{ const last=lastTopic(); const pool=TOPICS.map((t,i)=>i).filter(i=>TOPICS[i]!==last && TOPICS[i]!==S.topic); return pool[Math.floor(Math.random()*pool.length)]; };
+  const go1=btn("Next",fwd,!S.topic);
   const land=k=>{ S.topic=TOPICS[k]; S.ans={}; S.qi=0; keepTopic(); persist(); out.textContent=S.topic; };
-  const spin=$("button",{class:"btn line",on:{click:()=>{
+  const spin=btn(S.topic?"Spin again":"Spin",()=>{
     spin.disabled=true; go1.disabled=true;
-    const k=pick();
+    const k=TOPICS.indexOf(pickTopic());
     turned += 360*5 + ((360-(k+0.5)*seg) - (turned%360) + 360)%360;
     c.style.transform="rotate("+turned+"deg)";
     const end=()=>{ land(k); spin.disabled=false; spin.textContent="Spin again"; go1.disabled=false; };
     matchMedia("(prefers-reduced-motion: reduce)").matches ? end() : setTimeout(end,4100);
-  }}}, S.topic?"Spin again":"Spin");
-  return [$("h2",{text:"Your topic"}), $("p",{class:"small center",text:"Any topic can come up, for either of you."}), box, out, spin, go1,
-    nav(()=>go(2),()=>{ if(!S.topic) land(pick()); go(4); })]; }
+  },false,"line");
+  return [$("h2",{text:"Your topic"}), cap("Any topic can come up, for either of you."), box, out, spin,
+    dock(go1, backT(), tbtn("Skip →",()=>{ if(!S.topic) land(TOPICS.indexOf(pickTopic())); fwd(); }))]; }
 
-/* 5 */ function read(){
+function read(){
   const clk=$("div",{class:"clock",text:"3:00"});
-  const b=$("button",{class:"btn line",on:{click:()=>{ clear(); b.textContent="Restart reading time"; countdown(180,clk); }}},"Start 3 minutes of reading");
-  return [$("h2",{text:"Read and explore"}), $("p",{class:"topic",text:S.topic}),
-    $("div",{class:"card"},[$("span",{class:"tag",text:"Silent: nothing is recorded here"}),$("p",{class:"small",text:"Read or think for 3 minutes. You speak on the next step, where the red button records."})]),
-    $("p",{class:"small",text:"Search it, or just think. Find something to say about:"}),
+  const b=btn("Start 3 minutes of reading",()=>{ clear(); b.textContent="Restart reading time"; countdown(180,clk); },false,"line");
+  return [$("p",{class:"topic",text:S.topic}),
+    $("div",{class:"card soft"},[tag("Silent: nothing is recorded here"),cap("Read or think for 3 minutes. Search it, or just think. Find something to say about:")]),
     $("ul",{class:"pts"},T[S.topic].read.map(t=>$("li",{text:t}))),
-    clk, b, next("Next: speak",5), nav(()=>go(3),()=>go(5),"read")]; }
+    clk, b, dock(btn("Next",fwd), backT(), skipT("read"))]; }
 
-/* 6 */ let rec=null;
 function speak(){
   const clk=$("div",{class:"clock",text:"2:00"});
-  const status=$("p",{class:"center small",text:S.sent?"Recording sent ✓":"Speak close to the phone, in a quiet room. Two minutes is the goal; you can go past it."});
-  const extra=$("p",{class:"center small good",text:S.extraSecs?"You spoke "+fmt(S.extraSecs)+" beyond the 2 minutes. Extra speaking is extra practice ✓":""});
+  const sentToast=()=>$("div",{class:"toast",role:"status"},[svg(ICON.check),$("span",{text:"Recording sent"})]);
+  const toastBox=$("div",{},S.sent?sentToast():null);
+  const status=$("p",{class:"center caption",text:S.sent?"":"Two minutes is the goal; you can go past it. Speak close to the phone."});
+  const extra=$("p",{class:"center caption good",text:S.extraSecs?"You spoke "+fmt(S.extraSecs)+" beyond the 2 minutes. Extra speaking is extra practice ✓":""});
   const mic=$("button",{class:"mic",on:{click:async()=>{
     if(rec && rec.state==="recording"){ rec.stop(); return; }
     let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ status.textContent="Allow the microphone to record."; return; }
@@ -894,7 +1214,7 @@ function speak(){
       const type=(r.mimeType||mime||"audio/webm").split(";")[0];
       const blob=new Blob(chunks,{type}); const ext={"audio/mp4":"m4a","audio/ogg":"ogg"}[type]||"webm";
       const path=S.who+"/"+today()+"/"+hm()+"-speaking."+ext;
-      const send=async()=>{ status.textContent="Sending…"; try{ await upload(path,blob,type); S.sent=true; persist(); status.textContent="Recording sent ✓"; }catch(e){ status.replaceChildren("Not sent. ", $("button",{class:"chip",on:{click:send}},"Try again")); } };
+      const send=async()=>{ status.textContent="Sending…"; try{ await upload(path,blob,type); S.sent=true; persist(); status.textContent=""; toastBox.replaceChildren(sentToast()); }catch(e){ status.replaceChildren("Not sent. ", tbtn("Try again",send)); } };
       send();
     };
     r.start(1000); mic.classList.add("on"); mic.textContent="Stop";
@@ -902,124 +1222,82 @@ function speak(){
       clk.classList.add("over"); extra.textContent="Time's up, and you can keep going. Every extra second counts ✓";
       const up=()=>{ clk.textContent="+"+fmt(Math.floor((Date.now()-t0)/1000)-120); }; up(); timers.push(setInterval(up,250)); });
   }}}, S.sent?"Record again":"Record");
-  return [$("h2",{text:"Speak"}), $("p",{class:"topic",text:S.topic}),
-    $("ul",{class:"pts"},(DAY===6?["Talk about someone close to you and "+S.topic.toLowerCase()+": first what he or she does every day, then one thing he or she did last week.","Every day: she cooks, he works. Last week: she cooked, he worked."]:DAY===5?["Describe someone close to you and "+S.topic.toLowerCase()+": what he or she does every day.","Every he or she verb takes -s: she cooks, he works, it opens."]:DAY===4?["Tell one finished story about "+S.topic.toLowerCase()+": when it was, where, what happened, how you felt.","Keep every verb in the past: went, had, saw, felt."]:T[S.topic].speak).map(t=>$("li",{text:t}))),
-    DAY>=4?$("div",{class:"card"},[$("span",{class:"tag",text:"Stuck? Start like this"}),$("p",{class:"small",text:DAY===6?"Every day my mother … · She usually … · Last week she … · Then she …":DAY===5?"My sister … every morning. · She works … · She likes … · She doesn't …":"Last … I went to … · Then I … · After that we … · In the end I felt …"})]):null,
+  return [toastBox, $("p",{class:"topic",text:S.topic}),
+    $("ul",{class:"pts"},["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."].map(t=>$("li",{text:t}))),
+    $("div",{class:"card soft"},[tag("Stuck? Start like this"),cap("At eight last night I was … · Then I … · After that I … · In the end I …")]),
     clk, mic, extra, status,
-    $("button",{class:"btn",on:{click:()=>S.sent?go(6):nudge("speak",()=>go(6))}},"Next: fix your mistakes"),
-    nav(()=>go(4),()=>go(6),"speak")]; }
+    dock(btn("Next",()=>S.sent?fwd():nudge("speak",fwd)), backT(), skipT("speak"))]; }
 
-/* A round of questions, shared by Fix Day 1 and the topic questions. */
-function quiz(set, store, idx, back, finish){
-  const i=S[idx], q=set[i], a=S[store][i];
-  const out=[$("div",{class:"kind"},[$("span",{text:(i+1)+" / "+set.length}),$("span",{text:q.kind})])];
+function rule(){ const r=RULE[DAY];
+  return [tag("Day "+DAY+" · today's rule"), $("h2",{text:r.title}),
+    $("div",{class:"card"},[$("div",{class:"say"},[$("span",{class:"lab",text:"Say it like this"}),$("p",{class:"yes",text:r.yes})]),
+      $("div",{class:"say"},[$("span",{class:"lab",text:"Not like this"}),$("p",{class:"no",text:r.no})])]),
+    $("div",{class:"rule"},r.blocks.map(([b,t])=>$("p",{},[$("b",{text:b}),t]))),
+    cap((r.mine||{})[S.who]||r.say),
+    dock(btn("Got it, try three",fwd), backT(), skipT("rule"))]; }
+const check=()=>[cap("Three quick checks on today's rule")].concat(quiz(CHECK[DAY]||[],"ck","ci","q"));
+function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(practiceSet(),"ans","qi","q")); }
+
+/* A round of questions: choose, fill, spot the error, word order, write. */
+function quiz(set, store, idx, why){
+  S[store]=S[store]||{}; const i=Math.min(S[idx]||0,Math.max(0,set.length-1)), q=set[i], a=S[store][i];
+  if(!q) return [cap("Nothing here today."), dock(btn("Next",fwd), backT())];
+  const out=[$("div",{class:"kind"},[$("span",{text:q.kind}),$("span",{text:(i+1)+" of "+set.length})])];
   const commit=(given,ok)=>{ S[store][i]={given,ok}; persist(); render(); };
   const move=d=>{ S[idx]=i+d; persist(); render(); scrollTo({top:0}); };
   if(q.t!=="order") out.push($("p",{class:"q",text:q.q}));
-  if(q.t==="mcq"){ const b=$("div",{class:"opts"}); q.o.forEach((o,k)=>b.append($("button",{class:"opt"+(a?(k===q.a?" right":(a.given===o?" wrong":"")):""),disabled:!!a,on:{click:()=>commit(o,k===q.a)}},o))); out.push(b); }
+  if(q.t==="mcq"){ const b=$("div",{class:"opts"+(a?" answered":"")}); q.o.forEach((o,k)=>b.append($("button",{class:"opt"+(a?(k===q.a?" right":(a.given===o?" wrong":"")):""),disabled:!!a,on:{click:()=>commit(o,k===q.a)}},[$("span",{text:o}),a&&k===q.a?$("span",{class:"tick",text:"✓"}):null]))); out.push(b); }
   else if(q.t==="error"){ const b=$("div",{class:"parts"}); q.parts.forEach((p,k)=>b.append($("button",{class:"chip"+(a?(k===q.a?" right":(a.given===p?" wrong":"")):""),disabled:!!a,on:{click:()=>commit(p,k===q.a)}},p))); out.push(b); }
-  else if(q.t==="fill"){ const inp=$("input",{type:"text",id:"f"+i,autocomplete:"off",autocapitalize:"none",spellcheck:"false",placeholder:"Your answer"}); if(a){inp.value=a.given; inp.disabled=true;}
-    const chk=$("button",{class:"btn line",on:{click:()=>{ if(inp.value.trim()) commit(inp.value.trim(), q.acc.includes(norm(inp.value))); }}},"Check");
+  else if(q.t==="fill"){ const inp=$("input",{type:"text",id:"f"+i,autocomplete:"off",autocapitalize:"none",spellcheck:"false",placeholder:"Your answer",class:a?(a.ok===true?"right":"wrong"):false}); if(a){inp.value=a.given; inp.disabled=true;}
+    const chk=btn("Check",()=>{ if(inp.value.trim()) commit(inp.value.trim(), q.acc.includes(norm(inp.value))); },false,"line");
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk.click(); }); out.push(inp); if(!a) out.push(chk); }
   else if(q.t==="order"){ out.push($("p",{class:"q",text:"Put the words in order."}));
     const picked=a&&a.given?a.given.split(" | "):[]; const tray=$("div",{class:"tray"}), pool=$("div",{class:"parts"});
     const sh=q.words.map((w,k)=>({w,k})).sort((x,y)=>((x.k*7+3)%q.words.length)-((y.k*7+3)%q.words.length));
-    const chk=$("button",{class:"btn line",on:{click:()=>commit(picked.join(" | "),picked.join(" ")===q.words.join(" "))}},"Check");
+    const chk=btn("Check",()=>commit(picked.join(" | "),picked.join(" ")===q.words.join(" ")),false,"line");
     const draw=()=>{ tray.replaceChildren(); pool.replaceChildren();
       picked.forEach((w,k)=>tray.append($("button",{class:"chip",disabled:!!a,on:{click:()=>{picked.splice(k,1);draw();}}},w)));
       sh.forEach(({w})=>{ if(!picked.includes(w)) pool.append($("button",{class:"chip",disabled:!!a,on:{click:()=>{picked.push(w);draw();}}},w)); });
       chk.disabled=!!a||picked.length!==q.words.length; };
     draw(); out.push(tray,pool); if(!a) out.push(chk); }
-  else if(q.t==="write"){ const ta=$("textarea",{id:"w"+i,placeholder:"Two questions"}); ta.value=a?a.given:""; ta.disabled=!!a;
-    out.push(ta); if(!a) out.push($("button",{class:"btn line",on:{click:()=>{ if(ta.value.trim().length>7) commit(ta.value.trim(),null); }}},"Done")); }
-  if(a){ const right=q.t==="mcq"?q.o[q.a]:q.t==="error"?q.fix:q.t==="order"?q.words.join(" "):q.t==="fill"?q.acc[0]:q.model;
+  else if(q.t==="write"){ const ta=$("textarea",{id:"w"+i,placeholder:"Two sentences"}); ta.value=a?a.given:""; ta.disabled=!!a;
+    out.push(ta); if(!a) out.push(btn("Done",()=>{ if(ta.value.trim().length>7) commit(ta.value.trim(),null); },false,"line")); }
+  if(a){ const right=rightOf(q);
     const head=a.ok==="skip"?"Skipped. Answer: "+right:q.t==="write"?"Example":a.ok?"Correct":"Answer: "+right;
     out.push($("div",{class:"fb"},[ $("b",{class:a.ok===true?"ok":(q.t==="write"&&a.ok!=="skip"?"":"no"),text:head}),
-      q.t==="write"&&a.ok!=="skip"?$("p",{text:q.model}):null, $("p",{class:"small",text:q.why})])); }
+      q.t==="write"&&a.ok!=="skip"?$("p",{text:q.model}):null, cap(q.why)])); }
   const last=i===set.length-1;
-  out.push($("button",{class:"btn",disabled:!a,on:{click:()=>{ if(last) finish(); else move(1); }}},last?"Finish":"Next"));
-  out.push(nav(()=>{ if(i>0) move(-1); else back(); },
-               ()=>{ const doSkip=()=>{ S[store][i]={given:"",ok:"skip"}; persist(); if(last) finish(); else move(1); };
-                     if(a){ if(last) finish(); else move(1); } else nudge(store==="rev"?"fix":"q",doSkip); }));
+  const nxt=()=>{ if(last) fwd(); else move(1); };
+  out.push(dock(btn(last?"Finish":"Next",nxt,!a), tbtn("← Back",()=>{ if(i>0) move(-1); else back(); }),
+    tbtn("Skip →",()=>{ if(a) return nxt(); nudge(why,()=>{ S[store][i]={given:"",ok:"skip"}; persist(); nxt(); }); })));
   return out; }
 
-/* 7 */ function fix(){
-  const set=fixSet();
-  const extra=(S.drill||[]).length;
-  const intro=[$("h2",{text:"Fix your mistakes"}),$("p",{class:"small",text:FIXINTRO[S.who]+(extra?" Then "+extra+" from your last speaking, marked by Claude.":"")})];
-  return intro.concat(quiz(set,"rev","ri",()=>go(5),()=>go(7))); }
-
-/* 8, Day 4 */ function concept4(){
-  const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
-  return [
-    $("h2",{text:"A finished story stays in the past"}),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Once you say when, stay in the past. "}),"Last year, yesterday, that day: every verb after it is past."])]),
-    ex("Last year we went to Uttarakhand. We enjoyed a lot and felt the peak moment.","Last year we went to Uttarakhand. We enjoy a lot and feel the peak moment."),
-    ex("On the trip we faced many problems.","On the trip we are facing many problems."),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Ten you will need: "}),"go → went · have → had · see → saw · feel → felt · take → took · eat → ate · come → came · make → made · get → got · meet → met"])]),
-    $("p",{class:"small",text:"Piyus told his whole Day 3 trip in the present. Say your story again in your head now, every verb in the past."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
-/* 8, Day 5 */ function concept5(){
-  const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
-  return [
-    $("h2",{text:"He, she, it: the verb takes -s"}),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"One person or one thing, doing it regularly: add -s. "}),"she bakes, he works, it opens, my sister cooks, the team trains."])]),
-    ex("My sister bakes delicious food.","My sister bake delicious food."),
-    ex("I love the way she prepares it.","I love the way she prepare it."),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Does carries the -s, so the verb stays plain. "}),"She doesn't eat meat. Does it work? Never: she doesn't eats, does it works."])]),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Spelling: "}),"watch → watches · go → goes · study → studies · have → has"])]),
-    $("p",{class:"small",text:"Your Day 4 speech had this four times. Say one sentence about your sister now, out loud, with the -s."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
-/* 8, Day 6 */ function concept6(){
-  const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
-  return [
-    $("h2",{text:"The time word picks the verb"}),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Every day, usually, always: now-time. "}),"He, she, it takes -s: she makes, he works, my mother has."])]),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Yesterday, last week, in 2019: finished. "}),"Past, for everyone: she made, he worked, my mother had."])]),
-    ex("My mother has health issues, so she needs to take care of her body.","My mother have health issues, so she need to take care of her body."),
-    ex("Last week I caught a cold, and my mother made me soup every evening.","Last week I caught a cold, and my mother makes me soup every evening."),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"Find the time word first. "}),"If it is finished (last week), even every evening stays in the past."])]),
-    $("p",{class:"small",text:S.who==="piyus"?"On Day 5 you got the -s right in the quiz and dropped it twice when you spoke. Say both green sentences out loud now.":"Say both green sentences out loud now, once each."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
-/* 8 */ function concept(){
-  if(DAY===6) return concept6();
-  if(DAY===5) return concept5();
-  if(DAY===4) return concept4();
-  const ex=(yes,no)=>$("div",{class:"ex"},[$("p",{class:"yes",text:"✓ "+yes}), no?$("p",{class:"no",text:no}):null]);
-  return [
-    $("h2",{text:"Join two ideas: who, which, that"}),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"A person takes who. "}),"The teacher who taught us was strict."])]),
-    $("div",{class:"rule"},[$("p",{},[$("b",{text:"A thing takes that or which. Never what. "}),"The movie that I watched was good."])]),
-    ex("I watched a film that was very long.  (I watched a film. It was very long.)","I watched a film what was very long."),
-    ex("The friend who sent me this lives in Delhi.","The friend what sent me this lives in Delhi."),
-    $("p",{class:"small",text:"One long sentence sounds better than two short ones, so use it when you speak. Two old rules come back in the questions: a finished time takes the simple past (I went last Saturday), and a question starts with the helping verb."}),
-    next("Next: 9 questions",8), nav(()=>{ S.ri=Math.max(0,fixSet().length-1); go(6); },()=>go(8),"rule")]; }
-
-/* 9 */ function score(set,store){ let n=0; set.forEach((q,i)=>{ if(S[store][i]&&S[store][i].ok===true) n++; }); return n; }
-function practice(){
-  const set=setFor(S.topic);
-  return [$("p",{class:"topic",text:S.topic})].concat(quiz(set,"ans","qi",()=>go(7),()=>go(9))); }
-
+function score(set,store){ let n=0; set.forEach((q,i)=>{ if(S[store]&&S[store][i]&&S[store][i].ok===true) n++; }); return n; }
 const rightOf=q=>q.t==="mcq"?q.o[q.a]:q.t==="error"?q.fix:q.t==="order"?q.words.join(" "):q.t==="fill"?q.acc[0]:(q.model||"");
 const textOf=q=>q.t==="error"?q.parts.join(" "):q.t==="order"?"Put in order: "+q.words.join(" / "):q.q;
-const mistakes=(set,store)=>set.map((q,i)=>[q,S[store][i]]).filter(([q,a])=>a&&a.ok===false)
+const mistakes=(set,store)=>set.map((q,i)=>[q,(S[store]||{})[i]]).filter(([q,a])=>a&&a.ok===false)
   .map(([q,a])=>({kind:q.kind,q:textOf(q),given:String(a.given).replace(/ \| /g," "),right:rightOf(q),why:q.why}));
-/* What reaches the laptop: the same shape mid-session and at the end; `reached` says how far. */
+/* What reaches the laptop: the same shape mid-session and at the end; `reached` says how far, and
+   `parts` says what this learner chose, so a part left out is never read as a part skipped. */
 function snapshot(){
-  const set=S.topic?setFor(S.topic):[], rset=fixSet();
-  const pack=(qs,store)=>qs.map((q,i)=>{ const a=S[store][i]; return a?[a.given, a.ok===true?1:(a.ok===false?0:null)]:null; });
-  return {who:S.who,date:today(),day:DAY,topic:S.topic,concept:CONCEPT,reached:STEP_NAMES[S.step],
-    score:score(set,"ans"),of:Math.max(0,set.length-1),ans:pack(set,"ans"),
+  const f=S.flow||[], has=s=>f.includes(s);
+  const set=has("practice")&&S.topic?practiceSet():[], rset=has("fix")?fixSet():[], lset=has("again")?(AGAIN[DAY-1]||[]):[], cset=has("check")?(CHECK[DAY]||[]):[];
+  const pack=(qs,store)=>qs.map((q,i)=>{ const a=(S[store]||{})[i]; return a?[a.given, a.ok===true?1:(a.ok===false?0:null)]:null; });
+  const wi=set.findIndex(q=>q.t==="write");
+  return {who:S.who,date:today(),day:DAY,topic:S.topic,concept:CONCEPT,reached:STEP[cur()]||"",
+    parts:PARTS.filter(p=>p.steps.some(has)).map(p=>p.id), types:S.mix?TYPES.map(([t])=>t).filter(t=>S.mix.types[t]):[],
+    score:score(set,"ans"),of:set.filter(q=>q.t!=="write").length,ans:pack(set,"ans"),
     review:{score:score(rset,"rev"),of:rset.length,ans:pack(rset,"rev")},
-    skipped:Object.values(S.ans).concat(Object.values(S.rev)).filter(a=>a.ok==="skip").length,
-    writing:(S.ans[set.length-1]||{}).given||"",recordingSent:S.sent,spokeSecs:S.spokeSecs||0,extraSecs:S.extraSecs||0,nudges:S.nudges||{shown:0,tried:0},
-    wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev")};
+    relearn:{score:score(lset,"rl"),of:lset.length}, check:{score:score(cset,"ck"),of:cset.length},
+    skipped:[S.ans,S.rev,S.rl,S.ck].flatMap(o=>Object.values(o||{})).filter(a=>a.ok==="skip").length,
+    writing:wi>=0?((S.ans||{})[wi]||{}).given||"":"",recordingSent:S.sent,spokeSecs:S.spokeSecs||0,extraSecs:S.extraSecs||0,nudges:S.nudges||{shown:0,tried:0},
+    wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev"),relearnWrong:mistakes(lset,"rl"),checkWrong:mistakes(cset,"ck")};
 }
 /* Progress is saved whenever a step is left and whenever the page is hidden or closed, so a
-   session stopped halfway still arrives (Day 2: Archita's never did). The bucket is insert-only,
-   so each save is its own file; the laptop step reads the latest. Unchanged state is not resent. */
+   session stopped halfway still arrives. The bucket is insert-only, so each save is its own file;
+   the laptop step reads the latest. Unchanged state is not resent. */
 function saveProgress(){
-  if(!S.who || S.step<3 || S.saved) return;
+  if(!S.who || !S.flow || S.step<1 || S.saved) return;
   const body=JSON.stringify(snapshot(),null,2); if(body===S.lastSnap) return;
   S.lastSnap=body; persist();
   const n=String((S.snaps=(S.snaps||0)+1)).padStart(2,"0");
@@ -1029,23 +1307,30 @@ function saveProgress(){
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") saveProgress(); });
 addEventListener("pagehide",saveProgress);
 
-/* end */ function done(){
-  const set=setFor(S.topic);
-  const status=$("p",{class:"center small",text:"Sending…"});
+/* The end: warmth and colour, not movement. */
+function done(){
+  const status=$("p",{class:"center caption",text:"Sending…"});
   const result=snapshot();
-  const send=async()=>{ status.textContent="Sending…"; try{ await upload(S.who+"/"+today()+"/"+hm()+"-result.json", new Blob([JSON.stringify(result,null,2)],{type:"application/json"}),"application/json"); status.textContent="Saved ✓"; }catch(e){ status.replaceChildren("Not saved. ",$("button",{class:"chip",on:{click:send}},"Try again")); } };
+  const send=async()=>{ status.textContent="Sending…"; try{ await upload(S.who+"/"+today()+"/"+hm()+"-result.json", new Blob([JSON.stringify(result,null,2)],{type:"application/json"}),"application/json"); status.textContent="Saved ✓"; }catch(e){ status.replaceChildren("Not saved. ",tbtn("Try again",send)); } };
   const keep=()=>{ const row={who:result.who,date:result.date,day:DAY,topic:result.topic,concept:CONCEPT,result};
     const ins=sb?sb.from("english_sessions").insert(row).then(r=>{ if(r.error) throw r.error; })
       :fetch(SB_URL+"/rest/v1/english_sessions",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).then(r=>{ if(!r.ok) throw new Error(r.status); });
     return ins.then(()=>{ HIST=null; render(); }).catch(()=>{}); };
   if(S.saved) status.textContent="Saved ✓"; else { S.saved=true; persist(); send(); keep(); }
-  return [$("h2",{text:"Done for today"}), $("div",{class:"clock",text:result.score+"/"+result.of}),
-    $("p",{class:"center small",text:"Your mistakes, retried: "+result.review.score+"/"+result.review.of}), status,
-    $("button",{class:"btn",on:{click:()=>setTab("history")}},"See your mistakes"),
-    $("button",{class:"btn line",on:{click:()=>{ S=fresh(); S.stamp=today(); go(1); }}},"Next person on this phone"),
-    nav(()=>{ S.qi=set.length-1; go(8); },null)]; }
+  const stat=(icon,color,text)=>$("div",{class:"stat"},[$("span",{style:"color:var(--"+color+");display:flex"},svg(icon)),$("span",{text})]);
+  const days=ME.who&&Array.isArray(HIST)?new Set([...daysOf(ME.who),today()]).size:0;
+  const rows=[result.of?stat(ICON.star,"gold","Questions: "+result.score+" of "+result.of):null,
+    result.check.of?stat(ICON.star,"gold","Quick check: "+result.check.score+" of "+result.check.of):null,
+    result.review.of?stat(ICON.badge,"good","Your misses, retried: "+result.review.score+" of "+result.review.of):null,
+    days?stat(ICON.flame,"accent",days+(days===1?" day":" days")+" practised"):null].filter(Boolean);
+  return [$("div",{class:"spacer"}), $("div",{class:"mark flame"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
+    rows.length?$("div",{class:"card"},rows):null, status,
+    dock(btn("See your mistakes",()=>setTab("history")), tbtn("Back to Today",leave),
+      tbtn("Next person",()=>{ S=fresh(); S.stamp=today(); persist(); AFTERWHO="start"; openView("who"); }))]; }
 
-window.history.replaceState({tab:S.tab||"today",step:S.step},"");
+const VIEWS={plan,relearn,again,fix,wheel,read,speak,rule,check,practice,done};
+if(!localStorage.getItem("eq-ob") && !localStorage.getItem("tme-last") && !localStorage.getItem("tme3")) S.view="ob";
+window.history.replaceState({tab:S.tab||"today",step:S.step,view:S.view,inflow:S.inflow},"");
 render();
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
 </script>

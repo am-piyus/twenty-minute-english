@@ -1,6 +1,6 @@
 /* Twenty Minute English: works offline after one visit, and never serves a stale page when online.
    Pages: network first, cache as fallback. The sign-in library: cache first. Supabase: never cached. */
-const CACHE = "eq-v2";
+const CACHE = "eq-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
