@@ -155,6 +155,9 @@ ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
 #more:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #edge{position:fixed;left:0;right:0;height:56px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:4;display:none}
 body.cue #more{display:grid} body.cue #edge{display:block}
+.timerow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border:1px solid var(--line);border-radius:var(--control);padding:0 8px 0 16px;background:var(--soft)}
+.timerow input{font:700 15px/20px var(--body);color:var(--ink);background:transparent;border:0;min-height:44px;padding:0 8px}
+.mark.flame.small svg{width:72px;height:72px}
 /* The wheel's spin is the one motion that is not a fade: the spin is the content. */
 .wheel{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:0 auto;max-width:100%}
 .wheel canvas{width:100%;height:100%;display:block;border-radius:50%;transition:transform 4s cubic-bezier(.15,.85,.2,1)}
@@ -967,7 +970,7 @@ const ME = {user:null, who:null, ready:false};
 async function refreshMe(){
   if(!sb){ ME.ready=true; return; }
   try{ const {data:{session}} = await sb.auth.getSession(); ME.user = session ? session.user : null; ME.who = null;
-    if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; if(ME.who) loadDrills(); } }catch(e){}
+    if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; if(ME.who){ loadDrills(); loadRem(); } } }catch(e){}
   ME.ready=true; HIST=null; render(); if(SAY_SIGNIN && ME.who){ SAY_SIGNIN=false; toast("Signed in as "+NAMES[ME.who]); }
 }
 let SAY_SIGNIN=false;
@@ -1004,6 +1007,58 @@ function installCard(always){
     how?cap(how):null, PROMPT?btn("Install",doInstall):null,
     always?null:$("div",{class:"trow"},[tbtn("Not now",()=>{ localStorage.setItem("tme-install-later",today()); render(); })])]);
 }
+
+/* Reminders (the-dots: English Quest — Feedback And Reminders, N1–N8). Web push from the installed
+   app. The phone subscribes with the sender's public key; the row says who and when; the Edge
+   Function english-remind sends at most one a day, only if that learner has not practised. */
+const REMIND_URL=SB_URL+"/functions/v1/english-remind";
+const REM={ready:false, sub:null, row:null, draft:"21:00", support:("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window)};
+const at12=t=>{ const [h,m]=String(t||"21:00").split(":").map(Number); return ((h+11)%12+1)+":"+String(m).padStart(2,"0")+" "+(h<12?"am":"pm"); };
+const b64u=x=>{ const b=atob((x+"=".repeat((4-x.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
+const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error("no service worker")),4000))]);
+async function loadRem(){
+  if(!REM.support||!sb||!ME.who){ REM.ready=true; return; }
+  try{ const reg=await swReady(); REM.sub=await reg.pushManager.getSubscription();
+    if(REM.sub){ const {data}=await sb.from("english_reminders").select("*").eq("endpoint",REM.sub.endpoint).maybeSingle(); REM.row=data||null; } }catch(e){}
+  REM.ready=true; render(); }
+async function remindOn(time){
+  time=time||REM.draft;
+  if(!REM.support) return toast(IOS?"Add English Quest to the home screen first.":"Install the app first, then turn this on.","info");
+  if(!ME.who) return toast("Sign in first, so the reminder knows it is you.","info");
+  let perm=Notification.permission; if(perm==="default") perm=await Notification.requestPermission();
+  if(perm!=="granted") return toast("Notifications are blocked. Allow them in the phone's settings.","bad");
+  try{
+    const reg=await swReady(), {publicKey}=await (await fetch(REMIND_URL)).json();
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(publicKey)});
+    const j=sub.toJSON(), row={endpoint:j.endpoint,who:ME.who,p256dh:j.keys.p256dh,auth:j.keys.auth,at_time:time,
+      tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Kolkata",enabled:true,updated_at:new Date().toISOString()};
+    const {error}=await sb.from("english_reminders").upsert(row); if(error) throw error;
+    REM.sub=sub; REM.row=row; try{ localStorage.setItem("eq-rem-asked","1"); }catch(e){}
+    fetch(REMIND_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test:j.endpoint})}).catch(()=>{});
+    render(); toast("Reminder set for "+at12(time));
+  }catch(e){ toast("Reminder not set. Nothing changed.","bad",{label:"Try again",fn:()=>remindOn(time)}); } }
+async function remindOff(){ if(!REM.row) return;
+  const {error}=await sb.from("english_reminders").update({enabled:false,updated_at:new Date().toISOString()}).eq("endpoint",REM.row.endpoint);
+  if(error) return toast("Could not turn it off. Try again.","bad",{label:"Try again",fn:remindOff});
+  REM.row.enabled=false; render(); toast("Reminder off","info"); }
+async function remindTime(t){ if(!t) return; REM.draft=t;
+  if(REM.row && REM.row.enabled){ const {error}=await sb.from("english_reminders").update({at_time:t,updated_at:new Date().toISOString()}).eq("endpoint",REM.row.endpoint);
+    if(error) return toast("Time not changed. Try again.","bad"); REM.row.at_time=t; render(); toast("Reminder set for "+at12(t)); } else render(); }
+const timeRow=(t,onchange)=>$("label",{class:"timerow"},[$("span",{class:"label",text:"Time"}),$("input",{type:"time",value:t,"aria-label":"Reminder time",on:{change:e=>onchange(e.target.value)}})]);
+function reminderCard(){
+  const box=$("div",{class:"card"},[$("p",{class:"heading",text:"Reminder"})]);
+  if(!ME.who){ box.append(cap("Sign in to get a daily reminder. It needs to know whether you practised.")); return box; }
+  if(!REM.support){ box.append(cap(IOS?"On iPhone, add English Quest to the home screen first (iOS 16.4 or later).":"This browser cannot show reminders. Install the app and open it from the home screen.")); return box; }
+  if(!REM.ready){ box.append(cap("Checking…")); return box; }
+  const on=!!(REM.row&&REM.row.enabled), t=(REM.row&&REM.row.at_time)||REM.draft;
+  box.append($("div",{class:"part"},[$("div",{class:"top"},[$("div",{class:"txt"},[$("span",{class:"label",text:"Daily reminder"}),
+      cap(on?"Rings at "+at12(t)+" on days you have not practised.":"Off. One nudge on days you have not practised, at the time below.")]),
+    $("button",{class:"sw",role:"switch","aria-checked":on?"true":"false","aria-label":"Daily reminder",on:{click:()=>on?remindOff():remindOn(t)}})])]),
+    timeRow(t,remindTime));
+  return box; }
+/* The done screen asks once (N1, N7): signed in, the phone can, no reminder yet, never asked before. */
+const askReminder=()=>ME.who && REM.support && REM.ready && !(REM.row&&REM.row.enabled) && !localStorage.getItem("eq-rem-asked");
 
 /* What each day taught. Public: the rules are the same for everyone. */
 const LESSONS_ALL = [
@@ -1088,6 +1143,7 @@ function meView(){
   out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Your session"}),
     $("p",{class:"muted",text:m?presetName(m)+" · about "+minutes(m)+" minutes":"Not chosen yet. You choose before your first session."}),
     btn("Change your session",()=>openMix(false),false,"line")]));
+  out.push(reminderCard());
   out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Account"}), account()]));
   const ic=installCard(true);
   out.push(ic||$("div",{class:"card"},[$("p",{class:"heading",text:"App"}),cap("Installed ✓ You are using English Quest as an app.")]));
@@ -1360,6 +1416,11 @@ function done(){
     result.check.of?stat(ICON.star,"gold","Quick check: "+result.check.score+" of "+result.check.of):null,
     result.review.of?stat(ICON.badge,"good","Your misses, retried: "+result.review.score+" of "+result.review.of):null,
     days?stat(ICON.flame,"accent",days+(days===1?" day":" days")+" practised"):null].filter(Boolean);
+  const ask=askReminder(), notNow=()=>{ try{ localStorage.setItem("eq-rem-asked","1"); }catch(e){} render(); };
+  if(ask) return [$("div",{class:"mark flame small"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
+    rows.length?$("div",{class:"card"},rows):null, status,
+    $("div",{class:"card"},[$("p",{class:"heading",text:"Want a reminder tomorrow?"}),cap("Only on days you have not practised."),timeRow(REM.draft,t=>{ REM.draft=t; })]),
+    dock(btn("Remind me",()=>remindOn(REM.draft)), tbtn("Not now",notNow))];
   return [$("div",{class:"spacer"}), $("div",{class:"mark flame"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
     rows.length?$("div",{class:"card"},rows):null, status,
     dock(btn("See your mistakes",()=>setTab("history")), tbtn("Back to Today",leave),
@@ -1368,6 +1429,7 @@ function done(){
 document.getElementById("more").append(svg(ICON.down));
 document.getElementById("more").addEventListener("click",()=>scrollBy({top:Math.round(innerHeight*0.7),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
 if(window.ResizeObserver) new ResizeObserver(()=>cue()).observe(document.getElementById("app"));
+if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data && e.data.open==="today" && !S.inflow){ S.view=null; setTab("today"); } });
 const VIEWS={plan,relearn,again,fix,wheel,read,speak,rule,check,practice,done};
 if(!localStorage.getItem("eq-ob") && !localStorage.getItem("tme-last") && !localStorage.getItem("tme3")) S.view="ob";
 window.history.replaceState({tab:S.tab||"today",step:S.step,view:S.view,inflow:S.inflow},"");
