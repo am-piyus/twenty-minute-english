@@ -142,8 +142,19 @@ ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
 .mic{all:unset;cursor:pointer;width:112px;height:112px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 15px/20px var(--body)}
 .mic.on{background:var(--bad);color:var(--bg)}
 @media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--bad) 20%,transparent)}}}
-.toast{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);padding:16px;min-height:60px}
-.toast svg{width:20px;height:20px;color:var(--good);flex:none}
+/* Toasts: at the action, above the dock or tab bar, one at a time (the-dots: English Quest — Feedback And Reminders). */
+#toast{position:fixed;left:var(--inset);right:var(--inset);max-width:480px;margin:0 auto;z-index:8;display:none}
+#toast.on{display:block}
+.toast{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);padding:0 8px 0 16px;min-height:52px}
+.toast>svg{width:20px;height:20px;flex:none}
+.toast.ok>svg{color:var(--good)} .toast.info>svg{color:var(--accent-text)} .toast.bad>svg{color:var(--bad)} .toast.bad{border-color:var(--bad)}
+.toast span{flex:1;padding:14px 0}
+/* Scroll cue: more is below. A round arrow over a fade of the background, just above the dock. */
+#more{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:var(--round);background:var(--surface);border:1px solid var(--line);color:var(--ink);display:none;place-items:center;z-index:7}
+#more svg{width:22px;height:22px}
+#more:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#edge{position:fixed;left:0;right:0;height:56px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:4;display:none}
+body.cue #more{display:grid} body.cue #edge{display:block}
 /* The wheel's spin is the one motion that is not a fade: the spin is the content. */
 .wheel{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:0 auto;max-width:100%}
 .wheel canvas{width:100%;height:100%;display:block;border-radius:50%;transition:transform 4s cubic-bezier(.15,.85,.2,1)}
@@ -205,6 +216,9 @@ body.hasnav .tabbar{display:grid}
 </head>
 <body>
 <main id="app"></main>
+<div id="edge"></div>
+<button id="more" aria-label="More below"></button>
+<div id="toast"></div>
 <div id="dock"></div>
 <nav id="tabs" class="tabbar" aria-label="Main"></nav>
 <script>
@@ -881,10 +895,31 @@ const ICON={
  check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
  flame:I('<path d="M12 2.5c.6 3.2 3 5 4.7 7.2A7 7 0 1 1 5 13.5c0-1.6.6-3 1.6-4.1.2 1.9 1.3 3 2.6 3.2-.4-3.8 1-7.4 2.8-10.1z"/>',true),
  star:I('<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>',true),
+ down:I('<path d="M6 9l6 6 6-6"/>'),
+ info:I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+ alert:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/>'),
  badge:I('<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" style="stroke:var(--bg)"/>')};
 /* The logo: a speech bubble (speaking) holding a four-point star (the quest), on an ember tile. */
 const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#EA580C"/><path d="M21 13h22a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H29l-9 8v-8.5A9 9 0 0 1 12 34V22a9 9 0 0 1 9-9z" fill="#fff"/><path d="M32 18.5l2.6 6.4 6.4 2.6-6.4 2.6L32 36.5l-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#EA580C"/></svg>';
 const svg=h=>{ const t=document.createElement("span"); t.innerHTML=h; return t.firstChild; };
+/* One toast at a time. Success and info fade after 4 s; a failure stays until acted on or the screen changes. */
+let TOAST=null, toastT=null;
+function toast(text,kind,action){ kind=kind||"ok"; TOAST={text,kind,action}; clearTimeout(toastT);
+  if(kind!=="bad") toastT=setTimeout(()=>{ TOAST=null; place(); },4000); place(true); }
+const obstruct=()=>document.body.classList.contains("hasdock")?document.getElementById("dock").offsetHeight:document.body.classList.contains("hasnav")?document.getElementById("tabs").offsetHeight:0;
+function place(fresh){
+  const t=document.getElementById("toast"), b=obstruct()+8;
+  t.style.bottom=b+"px"; t.classList.toggle("on",!!TOAST);
+  if(TOAST && (fresh||!t.firstChild)){ const k=TOAST.kind;
+    t.replaceChildren($("div",{class:"toast fade "+k,role:k==="bad"?"alert":"status"},[svg(k==="bad"?ICON.alert:k==="info"?ICON.info:ICON.check),$("span",{text:TOAST.text}),
+      TOAST.action?$("button",{class:"tbtn",on:{click:()=>{ const f=TOAST.action.fn; TOAST=null; place(); f(); }}},TOAST.action.label):null])); }
+  if(!TOAST) t.replaceChildren();
+  cue(); }
+/* The scroll cue shows while more than a little content is still below, and never with a toast. */
+function cue(){ const el=document.scrollingElement, left=el.scrollHeight-el.scrollTop-innerHeight, b=obstruct();
+  const on=left>24 && !TOAST; document.body.classList.toggle("cue",on);
+  if(on){ document.getElementById("more").style.bottom=(b+8)+"px"; document.getElementById("edge").style.bottom=b+"px"; } }
+addEventListener("scroll",cue,{passive:true}); addEventListener("resize",()=>place());
 const brand=()=>$("div",{class:"brand"},[svg(LOGO),$("span",{text:"English Quest"})]);
 const toprow=()=>{ const who=ME.who||S.who; return $("div",{class:"toprow"},[brand(), $("button",{class:"avatar","aria-label":"You",on:{click:()=>setTab("me")}},[$("span",{text:who?NAMES[who][0]:"?"})])]); };
 const TABS=[["today","Today"],["history","History"],["rules","Rules"],["me","You"]];
@@ -899,7 +934,7 @@ let lastKey="";
 function render(){
   const v=S.view, inFlow=!v && S.tab==="today" && S.inflow && !!S.flow;
   const app=document.getElementById("app"), dk=document.getElementById("dock"); app.replaceChildren(); dk.replaceChildren();
-  const key=(v||S.tab)+":"+(inFlow?S.step:"")+":"+(S.ob||0); if(key!==lastKey){ app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade"); lastKey=key; }
+  const key=(v||S.tab)+":"+(inFlow?S.step:"")+":"+(S.ob||0); if(key!==lastKey){ app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade"); if(TOAST&&TOAST.kind==="bad") TOAST=null; lastKey=key; }
   let view;
   if(v==="ob") view=onboard(); else if(v==="who") view=whoView(); else if(v==="mix") view=mixView();
   else if(!inFlow){ view = S.tab==="history"?pastView():S.tab==="rules"?rulesView():S.tab==="me"?meView():home(); }
@@ -910,6 +945,7 @@ function render(){
   const tabsOn=!v && !inFlow;
   document.body.classList.toggle("hasnav", tabsOn); document.body.classList.toggle("hasdock", hasDock && !tabsOn);
   const bar=document.getElementById("tabs"); bar.replaceChildren(...TABS.map(([id,label])=>$("button",{"aria-current":S.tab===id?"page":false,on:{click:()=>setTab(id)}},[svg(ICON[id]),$("span",{text:label})])));
+  place(); requestAnimationFrame(()=>place());
 }
 
 async function upload(path, blob, type){
@@ -932,9 +968,11 @@ async function refreshMe(){
   if(!sb){ ME.ready=true; return; }
   try{ const {data:{session}} = await sb.auth.getSession(); ME.user = session ? session.user : null; ME.who = null;
     if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; if(ME.who) loadDrills(); } }catch(e){}
-  ME.ready=true; HIST=null; render();
+  ME.ready=true; HIST=null; render(); if(SAY_SIGNIN && ME.who){ SAY_SIGNIN=false; toast("Signed in as "+NAMES[ME.who]); }
 }
-if(sb){ sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") setTimeout(refreshMe,0); }); refreshMe(); }
+let SAY_SIGNIN=false;
+if(sb){ sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){ SAY_SIGNIN=ev==="SIGNED_IN" && ME.ready && !ME.user; setTimeout(refreshMe,0); } }); refreshMe(); }
+addEventListener("offline",()=>toast("Offline. Your answers stay on this phone.","info"));
 const signIn=()=>sb && sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:location.origin+location.pathname}});
 const signOut=async()=>{ if(sb) await sb.auth.signOut(); };
 function account(){
@@ -1130,7 +1168,7 @@ function mixView(){
         on:{click:()=>{ if(m.types[t] && n===1) return; m.types[t]=!m.types[t]; render(); }}},label)))); }
     list.append(row); }
   const started=S.flow && !S.saved && S.stamp===today() && (S.maxStep||0)>0;
-  const save=()=>{ keepMix(who,m); if(MIXTHEN){ MIXTHEN=false; S.view=null; if(S.who!==who){ const k=fresh(); k.who=who; S=k; } startSession(); } else closeView(); };
+  const save=()=>{ keepMix(who,m); if(MIXTHEN){ MIXTHEN=false; S.view=null; if(S.who!==who){ const k=fresh(); k.who=who; S=k; } startSession(); } else { closeView(); toast("Saved. It starts with your next session."); } };
   return [cap(who?"Your session · "+NAMES[who]:"Your session"), $("h2",{text:"Make it yours"}),
     $("p",{class:"muted",text:"Pick what goes in. The order stays the same, because the order is what teaches."}),
     presets, pid==="own"?cap("Your own mix"):null,
@@ -1196,9 +1234,7 @@ function read(){
 
 function speak(){
   const clk=$("div",{class:"clock",text:"2:00"});
-  const sentToast=()=>$("div",{class:"toast",role:"status"},[svg(ICON.check),$("span",{text:"Recording sent"})]);
-  const toastBox=$("div",{},S.sent?sentToast():null);
-  const status=$("p",{class:"center caption",text:S.sent?"":"Two minutes is the goal; you can go past it. Speak close to the phone."});
+  const status=$("p",{class:"center caption",text:S.sent?"Sent ✓ · You can record again.":"Two minutes is the goal; you can go past it. Speak close to the phone."});
   const extra=$("p",{class:"center caption good",text:S.extraSecs?"You spoke "+fmt(S.extraSecs)+" beyond the 2 minutes. Extra speaking is extra practice ✓":""});
   const mic=$("button",{class:"mic",on:{click:async()=>{
     if(rec && rec.state==="recording"){ rec.stop(); return; }
@@ -1214,7 +1250,8 @@ function speak(){
       const type=(r.mimeType||mime||"audio/webm").split(";")[0];
       const blob=new Blob(chunks,{type}); const ext={"audio/mp4":"m4a","audio/ogg":"ogg"}[type]||"webm";
       const path=S.who+"/"+today()+"/"+hm()+"-speaking."+ext;
-      const send=async()=>{ status.textContent="Sending…"; try{ await upload(path,blob,type); S.sent=true; persist(); status.textContent=""; toastBox.replaceChildren(sentToast()); }catch(e){ status.replaceChildren("Not sent. ", tbtn("Try again",send)); } };
+      const send=async()=>{ status.textContent="Sending…"; try{ await upload(path,blob,type); S.sent=true; persist(); status.textContent="Sent ✓ · You can record again."; toast("Recording sent"); }
+        catch(e){ status.replaceChildren("Not sent. It is kept on this phone. ", tbtn("Try again",send)); toast("Not sent. It is kept on this phone.","bad",{label:"Try again",fn:send}); } };
       send();
     };
     r.start(1000); mic.classList.add("on"); mic.textContent="Stop";
@@ -1222,7 +1259,7 @@ function speak(){
       clk.classList.add("over"); extra.textContent="Time's up, and you can keep going. Every extra second counts ✓";
       const up=()=>{ clk.textContent="+"+fmt(Math.floor((Date.now()-t0)/1000)-120); }; up(); timers.push(setInterval(up,250)); });
   }}}, S.sent?"Record again":"Record");
-  return [toastBox, $("p",{class:"topic",text:S.topic}),
+  return [$("p",{class:"topic",text:S.topic}),
     $("ul",{class:"pts"},["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."].map(t=>$("li",{text:t}))),
     $("div",{class:"card soft"},[tag("Stuck? Start like this"),cap("At eight last night I was … · Then I … · After that I … · In the end I …")]),
     clk, mic, extra, status,
@@ -1311,7 +1348,7 @@ addEventListener("pagehide",saveProgress);
 function done(){
   const status=$("p",{class:"center caption",text:"Sending…"});
   const result=snapshot();
-  const send=async()=>{ status.textContent="Sending…"; try{ await upload(S.who+"/"+today()+"/"+hm()+"-result.json", new Blob([JSON.stringify(result,null,2)],{type:"application/json"}),"application/json"); status.textContent="Saved ✓"; }catch(e){ status.replaceChildren("Not saved. ",tbtn("Try again",send)); } };
+  const send=async()=>{ status.textContent="Sending…"; try{ await upload(S.who+"/"+today()+"/"+hm()+"-result.json", new Blob([JSON.stringify(result,null,2)],{type:"application/json"}),"application/json"); status.textContent="Saved ✓"; toast("Today's session saved"); }catch(e){ status.replaceChildren("Not saved. ",tbtn("Try again",send)); } };
   const keep=()=>{ const row={who:result.who,date:result.date,day:DAY,topic:result.topic,concept:CONCEPT,result};
     const ins=sb?sb.from("english_sessions").insert(row).then(r=>{ if(r.error) throw r.error; })
       :fetch(SB_URL+"/rest/v1/english_sessions",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).then(r=>{ if(!r.ok) throw new Error(r.status); });
@@ -1328,6 +1365,9 @@ function done(){
     dock(btn("See your mistakes",()=>setTab("history")), tbtn("Back to Today",leave),
       tbtn("Next person",()=>{ S=fresh(); S.stamp=today(); persist(); AFTERWHO="start"; openView("who"); }))]; }
 
+document.getElementById("more").append(svg(ICON.down));
+document.getElementById("more").addEventListener("click",()=>scrollBy({top:Math.round(innerHeight*0.7),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+if(window.ResizeObserver) new ResizeObserver(()=>cue()).observe(document.getElementById("app"));
 const VIEWS={plan,relearn,again,fix,wheel,read,speak,rule,check,practice,done};
 if(!localStorage.getItem("eq-ob") && !localStorage.getItem("tme-last") && !localStorage.getItem("tme3")) S.view="ob";
 window.history.replaceState({tab:S.tab||"today",step:S.step,view:S.view,inflow:S.inflow},"");
