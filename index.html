@@ -227,8 +227,8 @@ body.hasnav .tabbar{display:grid}
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
 const TODAY0 = new Date().toLocaleDateString("en-CA");
-const DAY = TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
-const CONCEPT = DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+const DAY = TODAY0 >= "2026-12-05" ? 9 : TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
+const CONCEPT = DAY===9 ? "one or many, again: cover the extra words, then count; there is one, there are many" : DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -798,12 +798,57 @@ CHECK[8]=[Q(OM,"The price of these phones ___ too high.",["are","is","were","be"
   Q(OM,"My brother and my sister ___ in Bhubaneswar.",["lives","live","is live","living"],1,"Two people joined by and: live, no -s."),
   Q(OM,"One of my friends ___ a car.",["have","has","are have","having"],1,"One of my friends: one, so has.")];
 
-const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7,8:REVIEW8}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7,8:FIXINTRO8};
-const REVIEW3=REVIEWS[DAY]||REVIEW8, FIXINTRO=INTROS[DAY]||FIXINTRO8;
+/* Day 9 (5 Dec). Day 8's rule did not hold: practice 4/8, quick check 1/3, and in speech "there is so
+   many faults", "the qualities … is missing". So the same rule again, a new way in: cover the extra
+   words (of …, in …, that …), then count what is left; and there is / there are, from his speech.
+   Each topic: 2 new items, then Day 8's set again (most of it unseen; Education's is his to retry). */
+const OMC="Cover the extra words, then count what is left. One: is. Many: are.";
+const OMT="After there is / there are, look at what comes next. One: is. Many: are.";
+const N9 = {
+"The Constitution":[Mf("There ___ (be) 22 languages in the Eighth Schedule.",["are"],OMT),Mq("The powers of the President ___ written in the Constitution.",["is","are","was","be"],1,"Cover 'of the President': the powers, many, so are.")],
+"Engineering":[Mf("There ___ (be) a fault in this circuit.",["is"],OMT),Mq("The speed of these motors ___ too low.",["are","is","were","be"],1,"Cover 'of these motors': the speed, one, so is.")],
+"Technology":[Mf("There ___ (be) too many apps on my phone.",["are"],OMT),Mq("The screen of these laptops ___ bright.",["are","is","were","be"],1,"Cover 'of these laptops': the screen, one, so is.")],
+"Environment":[Mf("There ___ (be) so many holes in the road.",["are"],OMT),Mq("The trees near our college ___ very old.",["is","are","was","be"],1,"Cover 'near our college': the trees, many, so are.")],
+"Education":[Mf("There ___ (be) so many faults in our education system.",["are"],"Your Day 8 speech: there is so many faults. Look after it: many faults, so there are."),Mq("The qualities that a child needs ___ missing from school.",["is","are","was","be"],1,"Your Day 8 speech. Cover 'that a child needs': the qualities, many, so are.")],
+"Health":[Mf("There ___ (be) one doctor in our village.",["is"],OMT),Mq("The benefits of yoga ___ well known.",["is","are","was","be"],1,"Cover 'of yoga': the benefits, many, so are.")],
+"Sports":[Mf("There ___ (be) eleven players in a cricket team.",["are"],OMT),Mq("The coach of these players ___ strict.",["are","is","were","be"],1,"Cover 'of these players': the coach, one, so is.")],
+"Films":[Mf("There ___ (be) a song in every scene.",["is"],OMT),Mq("The actors in this film ___ new.",["is","are","was","be"],1,"Cover 'in this film': the actors, many, so are.")],
+"Food":[Mf("There ___ (be) four dishes on the plate.",["are"],OMT),Mq("The smell of these spices ___ strong.",["are","is","were","be"],1,"Cover 'of these spices': the smell, one, so is.")],
+"Travel":[Mf("There ___ (be) a temple on the hill.",["is"],OMT),Mq("The roads to the hills ___ narrow.",["is","are","was","be"],1,"Cover 'to the hills': the roads, many, so are.")],
+"Social media":[Mf("There ___ (be) so many fake posts.",["are"],OMT),Mq("The comments on my post ___ kind.",["is","are","was","be"],1,"Cover 'on my post': the comments, many, so are.")],
+"My hometown":[Mf("There ___ (be) a big market near the temple.",["is"],OMT),Mq("The people of my town ___ friendly.",["is","are","was","be"],1,"Cover 'of my town': the people, many, so are.")]
+};
+/* Each Day 9 set: 7 on one or many (2 new, 5 from Day 8), 1 revising Day 7, then writing. */
+const Q9={}; for(const k of Object.keys(N9)){ const n=N9[k], a=S8[k]; Q9[k]=[n[0],a[0],n[1],a[2],a[3],a[1],S7[k][2],a[4]]; }
+const PIYUS_FIX9 = [
+  Q("From your Day 8","Yesterday at six I ___ my bike.",["was clean","was cleaning","am cleaning","cleaning"],1,"Going on at a moment: was + -ing. You chose was clean."),
+  Q("From your Day 8","I ___ with my family every night, so I sleep late.",["am talk","talk","was talk","talking"],1,"A habit: the verb alone, talk. You chose talking; -ing needs am in front."),
+  Q("From your Day 8, again","While you scroll, your mind is completely ___.",["deactivate","deactivated","deactivates","deactivating"],1,"After is, a describing word: deactivated. Missed twice now."),
+  Q("From your Day 8, again","Brain rot is a ___ of too much scrolling.",["symptoms","symptom","symptomes","symptom's"],1,"A goes with one: a symptom. Missed twice now."),
+  F("From your Day 8","Each student ___ (have) a roll number.",["has"],"Each means one: has. You wrote have."),
+  F("From your Day 8","My sister and I ___ (study) together at night.",["study"],"Two people, and a habit: study. You wrote will study.")
+];
+const REVIEW9 = {piyus:PIYUS_FIX9, archita:REVIEW8.archita};
+const FIXINTRO9 = {piyus:"Six from your Day 8, two of them missed twice.", archita:"Two, still waiting: the list one, and one from your Day 7 check."};
+AGAIN[8]=[Q(OM,"The colour of these walls ___ white.",["are","is","were","be"],1,"Cover 'of these walls': the colour, one, so is."),
+  Q(OM,"Rice and dal ___ my daily food.",["is","are","was","be"],1,"Two things joined by and: are.")];
+RELEARN_MINE[8]={piyus:{said:"There is so many faults and holes…",right:"There are so many faults and holes…"}};
+RULE[9]={title:"One or many, again: cover the extra words",
+  blocks:[["Cover the extra words: ","the marks [of every student] are. The price [of these phones] is. Put a thumb over of … and read what is left."],["Count what is left: ","one → is, has, -s. Two or more → are, have, no -s. Each, every, one of → one."],["There is / there are: ","look after it. There is one fault. There are many faults."]],
+  yes:"The price of these phones is too high. There are so many faults.", no:"The price of these phones are too high. There is so many faults.",
+  mine:{piyus:"Yesterday the quiz went 4 of 8, and your speech had there is so many faults and the qualities … is missing. Same rule, a new way in: cover, then count. Say both green sentences out loud."},
+  say:"Say both green sentences out loud now, once each."};
+CHECK[9]=[Q(OM,"The keys of my bike ___ lost.",["is","are","was","has"],1,"Cover 'of my bike': the keys, many, so are."),
+  Q(OM,"There ___ a lot of people at the station.",["is","are","was","be"],1,"Look after it: a lot of people, many, so are."),
+  Q(OM,"Every student in my class ___ a phone.",["have","has","are having","having"],1,"Every means one: has.")];
+
+const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7,8:REVIEW8,9:REVIEW9}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7,8:FIXINTRO8,9:FIXINTRO9};
+const REVIEW3=REVIEWS[DAY]||REVIEW9, FIXINTRO=INTROS[DAY]||FIXINTRO9;
 const TOPICS=Object.keys(T);
 const WRITE7=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about something that was going on at a moment yesterday (was + -ing), one about something you did.",model:"At eight last night my brother was cooking. After dinner we watched a match.",why:"Was goes with -ing: was cooking. Otherwise the verb alone does the work: watched. Never was cook."});
 const WRITE8=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about two things together (… and … are), one that starts with One of my …",model:"Cricket and football are my favourite sports. One of my friends plays both.",why:"Two things with and: are. One of my friends: one, so plays."});
-const writeQ=topic=>(DAY>=8?WRITE8:WRITE7)(topic);
+const WRITE9=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one that starts with There are, one with The … of … is (or are).",model:"There are many potholes on our road. The cause of these potholes is heavy rain.",why:"There are + many. Cover 'of these potholes': the cause, one, so is."});
+const writeQ=topic=>(DAY>=9?WRITE9:DAY>=8?WRITE8:WRITE7)(topic);
 /* Tomorrow's fix round, written by the laptop: daynote.english moves each recording, Whisper writes
    it down, Claude marks the spoken mistakes and drafts up to 5 drill items into english_speech. The
    page adds the newest drill from before today to the written fix round. FIX_FROM is the last day
@@ -814,7 +859,7 @@ const FIX_FROM="2026-12-01";
 let DRILLS=null;
 async function loadDrills(){
   if(!sb||!ME.who) return;
-  const {data,error}=await sb.from("english_speech").select("who,date,drill").gt("date",FIX_FROM).lt("date",today())
+  const {data,error}=await sb.from("english_speech").select("who,date,drill").gt("date",FIX_FROM).lte("date",today())
     .order("date",{ascending:false}).order("created_at",{ascending:false});
   if(error) return; DRILLS={}; for(const r of data||[]) if(!DRILLS[r.who] && Array.isArray(r.drill) && r.drill.length) DRILLS[r.who]=r.drill;
   render(); }
@@ -872,7 +917,7 @@ function practiceSet(){
   const id=q=>[q.t,q.q||"",(q.o||[]).join("/"),(q.parts||q.words||[]).join(" ")].join("|");
   const out=[], seen=new Set();
   const add=q=>{ if(q && ty[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
-  ((DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
+  ((DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
   if(ty.write) out.push(writeQ(k));
   return out; }
 
@@ -1085,7 +1130,12 @@ async function loadRem(){
   try{ const reg=await swReady(); REM.sub=await reg.pushManager.getSubscription();
     if(REM.sub){ const {data}=await sb.from("english_reminders").select("*").eq("endpoint",REM.sub.endpoint).maybeSingle(); REM.row=data||null; } }catch(e){}
   REM.ready=true; render(); }
-async function remindOn(time){
+/* G1 (English Quest — Active Practice): one call at a time. Android's permission prompt queued every
+   tap, and granting it let 38 run at once (5 Dec). */
+let REMBUSY=false;
+async function remindOn(time){ if(REMBUSY) return; REMBUSY=true; render();
+  try{ await remindOn1(time); } finally { REMBUSY=false; render(); } }
+async function remindOn1(time){
   time=time||REM.draft;
   if(!REM.support) return toast(IOS?"Add English Quest to the home screen first.":"Install the app first, then turn this on.","info");
   if(!ME.who) return toast("Sign in first, so the reminder knows it is you.","info");
@@ -1101,7 +1151,7 @@ async function remindOn(time){
     REM.sub=sub; REM.row=row; try{ localStorage.setItem("eq-rem-asked","1"); }catch(e){}
     fetch(REMIND_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test:j.endpoint})}).catch(()=>{});
     render(); toast("Reminder set for "+at12(time));
-  }catch(e){ toast("Reminder not set. Nothing changed.","bad",{label:"Try again",fn:()=>remindOn(time)}); } }
+  }catch(e){ toast("Not set. You can turn it on under You.","bad",{label:"Try again",fn:()=>remindOn(time)}); } }
 async function remindOff(){ if(!REM.row) return;
   const {error}=await sb.from("english_reminders").update({enabled:false,updated_at:new Date().toISOString()}).eq("endpoint",REM.row.endpoint);
   if(error) return toast("Could not turn it off. Try again.","bad",{label:"Try again",fn:remindOff});
@@ -1133,7 +1183,8 @@ const LESSONS_ALL = [
   {day:5, title:"He, she, it: the verb takes -s", rule:"One person or one thing doing something regularly: add -s. In a negative or a question, does carries it.", yes:"My sister bakes pizza on a pan.", no:"My sister bake pizza on a pan."},
   {day:6, title:"The time word picks the verb", rule:"Every day, usually, always: now, so he/she takes -s. Yesterday, last week, in 2019: finished, so past.", yes:"Every Sunday she cooks dalma. Last Sunday she cooked it for guests.", no:"Every Sunday she cook dalma. Last Sunday she cooks it for guests."},
   {day:7, title:"Is, was, will be: never before a plain verb", rule:"Was + -ing for something going on at a moment (I was playing). Otherwise the verb alone does the work (I played, it creates). Never is play, was play, is create.", yes:"When I was a child, I played cricket.", no:"When I was a child, I was play cricket."},
-  {day:8, title:"One or many: the real subject picks the verb", rule:"Find the real subject. One thing (the list, YouTube, each, one of …) takes is or -s. Two things joined by and, or many, take are and no -s. A goes with one: a symptom.", yes:"The list of duties is in Article 51A. Gaming and sports both give you an edge.", no:"The list of duties are in Article 51A. Gaming and sports both gives you an edge."}
+  {day:8, title:"One or many: the real subject picks the verb", rule:"Find the real subject. One thing (the list, YouTube, each, one of …) takes is or -s. Two things joined by and, or many, take are and no -s. A goes with one: a symptom.", yes:"The list of duties is in Article 51A. Gaming and sports both give you an edge.", no:"The list of duties are in Article 51A. Gaming and sports both gives you an edge."},
+  {day:9, title:"One or many, again: cover the extra words", rule:"Cover of … and the other extra words, then count what is left: one takes is, has, -s; many take are, have. After there is / there are, look at what comes next.", yes:"The price of these phones is too high. There are many faults.", no:"The price of these phones are too high. There is many faults."}
 ];
 const LESSONS = LESSONS_ALL.filter(l=>l.day<=DAY);
 
@@ -1349,12 +1400,14 @@ function read(){
   const clk=$("div",{class:"clock",text:"3:00"});
   const b=btn("Start 3 minutes of reading",()=>{ clear(); b.textContent="Restart reading time"; countdown(180,clk); },false,"line");
   return [$("p",{class:"topic",text:S.topic}),
-    $("div",{class:"card soft"},[tag("Silent: nothing is recorded here"),cap("Read or think for 3 minutes. Search it, or just think. Find something to say about:")]),
+    $("div",{class:"card soft"},[tag("You will speak about this"),$("ul",{class:"pts"},SPEAK().pts.map(t=>$("li",{text:t})))]),
+    cap("Silent: nothing is recorded here. Three minutes to think, or search. Ideas:"),
     $("ul",{class:"pts"},T[S.topic].read.map(t=>$("li",{text:t}))),
     clk, b, dock(btn("Next",fwd), backT(), skipT("read"))]; }
 
 /* What to say, by day. Day 8: two things and one of them, so the rule is used out loud. */
-const SPEAK=()=>DAY>=8?{pts:["Name two things about this topic that matter to you, then say one thing about each.","Two things: they are, they give. One thing: it is, it gives. One of them is …"],stuck:"Both … and … are … · One of them is … · Each of them has … · A lot of people …"}
+const SPEAK=()=>DAY>=9?{pts:["Name a problem you see in this topic, then say what causes it.","There is one … / There are many … · The cause of these problems is …"],stuck:"There are many … · One of the problems is … · The cause of it is … · Each of us …"}
+  :DAY>=8?{pts:["Name two things about this topic that matter to you, then say one thing about each.","Two things: they are, they give. One thing: it is, it gives. One of them is …"],stuck:"Both … and … are … · One of them is … · Each of them has … · A lot of people …"}
   :{pts:["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."],stuck:"At eight last night I was … · Then I … · After that I … · In the end I …"};
 function speak(){
   const clk=$("div",{class:"clock",text:"2:00"});
@@ -1488,7 +1541,7 @@ function done(){
   if(ask) return [$("div",{class:"mark flame small"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
     rows.length?$("div",{class:"card"},rows):null, status,
     $("div",{class:"card"},[$("p",{class:"heading",text:"Want a reminder tomorrow?"}),cap("Only on days you have not practised."),timeRow(REM.draft,t=>{ REM.draft=t; })]),
-    dock(btn("Remind me",()=>remindOn(REM.draft)), tbtn("Not now",notNow))];
+    dock(btn(REMBUSY?"Setting up…":"Remind me",()=>remindOn(REM.draft).then(notNow),REMBUSY), tbtn("Not now",notNow,REMBUSY))];
   return [$("div",{class:"spacer"}), $("div",{class:"mark flame"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
     rows.length?$("div",{class:"card"},rows):null, status,
     dock(btn("See your mistakes",()=>setTab("history")), tbtn("Back to Today",leave),
