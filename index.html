@@ -132,6 +132,7 @@ button.prow2:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .opt.right,.chip.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
 .opt.wrong,.chip.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
 .opt .tick{color:var(--good);font-weight:700}
+.opt.picked{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .opts.answered .opt:not(.right):not(.wrong){opacity:.55}
 .parts{display:flex;flex-wrap:wrap;gap:var(--peers)}
 .chip{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);min-height:48px;padding:12px 14px;display:inline-flex;align-items:center}
@@ -865,6 +866,55 @@ const N9b = {
 "My hometown":[Me(["There","is","many temples","in Puri."],1,"are",OMT),Mo(["The houses","near the river","are","old."],"Cover 'near the river': the houses, many, so are."),Mf("The sound of the temple bells ___ (be) peaceful.",["is"],"Cover 'of the temple bells': the sound, one, so is.")]
 };
 const Q9={}; for(const k of Object.keys(N9)){ const n=N9[k], b=N9b[k]; Q9[k]=[n[0],b[0],n[1],b[1],b[2],S8[k][0],S7[k][2],S6[k][3]]; }
+/* Active Practice C: Choose, then say why (the-dots: English Quest — Active Practice, C). A question is a normal
+   choice plus three reasons: the first is the rule, the other two are the tempting wrong reasons. The page turns
+   the order round per question, so the rule is not always first. Three per topic, each made from an item Day 9
+   already asks (N9, N9b), so nothing new is taught, only the reason is asked. */
+const WYK="Choose and say why";
+const wyConv=(f,o,rs)=>{ const a=f.q.length%o.length, oo=o.slice(1); oo.splice(a,0,o[0]);
+  return {t:"why",kind:WYK,q:f.q.replace(/ \([a-z ]+\)/,""),o:oo,a,why:f.why,rs,base:f.q}; };
+const wyOf=(m,rs)=>Object.assign({},m,{t:"why",kind:WYK,rs});
+const THEREr="After there, look at what comes next: ";
+const WY9T={
+"The Constitution":[[["are","is","was","be"],THEREr+"22 languages, many, so are.","There is one word, so the verb is one: is.","The Constitution is one thing, so is."],
+  ["Cover 'of the President': the powers, many, so are.","The word before the verb is President, one, so is.","Written is a past word, so was."],
+  [["is","are","was","be"],"Cover 'of rights': a list, one, so is.","Rights is the word before the verb, many, so are.","A list has many rights inside it, so it needs are."]],
+"Engineering":[[["is","are","was","be"],THEREr+"a fault, one, so is.","A circuit has many parts inside, so are.","The fault already happened, so was."],
+  ["Cover 'of these motors': the speed, one, so is.","Motors is the word next to the verb, many, so are.","Too low describes many motors, so are."],
+  [["is","are","was","be"],"Cover 'of these bridges': the design, one, so is.","Bridges is the nearest word, many, so are.","Strong is a describing word, so it takes be."]],
+"Technology":[[["are","is","was","be"],THEREr+"too many apps, many, so are.","My phone is one thing, so is.","There is one word, so it takes is."],
+  ["Cover 'of these laptops': the screen, one, so is.","Laptops is the word next to the verb, many, so are.","Bright describes all the laptops, so are."],
+  [["take","takes","is take","taking"],"Cover 'on my phone': the photos, many, so take, no -s.","Phone is the word before the verb, one, so takes.","A lot of space is one big thing, so takes."]],
+"Environment":[[["are","is","was","be"],THEREr+"so many holes, many, so are.","The road is one thing, so is.","In speech people say there is, so is is safe."],
+  ["Cover 'near our college': the trees, many, so are.","College is the word next to the verb, one, so is.","Very old is one idea, so is."],
+  [["is","are","was","be"],"Cover 'in these rivers': the water, one, so is.","Rivers is the word before the verb, many, so are.","Many dirty rivers means many waters, so are."]],
+"Education":[[["are","is","was","be"],THEREr+"so many faults, many, so are.","System is one thing, so is.","People say there is so many in speech, so is is fine."],
+  ["Cover 'that a child needs': the qualities, many, so are.","Child is one, and it is next to needs, so is.","Missing is one idea, so is."],
+  [["is","are","was","be"],"Cover 'of these exams': the aim, one, so is.","Exams is the word before the verb, many, so are.","To test memory is many skills, so are."]],
+"Health":[[["is","are","was","be"],THEREr+"one doctor, one, so is.","Our village has many people, so are.","There is a place word, and places are many, so are."],
+  ["Cover 'of yoga': the benefits, many, so are.","Yoga is one thing, and it sits next to the verb, so is.","Well known is one idea, so is."],
+  [["is","are","was","be"],"Cover 'of fruits': a bowl, one, so is.","Fruits is the word before the verb, many, so are.","A bowl holds many fruits, so are."]],
+"Sports":[[["are","is","was","be"],THEREr+"eleven players, many, so are.","A cricket team is one team, so is.","There is one word, so it takes is."],
+  ["Cover 'of these players': the coach, one, so is.","Players is the word next to the verb, many, so are.","A coach is for a whole team, so are."],
+  [["are","is","was","be"],"Cover 'of cricket': the rules, many, so are.","Cricket is the word before the verb, one, so is.","Hard for new players is one idea, so is."]],
+"Films":[[["is","are","was","be"],THEREr+"a song, one, so is.","Every scene means many scenes, so are.","Songs are many in a film, so are."],
+  ["Cover 'in this film': the actors, many, so are.","Film is the word next to the verb, one, so is.","New describes one film, so is."],
+  [["are","is","was","be"],"Cover 'for the show': the tickets, many, so are.","Show is the word before the verb, one, so is.","Sold out is one idea, so is."]],
+"Food":[[["are","is","was","be"],THEREr+"four dishes, many, so are.","The plate is one thing, so is.","There is one word, so it takes is."],
+  ["Cover 'of these spices': the smell, one, so is.","Spices is the word next to the verb, many, so are.","Strong goes with many spices, so are."],
+  [["costs","cost","is cost","costing"],"Cover 'of momos': a plate, one, so costs.","Momos is the word before the verb, many, so cost.","Fifty rupees is many rupees, so cost."]],
+"Travel":[[["is","are","was","be"],THEREr+"a temple, one, so is.","Hills are many, so are.","A temple has many steps, so are."],
+  ["Cover 'to the hills': the roads, many, so are.","The hill is one place, at the end of the sentence, so is.","Narrow describes one road, so is."],
+  [["are","is","was","be"],"Cover 'of every passenger': the bags, many, so are.","Every passenger is one, and it sits next to the verb, so is.","Every means one, so the whole sentence is one."]],
+"Social media":[[["are","is","was","be"],THEREr+"so many fake posts, many, so are.","Fake is the first word after there, and it is one word, so is.","People say there is so many in speech, so is is fine."],
+  ["Cover 'on my post': the comments, many, so are.","Post is one thing, and it sits next to the verb, so is.","Kind is one idea, so is."],
+  [["is","are","was","be"],"Cover 'I spend on these apps': the time, one, so is.","Apps is the nearest word, many, so are.","Too much means a lot of hours, so are."]],
+"My hometown":[[["is","are","was","be"],THEREr+"a big market, one, so is.","The temple has many visitors, so are.","Markets have many shops, so are."],
+  ["Cover 'of my town': the people, many, so are.","Town is one place, next to the verb, so is.","Friendly describes one feeling, so is."],
+  [["is","are","was","be"],"Cover 'of the temple bells': the sound, one, so is.","Bells is the word before the verb, many, so are.","Many bells make many sounds, so are."]]
+};
+const WY9={}; for(const k of Object.keys(WY9T)){ const [a,b,c]=WY9T[k];
+  WY9[k]=[wyConv(N9[k][0],a[0],a.slice(1)), wyOf(N9[k][1],b), wyConv(N9b[k][2],c[0],c.slice(1))]; }
 const PIYUS_FIX9 = [
   Q("From your Day 8","Yesterday at six I ___ my bike.",["was clean","was cleaning","am cleaning","cleaning"],1,"Going on at a moment: was + -ing. You chose was clean."),
   Q("From your Day 8","I ___ with my family every night, so I sleep late.",["am talk","talk","was talk","talking"],1,"A habit: the verb alone, talk. You chose talking; -ing needs am in front."),
@@ -925,19 +975,21 @@ const PARTS=[
   {id:"speak", name:"Speak", what:"Two minutes, recorded, marked by Claude", min:3, steps:["speak"]},
   {id:"rule", name:"Today's rule", what:"One idea, then three quick checks", min:3, steps:["rule","check"], always:true},
   {id:"practice", name:"Practice", what:"Questions on your topic", min:6, steps:["practice"]}];
-const TYPES=[["mcq","Choose the answer"],["fill","Fill the gap"],["error","Spot the error"],["order","Word order"],["write","Write your own"]];
+const TYPES=[["mcq","Choose the answer"],["fill","Fill the gap"],["error","Spot the error"],["order","Word order"],["why","Choose and say why"],["write","Write your own"]];
 const PRESETS=[
   {id:"all", name:"Everything", what:"Every part"},
   {id:"learn", name:"Learn and practise", what:"No speaking", off:["read","speak"]},
   {id:"speakfirst", name:"Speak first", what:"Read, speak, today's rule", on:["wheel","read","speak","rule"]}];
 const presetParts=id=>{ const p=PRESETS.find(x=>x.id===id)||PRESETS[0], o={}; PARTS.forEach(x=>o[x.id]=x.always||(p.on?p.on.includes(x.id):!(p.off||[]).includes(x.id))); return o; };
 const defaultMix=()=>({parts:presetParts("all"), types:Object.fromEntries(TYPES.map(([t])=>[t,true]))});
+/* A mix saved before a type existed has no word on it: a new type starts on, and the learner can switch it off. */
+const withTypes=m=>{ if(m){ m.types=m.types||{}; TYPES.forEach(([t])=>{ if(m.types[t]===undefined) m.types[t]=true; }); } return m; };
 const presetOf=m=>{ const p=PRESETS.find(x=>{ const pp=presetParts(x.id); return PARTS.every(y=>y.always||!!m.parts[y.id]===pp[y.id]); }); return p?p.id:"own"; };
 const presetName=m=>{ const id=presetOf(m); return id==="own"?"Your own mix":PRESETS.find(p=>p.id===id).name; };
 const minutes=m=>PARTS.reduce((n,p)=>n+((p.always||m.parts[p.id])?p.min:0),0);
 const MIXKEY="eq-mix";
 const readMixes=()=>{ try{ return JSON.parse(localStorage.getItem(MIXKEY)||"{}"); }catch(e){ return {}; } };
-const mixOf=who=>who?(readMixes()[who]||null):null;
+const mixOf=who=>who?withTypes(readMixes()[who]||null):null;
 const keepMix=(who,m)=>{ const a=readMixes(); a[who]={parts:m.parts,types:m.types,at:new Date().toISOString()}; try{ localStorage.setItem(MIXKEY,JSON.stringify(a)); }catch(e){} };
 const clone=o=>JSON.parse(JSON.stringify(o));
 const STEP={plan:"Your plan",relearn:"Relearn",again:"Try it",fix:"Your misses",wheel:"Topic",read:"Read",speak:"Speak",rule:"Today's rule",check:"Quick check",practice:"Practice",done:"Done"};
@@ -957,12 +1009,20 @@ const needsTopic=f=>f.some(s=>s==="read"||s==="speak"||s==="practice");
 
 /* Practice: today's set, only the question types the learner chose. When a choice leaves fewer than
    eight, older days' questions on the same topic fill the gap, so a narrow choice still practises. */
+const WYSET=k=>DAY>=9?(WY9[k]||[]):[];
 function practiceSet(){
   const k=S.topic, ty=(S.mix&&S.mix.types)||{}; if(!k||!T[k]) return [];
+  /* Choose and say why is not a base type: it turns up to three of the questions into choose-and-reason ones.
+     Alone, it asks multiple-choice questions and turns three of them. */
+  const base=Object.assign({},ty); if(ty.why && !["mcq","fill","error","order"].some(t=>ty[t])) base.mcq=true;
   const id=q=>[q.t,q.q||"",(q.o||[]).join("/"),(q.parts||q.words||[]).join(" ")].join("|");
   const out=[], seen=new Set();
-  const add=q=>{ if(q && ty[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
+  const add=q=>{ if(q && base[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
   ((DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
+  if(ty.why){ const used=new Set();
+    WYSET(k).slice(0,3).forEach(w=>{ let p=out.findIndex((x,j)=>!used.has(j)&&(x.q===w.base||x.q===w.q));
+      if(p<0) p=[0,2,4,1,3,5,6,7].find(j=>j<out.length&&!used.has(j));
+      if(p===undefined) p=out.length<8?out.length:-1; if(p<0) return; used.add(p); out[p]=w; }); }
   if(ty.write) out.push(writeQ(k));
   return out; }
 
@@ -1558,6 +1618,24 @@ function rule(){ const r=RULE[DAY];
 const check=()=>[cap("Three quick checks on today's rule")].concat(quiz(CHECK[DAY]||[],"ck","ci","q"));
 function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(practiceSet(),"ans","qi","q")); }
 
+/* Choose and say why, C3: a typed reason is marked at once by Claude, through the Edge Function english-reason
+   (members only; the key stays on the server). The page waits 8 s at most. Signed out, offline, late or failed,
+   it returns null and the answer is saved to be marked on the laptop. It never blocks the session. */
+const REASON_URL=SB_URL+"/functions/v1/english-reason";
+async function authToken(){ if(!sb||!ME.who) return null; try{ const {data:{session}}=await sb.auth.getSession(); return session?session.access_token:null; }catch(e){ return null; } }
+function checkReason(q,given,text){ const ctl=new AbortController();
+  const run=async()=>{ if(!navigator.onLine) return null; const tok=await authToken(); if(!tok) return null;
+    const r=await fetch(REASON_URL,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},
+      body:JSON.stringify({q:q.q,answer:q.o[q.a],given,reason:text,rule:q.why,topic:S.topic})});
+    if(!r.ok) return null; const j=await r.json();
+    return ["right","half","not"].includes(j.verdict)?{verdict:j.verdict,note:String(j.note||"").slice(0,200)}:null; };
+  return Promise.race([run().catch(()=>null), new Promise(ok=>setTimeout(()=>{ ctl.abort(); ok(null); },8000))]); }
+const CHECKING=new Set();
+const wyOrder=q=>{ const n=q.q.length%3; return [0,1,2].map(j=>(j+n)%3); };
+/* The answer is marked on its own; the reason on its own. A right answer with a reason that is not the rule is lucky:
+   the same neutral tone as right, not a miss, and it goes to the laptop, because luck is a rule not yet owned. */
+const isLucky=a=>!!a && a.ok===true && a.reason!==undefined && (a.how==="chip"?a.rok===false:a.verdict==="not");
+
 /* A round of questions: choose, fill, spot the error, word order, write. */
 function quiz(set, store, idx, why){
   S[store]=S[store]||{}; const i=Math.min(S[idx]||0,Math.max(0,set.length-1)), q=set[i], a=S[store][i];
@@ -1568,11 +1646,31 @@ function quiz(set, store, idx, why){
     clock=$("button",{class:"qclock","aria-label":"Pause the clock",on:{click:()=>pause()}},[svg(ICON.clock),t]);
     QT.iv=setInterval(()=>{ if(!PZ.on) t.textContent=fmt(Math.floor(qMs(key)/1000)); },250); }
   const out=[$("div",{class:"kind"},[$("span",{text:q.kind}),$("span",{class:"qn"},[clock,$("span",{text:(i+1)+" of "+set.length})])])];
-  const put=o=>{ qStop(); const e=S.qt&&S.qt[key]; QT.key=null; S[store][i]=Object.assign(o,e?{ms:e.ms,paused:e.pauses}:{}); persist(); };
+  const stamp=()=>{ qStop(); const e=S.qt&&S.qt[key]; QT.key=null; return e?{ms:e.ms,paused:e.pauses}:{}; };
+  const put=(o,st)=>{ S[store][i]=Object.assign(o,st||stamp()); if(S.wy) delete S.wy[key]; persist(); };
   const commit=(given,ok)=>{ put({given,ok}); render(); };
   const move=d=>{ S[idx]=i+d; persist(); render(); scrollTo({top:0}); };
   if(q.t!=="order") out.push($("p",{class:"q",text:q.q}));
   if(q.t==="mcq"){ const b=$("div",{class:"opts"+(a?" answered":"")}); q.o.forEach((o,k)=>b.append($("button",{class:"opt"+(a?(k===q.a?" right":(a.given===o?" wrong":"")):""),disabled:!!a,on:{click:()=>commit(o,k===q.a)}},[$("span",{text:o}),a&&k===q.a?$("span",{class:"tick",text:"✓"}):null]))); out.push(b); }
+  else if(q.t==="why"){ S.wy=S.wy||{}; const pend=S.wy[key], right=q.o[q.a];
+    const b=$("div",{class:"opts"+(a?" answered":"")});
+    q.o.forEach((o,k)=>b.append($("button",{class:"opt"+(a?(k===q.a?" right":(a.given===o?" wrong":"")):(pend&&pend.pick===o?" picked":"")),disabled:!!a||!!pend,
+      on:{click:()=>{ S.wy[key]={pick:o}; persist(); render(); }}},[$("span",{text:o}),a&&k===q.a?$("span",{class:"tick",text:"✓"}):null])));
+    out.push(b);
+    if(pend && !a){ const ok=pend.pick===right, busy=CHECKING.has(key);
+      out.push($("p",{class:"heading",text:"Why?"}));
+      if(busy) out.push(cap("Checking your reason…"));
+      else if(pend.own){ const ta=$("textarea",{id:"r"+i,placeholder:"Say the reason in your own words",style:"min-height:96px"});
+        out.push(ta, btn("Check my reason",async()=>{ const text=ta.value.trim(); if(text.length<3) return;
+          const sess=S, st=stamp(), given=pend.pick; CHECKING.add(key); render();
+          const res=await checkReason(q,given,text); CHECKING.delete(key);
+          if(S!==sess) return; if(!S[store][i]) S[store][i]=Object.assign({given,ok:given===right,reason:text,how:"own",verdict:res?res.verdict:null,note:res?res.note:""},st);
+          if(S.wy) delete S.wy[key]; persist(); render(); },false,"line"),
+          $("div",{class:"trow"},[tbtn("Pick a reason instead",()=>{ S.wy[key]={pick:pend.pick}; persist(); render(); })])); }
+      else { out.push(cap("Pick the reason."));
+        const rb=$("div",{class:"opts"}); wyOrder(q).forEach(idx=>rb.append($("button",{class:"opt",on:{click:()=>{ const st=stamp();
+          put({given:pend.pick,ok,reason:q.rs[idx],how:"chip",rok:idx===0},st); render(); }}},q.rs[idx])));
+        out.push(rb, $("div",{class:"trow split"},[tbtn("Change my answer",()=>{ delete S.wy[key]; persist(); render(); }),tbtn("Write my own reason",()=>{ S.wy[key]={pick:pend.pick,own:true}; persist(); render(); })])); } } }
   else if(q.t==="error"){ const b=$("div",{class:"parts"}); q.parts.forEach((p,k)=>b.append($("button",{class:"chip"+(a?(k===q.a?" right":(a.given===p?" wrong":"")):""),disabled:!!a,on:{click:()=>commit(p,k===q.a)}},p))); out.push(b); }
   else if(q.t==="fill"){ const inp=$("input",{type:"text",id:"f"+i,autocomplete:"off",autocapitalize:"none",spellcheck:"false",placeholder:"Your answer",class:a?(a.ok===true?"right":"wrong"):false}); if(a){inp.value=a.given; inp.disabled=true;}
     const chk=btn("Check",()=>{ if(inp.value.trim()) commit(inp.value.trim(), q.acc.includes(norm(inp.value))); },false,"line");
@@ -1590,8 +1688,14 @@ function quiz(set, store, idx, why){
     out.push(ta); if(!a) out.push(btn("Done",()=>{ if(ta.value.trim().length>7) commit(ta.value.trim(),null); },false,"line")); }
   if(a){ const right=rightOf(q);
     const head=a.ok==="skip"?"Skipped. Answer: "+right:q.t==="write"?"Example":a.ok?"Correct":"Answer: "+right;
+    const reasonLines=[];
+    if(q.t==="why" && a.reason!==undefined){
+      if(a.how==="chip") reasonLines.push($("p",{text:a.rok?"Reason: right, that is the rule.":"Reason: not the rule. The rule: "+q.rs[0]}));
+      else { const say={right:"Right reason.",half:"Half right.",not:"Not the reason."}[a.verdict];
+        reasonLines.push(say?$("p",{text:say+(a.note?" "+a.note:"")}):cap("Saved; marked tonight on the laptop.")); }
+      if(isLucky(a)) reasonLines.push(cap("Lucky this time: the answer was right, the reason was not the rule yet. It goes on your list to own.")); }
     out.push($("div",{class:"fb"},[ $("b",{class:a.ok===true?"ok":(q.t==="write"&&a.ok!=="skip"?"":"no"),text:head}),
-      q.t==="write"&&a.ok!=="skip"?$("p",{text:q.model}):null, cap(q.why)])); }
+      q.t==="write"&&a.ok!=="skip"?$("p",{text:q.model}):null, ...reasonLines, cap(q.why)])); }
   const last=i===set.length-1;
   const nxt=()=>{ if(last) fwd(); else move(1); };
   out.push(dock(btn(last?"Finish":"Next",nxt,!a), tbtn("← Back",()=>{ if(i>0) move(-1); else back(); }),
@@ -1605,11 +1709,15 @@ function pace(){ const t=[S.ans,S.rev,S.rl,S.ck].flatMap(o=>Object.values(o||{})
   return {timed:t.length, fastestMs:Math.min(...ms), slowestMs:Math.max(...ms), fast:fast.length, fastWrong:fast.filter(a=>a.ok===false).length}; }
 function paceLine(p){ if(!p) return null; const sec=ms=>Math.max(1,Math.round(ms/1000));
   return "Fastest "+sec(p.fastestMs)+" s, slowest "+sec(p.slowestMs)+" s"+(p.fast?"; the fast ones were wrong "+p.fastWrong+" of "+p.fast+".":"."); }
+/* Choose and say why, in the result: every reason with its marks, and the lucky ones apart. */
+const reasonsOf=set=>set.map((q,i)=>[q,(S.ans||{})[i]]).filter(([q,a])=>q.t==="why"&&a&&a.reason!==undefined)
+  .map(([q,a])=>({q:q.q,given:a.given,right:q.o[q.a],ok:a.ok===true,reason:a.reason,how:a.how,rok:a.how==="chip"?!!a.rok:null,verdict:a.verdict||null,note:a.note||"",lucky:isLucky(a),ms:a.ms==null?null:a.ms,paused:a.paused||0}));
+const luckyOf=set=>reasonsOf(set).filter(r=>r.lucky).map(r=>({q:r.q,given:r.given,reason:r.reason,verdict:r.verdict}));
 function score(set,store){ let n=0; set.forEach((q,i)=>{ if(S[store]&&S[store][i]&&S[store][i].ok===true) n++; }); return n; }
-const rightOf=q=>q.t==="mcq"?q.o[q.a]:q.t==="error"?q.fix:q.t==="order"?q.words.join(" "):q.t==="fill"?q.acc[0]:(q.model||"");
+const rightOf=q=>q.t==="mcq"||q.t==="why"?q.o[q.a]:q.t==="error"?q.fix:q.t==="order"?q.words.join(" "):q.t==="fill"?q.acc[0]:(q.model||"");
 const textOf=q=>q.t==="error"?q.parts.join(" "):q.t==="order"?"Put in order: "+q.words.join(" / "):q.q;
 const mistakes=(set,store)=>set.map((q,i)=>[q,(S[store]||{})[i]]).filter(([q,a])=>a&&a.ok===false)
-  .map(([q,a])=>({kind:q.kind,q:textOf(q),given:String(a.given).replace(/ \| /g," "),right:rightOf(q),why:q.why}));
+  .map(([q,a])=>Object.assign({kind:q.kind,q:textOf(q),given:String(a.given).replace(/ \| /g," "),right:rightOf(q),why:q.why},a.reason!==undefined?{reason:a.reason}:{}));
 /* What reaches the laptop: the same shape mid-session and at the end; `reached` says how far, and
    `parts` says what this learner chose, so a part left out is never read as a part skipped. */
 function snapshot(){
@@ -1624,7 +1732,7 @@ function snapshot(){
     relearn:{score:score(lset,"rl"),of:lset.length}, check:{score:score(cset,"ck"),of:cset.length},
     skipped:[S.ans,S.rev,S.rl,S.ck].flatMap(o=>Object.values(o||{})).filter(a=>a.ok==="skip").length,
     writing:wi>=0?((S.ans||{})[wi]||{}).given||"":"",recordingSent:S.sent,spokeSecs:S.spokeSecs||0,extraSecs:S.extraSecs||0,nudges:S.nudges||{shown:0,tried:0},
-    pace:pace(),
+    pace:pace(), lucky:luckyOf(set), reasons:reasonsOf(set),
     wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev"),relearnWrong:mistakes(lset,"rl"),checkWrong:mistakes(cset,"ck")};
 }
 /* Progress is saved whenever a step is left and whenever the page is hidden or closed, so a
