@@ -98,6 +98,15 @@ body.hasdock #dock{display:block}
 button.prow2{cursor:pointer;border-radius:var(--control)}
 button.prow2:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .prow2.later{color:var(--muted)}
+/* The question clock and the pause card (Active Practice B). It counts up, has no limit and is never red. */
+.qn{display:flex;align-items:center;gap:var(--peers)}
+.qclock{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-13px 0;padding:0 8px;border-radius:var(--control);font-variant-numeric:tabular-nums;color:var(--muted)}
+.qclock svg{width:14px;height:14px}
+.qclock:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.qclock.static{cursor:default;padding:0}
+.pausecard{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--peers);cursor:pointer;text-align:center;padding:var(--inset)}
+.pausecard:focus-visible{outline:3px solid var(--accent);outline-offset:-6px}
+.clock[role=button]{cursor:pointer}
 /* Surfaces: told apart by border and fill, never by shadow. */
 .card{border:1px solid var(--line);border-radius:var(--card);background:var(--surface);padding:var(--group);display:flex;flex-direction:column;gap:var(--group)}
 .card.soft{background:var(--soft)}
@@ -972,22 +981,44 @@ const pickTopic=()=>{ const last=lastTopic(); const pool=TOPICS.filter(t=>t!==la
 const $=(t,a={},k=[])=>{ const e=document.createElement(t); for(const [x,v] of Object.entries(a)){ if(x==="text") e.textContent=v; else if(x==="on") for(const [ev,f] of Object.entries(v)) e.addEventListener(ev,f); else if(v!==false&&v!=null) e.setAttribute(x,v===true?"":v); } for(const c of [].concat(k)) if(c!=null) e.append(c); return e; };
 const norm=s=>String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").trim();
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-let timers=[]; const clear=()=>{ timers.forEach(clearInterval); timers=[]; };
-let rec=null; const stopRec=()=>{ if(rec && rec.state==="recording") rec.stop(); };
+let timers=[], SHIFT=[], CD=[]; const clear=()=>{ timers.forEach(clearInterval); timers=[]; SHIFT=[]; CD=[]; };
+let rec=null; const stopRec=()=>{ if(rec && (rec.state==="recording"||rec.state==="paused")) rec.stop(); };
+/* Pause and the question clock (the-dots: English Quest — Active Practice B). One tap on a clock stops everything
+   that counts time: the question's clock, the read and speak countdowns (their end times move forward by the
+   length of the pause) and the recorder. A card covers the screen, so the question cannot be read while the
+   clock is stopped. Leaving the app pauses too. A question's thinking time is kept without the pauses. */
+const PZ={on:false,at:0}, QT={key:null,t0:0,run:false,iv:null};
+const qMs=key=>{ const e=S.qt&&S.qt[key]; return e?e.ms+(QT.run&&QT.key===key?Date.now()-QT.t0:0):0; };
+function qStart(key){ S.qt=S.qt||{}; S.qt[key]=S.qt[key]||{ms:0,pauses:0};
+  if(QT.run && QT.key!==key) qStop();
+  QT.key=key; if(!QT.run && !PZ.on){ QT.t0=Date.now(); QT.run=true; } }
+function qStop(){ if(QT.run && QT.key && S.qt && S.qt[QT.key]) S.qt[QT.key].ms+=Date.now()-QT.t0; QT.run=false; }
+const running=()=>QT.run||CD.some(c=>!c.done)||!!(rec&&rec.state==="recording");
+function pause(){ if(PZ.on||!S.inflow||!running()) return;
+  const had=QT.key; qStop(); if(had && S.qt && S.qt[had]) S.qt[had].pauses++;
+  PZ.on=true; PZ.at=Date.now(); if(rec && rec.state==="recording") try{ rec.pause(); }catch(e){}
+  const card=$("div",{id:"pause",class:"pausecard fade",role:"button",tabindex:"0","aria-label":"Paused. Tap to go on",on:{click:()=>resume(),
+    keydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); resume(); } }}},[$("p",{class:"title",text:"Paused"}),$("p",{class:"caption",text:"Tap to go on"})]);
+  document.body.append(card); card.focus(); persist(); }
+function resume(){ if(!PZ.on) return; const d=Date.now()-PZ.at; PZ.on=false; SHIFT.forEach(f=>f(d));
+  if(QT.key){ QT.t0=Date.now(); QT.run=true; } if(rec && rec.state==="paused") try{ rec.resume(); }catch(e){}
+  const c=document.getElementById("pause"); if(c) c.remove(); }
+/* Leaving a screen ends whatever was timing on it. */
+function halt(){ qStop(); QT.key=null; clearInterval(QT.iv); if(PZ.on){ PZ.on=false; const c=document.getElementById("pause"); if(c) c.remove(); } }
 const push=()=>window.history.pushState({tab:S.tab,step:S.step,view:S.view,inflow:S.inflow,ob:S.ob||0},"");
 const cur=()=>S.flow?S.flow[S.step]:null;
-function go(n){ clear(); stopRec(); if(n>S.step) saveProgress();
+function go(n){ halt(); clear(); stopRec(); if(n>S.step) saveProgress();
   n=Math.max(0,Math.min(S.flow.length-1,n)); const moved=n!==S.step||!S.inflow;
   S.tab="today"; S.view=null; S.inflow=true; S.step=n; if(n<S.flow.length-1) S.maxStep=Math.max(S.maxStep||0,n); S.stamp=today();
   if(moved) push(); persist(); render(); scrollTo({top:0}); }
 const fwd=()=>go(S.step+1);
 const back=()=>{ if(S.step>0) go(S.step-1); else leave(); };
-function leave(){ clear(); stopRec(); saveProgress(); S.inflow=false; S.view=null; S.tab="today"; push(); persist(); render(); scrollTo({top:0}); }
-function setTab(t){ clear(); stopRec(); if(S.inflow) saveProgress(); S.inflow=false; S.view=null; if(t!==S.tab) { S.tab=t; push(); } persist(); render(); scrollTo({top:0}); }
-function openView(v){ clear(); stopRec(); S.view=v; push(); render(); scrollTo({top:0}); }
+function leave(){ halt(); clear(); stopRec(); saveProgress(); S.inflow=false; S.view=null; S.tab="today"; push(); persist(); render(); scrollTo({top:0}); }
+function setTab(t){ halt(); clear(); stopRec(); if(S.inflow) saveProgress(); S.inflow=false; S.view=null; if(t!==S.tab) { S.tab=t; push(); } persist(); render(); scrollTo({top:0}); }
+function openView(v){ halt(); clear(); stopRec(); S.view=v; push(); render(); scrollTo({top:0}); }
 function closeView(){ S.view=null; push(); render(); scrollTo({top:0}); }
 /* The phone's back button walks back through tabs, steps and screens, never out of the app by surprise. */
-addEventListener("popstate",e=>{ if(shutPath()) return; const st=e.state||{tab:"today",step:0}; clear(); stopRec();
+addEventListener("popstate",e=>{ if(shutPath()) return; const st=e.state||{tab:"today",step:0}; halt(); clear(); stopRec();
   S.tab=st.tab||"today"; S.view=st.view||null; S.inflow=!!st.inflow && !!S.flow; S.ob=st.ob||0; if(typeof st.step==="number") S.step=st.step; persist(); render(); });
 
 /* Starting: who you are, then your parts (asked once, the first time), then the session. */
@@ -1044,6 +1075,7 @@ const ICON={
  flame:I('<path d="M12 2.5c.6 3.2 3 5 4.7 7.2A7 7 0 1 1 5 13.5c0-1.6.6-3 1.6-4.1.2 1.9 1.3 3 2.6 3.2-.4-3.8 1-7.4 2.8-10.1z"/>',true),
  star:I('<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>',true),
  down:I('<path d="M6 9l6 6 6-6"/>'),
+ clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
  info:I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
  alert:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/>'),
  badge:I('<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" style="stroke:var(--bg)"/>')};
@@ -1136,10 +1168,13 @@ async function upload(path, blob, type){
   if(!r.ok) throw new Error(r.status);
 }
 const hm=()=>{ const d=new Date(); return String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0"); };
-/* A countdown on the wall clock, so a locked screen or a background tab cannot stretch it. */
-function countdown(secs, clk, onEnd){ const end=Date.now()+secs*1000;
-  const tick=()=>{ const left=Math.max(0,Math.ceil((end-Date.now())/1000)); clk.textContent=fmt(left); if(!left){ clear(); onEnd&&onEnd(); } };
-  tick(); timers.push(setInterval(tick,250)); return end; }
+/* A countdown on the wall clock, so a locked screen or a background tab cannot stretch it. A pause moves the
+   end time forward by the length of the pause. */
+function countdown(secs, clk, onEnd){ const st={end:Date.now()+secs*1000,done:false}; CD.push(st); SHIFT.push(d=>{ st.end+=d; });
+  const tick=()=>{ if(PZ.on) return; const left=Math.max(0,Math.ceil((st.end-Date.now())/1000)); clk.textContent=fmt(left); if(!left){ st.done=true; clearInterval(st.iv); onEnd&&onEnd(); } };
+  tick(); st.iv=setInterval(tick,250); timers.push(st.iv); return st; }
+const tapClock=el=>{ el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("aria-label","Time left. Tap to pause");
+  el.addEventListener("click",()=>pause()); el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pause(); } }); return el; };
 
 /* Google sign-in (Supabase Auth). Optional: the session works without it. Signing in picks your
    name for you and opens History. Only Piyus's and Archita's emails are let in (english_members). */
@@ -1424,7 +1459,7 @@ function plan(){
   const parts=PARTS.filter(p=>p.steps.some(s=>S.flow.includes(s)));
   return [$("h2",{text:"Today, "+NAMES[S.who]}),
     $("div",{class:"card"},$("div",{class:"rows"},parts.map((p,k)=>$("div",{class:"prow"},[$("span",{class:"n",text:String(k+1)}),$("span",{text:p.name}),cap(p.min+" min")])))),
-    cap("About "+minutes(S.mix)+" minutes · "+presetName(S.mix)+(S.flow.includes("relearn")?". Mistakes are retaught first, then retried.":"")),
+    cap("About "+minutes(S.mix)+" minutes · "+presetName(S.mix)+(S.flow.includes("relearn")?". Mistakes are retaught first, then retried.":"")+". The clock beside a question measures; tap it to pause."),
     dock(btn("Start",fwd), tbtn("Change your session",()=>openMix(true)))]; }
 
 function relearn(){ const d=DAY-1, l=LESSON(d), mine=(RELEARN_MINE[d]||{})[S.who];
@@ -1468,7 +1503,7 @@ function wheel(){
     dock(go1, backT(), tbtn("Skip →",()=>{ if(!S.topic) land(TOPICS.indexOf(pickTopic())); fwd(); }))]; }
 
 function read(){
-  const clk=$("div",{class:"clock",text:"3:00"});
+  const clk=tapClock($("div",{class:"clock",text:"3:00"}));
   const b=btn("Start 3 minutes of reading",()=>{ clear(); b.textContent="Restart reading time"; countdown(180,clk); },false,"line");
   return [$("p",{class:"topic",text:S.topic}),
     $("div",{class:"card soft"},[tag("You will speak about this"),$("ul",{class:"pts"},SPEAK().pts.map(t=>$("li",{text:t})))]),
@@ -1481,7 +1516,7 @@ const SPEAK=()=>DAY>=9?{pts:["Name a problem you see in this topic, then say wha
   :DAY>=8?{pts:["Name two things about this topic that matter to you, then say one thing about each.","Two things: they are, they give. One thing: it is, it gives. One of them is …"],stuck:"Both … and … are … · One of them is … · Each of them has … · A lot of people …"}
   :{pts:["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."],stuck:"At eight last night I was … · Then I … · After that I … · In the end I …"};
 function speak(){
-  const clk=$("div",{class:"clock",text:"2:00"});
+  const clk=tapClock($("div",{class:"clock",text:"2:00"}));
   const status=$("p",{class:"center caption",text:S.sent?"Sent ✓ · You can record again.":"Two minutes is the goal; you can go past it. Speak close to the phone."});
   const extra=$("p",{class:"center caption good",text:S.extraSecs?"You spoke "+fmt(S.extraSecs)+" beyond the 2 minutes. Extra speaking is extra practice ✓":""});
   const mic=$("button",{class:"mic",on:{click:async()=>{
@@ -1489,7 +1524,7 @@ function speak(){
     let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ status.textContent="Allow the microphone to record."; return; }
     const mime=["audio/webm","audio/mp4","audio/ogg"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
     const chunks=[]; const r=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); rec=r;
-    const t0=Date.now(), CAP=600000;
+    let t0=Date.now(); const CAP=600000;
     r.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); if(Date.now()-t0>=CAP && r.state==="recording") r.stop(); };
     r.onstop=async()=>{
       clear(); stream.getTracks().forEach(t=>t.stop()); mic.classList.remove("on"); mic.textContent="Record again";
@@ -1502,10 +1537,10 @@ function speak(){
         catch(e){ status.replaceChildren("Not sent. It is kept on this phone. ", tbtn("Try again",send)); toast("Not sent. It is kept on this phone.","bad",{label:"Try again",fn:send}); } };
       send();
     };
-    r.start(1000); mic.classList.add("on"); mic.textContent="Stop";
+    r.start(1000); mic.classList.add("on"); mic.textContent="Stop"; SHIFT.push(d=>{ t0+=d; });
     countdown(120,clk,()=>{ if(r.state!=="recording") return;
       clk.classList.add("over"); extra.textContent="Time's up, and you can keep going. Every extra second counts ✓";
-      const up=()=>{ clk.textContent="+"+fmt(Math.floor((Date.now()-t0)/1000)-120); }; up(); timers.push(setInterval(up,250)); });
+      const up=()=>{ if(PZ.on) return; clk.textContent="+"+fmt(Math.floor((Date.now()-t0)/1000)-120); }; up(); timers.push(setInterval(up,250)); });
   }}}, S.sent?"Record again":"Record");
   return [$("p",{class:"topic",text:S.topic}),
     $("ul",{class:"pts"},SPEAK().pts.map(t=>$("li",{text:t}))),
@@ -1527,8 +1562,14 @@ function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(pr
 function quiz(set, store, idx, why){
   S[store]=S[store]||{}; const i=Math.min(S[idx]||0,Math.max(0,set.length-1)), q=set[i], a=S[store][i];
   if(!q) return [cap("Nothing here today."), dock(btn("Next",fwd), backT())];
-  const out=[$("div",{class:"kind"},[$("span",{text:q.kind}),$("span",{text:(i+1)+" of "+set.length})])];
-  const commit=(given,ok)=>{ S[store][i]={given,ok}; persist(); render(); };
+  const key=store+":"+i; clearInterval(QT.iv); let clock;
+  if(a){ clock=typeof a.ms==="number"?$("span",{class:"qclock static"},[svg(ICON.clock),$("span",{text:fmt(Math.floor(a.ms/1000))})]):null; }
+  else { qStart(key); const t=$("span",{text:fmt(Math.floor(qMs(key)/1000))});
+    clock=$("button",{class:"qclock","aria-label":"Pause the clock",on:{click:()=>pause()}},[svg(ICON.clock),t]);
+    QT.iv=setInterval(()=>{ if(!PZ.on) t.textContent=fmt(Math.floor(qMs(key)/1000)); },250); }
+  const out=[$("div",{class:"kind"},[$("span",{text:q.kind}),$("span",{class:"qn"},[clock,$("span",{text:(i+1)+" of "+set.length})])])];
+  const put=o=>{ qStop(); const e=S.qt&&S.qt[key]; QT.key=null; S[store][i]=Object.assign(o,e?{ms:e.ms,paused:e.pauses}:{}); persist(); };
+  const commit=(given,ok)=>{ put({given,ok}); render(); };
   const move=d=>{ S[idx]=i+d; persist(); render(); scrollTo({top:0}); };
   if(q.t!=="order") out.push($("p",{class:"q",text:q.q}));
   if(q.t==="mcq"){ const b=$("div",{class:"opts"+(a?" answered":"")}); q.o.forEach((o,k)=>b.append($("button",{class:"opt"+(a?(k===q.a?" right":(a.given===o?" wrong":"")):""),disabled:!!a,on:{click:()=>commit(o,k===q.a)}},[$("span",{text:o}),a&&k===q.a?$("span",{class:"tick",text:"✓"}):null]))); out.push(b); }
@@ -1554,9 +1595,16 @@ function quiz(set, store, idx, why){
   const last=i===set.length-1;
   const nxt=()=>{ if(last) fwd(); else move(1); };
   out.push(dock(btn(last?"Finish":"Next",nxt,!a), tbtn("← Back",()=>{ if(i>0) move(-1); else back(); }),
-    tbtn("Skip →",()=>{ if(a) return nxt(); nudge(why,()=>{ S[store][i]={given:"",ok:"skip"}; persist(); nxt(); }); })));
+    tbtn("Skip →",()=>{ if(a) return nxt(); nudge(why,()=>{ put({given:"",ok:"skip"}); nxt(); }); })));
   return out; }
 
+/* How long the answers took, without pauses: fastest, slowest, and how often the fast ones (under 6 s) were wrong.
+   Said on the done screen only when at least 4 answers were timed. */
+function pace(){ const t=[S.ans,S.rev,S.rl,S.ck].flatMap(o=>Object.values(o||{})).filter(a=>typeof a.ms==="number" && (a.ok===true||a.ok===false));
+  if(t.length<4) return null; const fast=t.filter(a=>a.ms<6000), ms=t.map(a=>a.ms);
+  return {timed:t.length, fastestMs:Math.min(...ms), slowestMs:Math.max(...ms), fast:fast.length, fastWrong:fast.filter(a=>a.ok===false).length}; }
+function paceLine(p){ if(!p) return null; const sec=ms=>Math.max(1,Math.round(ms/1000));
+  return "Fastest "+sec(p.fastestMs)+" s, slowest "+sec(p.slowestMs)+" s"+(p.fast?"; the fast ones were wrong "+p.fastWrong+" of "+p.fast+".":"."); }
 function score(set,store){ let n=0; set.forEach((q,i)=>{ if(S[store]&&S[store][i]&&S[store][i].ok===true) n++; }); return n; }
 const rightOf=q=>q.t==="mcq"?q.o[q.a]:q.t==="error"?q.fix:q.t==="order"?q.words.join(" "):q.t==="fill"?q.acc[0]:(q.model||"");
 const textOf=q=>q.t==="error"?q.parts.join(" "):q.t==="order"?"Put in order: "+q.words.join(" / "):q.q;
@@ -1567,7 +1615,7 @@ const mistakes=(set,store)=>set.map((q,i)=>[q,(S[store]||{})[i]]).filter(([q,a])
 function snapshot(){
   const f=S.flow||[], has=s=>f.includes(s);
   const set=has("practice")&&S.topic?practiceSet():[], rset=has("fix")?fixSet():[], lset=has("again")?(AGAIN[DAY-1]||[]):[], cset=has("check")?(CHECK[DAY]||[]):[];
-  const pack=(qs,store)=>qs.map((q,i)=>{ const a=(S[store]||{})[i]; return a?[a.given, a.ok===true?1:(a.ok===false?0:null)]:null; });
+  const pack=(qs,store)=>qs.map((q,i)=>{ const a=(S[store]||{})[i]; return a?[a.given, a.ok===true?1:(a.ok===false?0:null), typeof a.ms==="number"?a.ms:null, a.paused||0]:null; });
   const wi=set.findIndex(q=>q.t==="write");
   return {who:S.who,date:today(),day:DAY,topic:S.topic,concept:CONCEPT,reached:STEP[cur()]||"",
     parts:PARTS.filter(p=>p.steps.some(has)).map(p=>p.id), types:S.mix?TYPES.map(([t])=>t).filter(t=>S.mix.types[t]):[],
@@ -1576,6 +1624,7 @@ function snapshot(){
     relearn:{score:score(lset,"rl"),of:lset.length}, check:{score:score(cset,"ck"),of:cset.length},
     skipped:[S.ans,S.rev,S.rl,S.ck].flatMap(o=>Object.values(o||{})).filter(a=>a.ok==="skip").length,
     writing:wi>=0?((S.ans||{})[wi]||{}).given||"":"",recordingSent:S.sent,spokeSecs:S.spokeSecs||0,extraSecs:S.extraSecs||0,nudges:S.nudges||{shown:0,tried:0},
+    pace:pace(),
     wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev"),relearnWrong:mistakes(lset,"rl"),checkWrong:mistakes(cset,"ck")};
 }
 /* Progress is saved whenever a step is left and whenever the page is hidden or closed, so a
@@ -1589,7 +1638,7 @@ function saveProgress(){
   fetch(SB_URL+"/storage/v1/object/english/"+S.who+"/"+today()+"/"+hm()+"-progress-"+n+".json",
     {method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json"},body}).catch(()=>{ S.lastSnap=null; });
 }
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") saveProgress(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ saveProgress(); pause(); } });
 addEventListener("pagehide",saveProgress);
 
 /* The end: warmth and colour, not movement. */
@@ -1610,11 +1659,11 @@ function done(){
     days?stat(ICON.flame,"accent",days+(days===1?" day":" days")+" practised"):null].filter(Boolean);
   const ask=askReminder(), notNow=()=>{ try{ localStorage.setItem("eq-rem-asked","1"); }catch(e){} render(); };
   if(ask) return [$("div",{class:"mark flame small"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
-    rows.length?$("div",{class:"card"},rows):null, status,
+    rows.length?$("div",{class:"card"},rows):null, paceLine(result.pace)?$("p",{class:"center muted",text:paceLine(result.pace)}):null, status,
     $("div",{class:"card"},[$("p",{class:"heading",text:"Want a reminder tomorrow?"}),cap("Only on days you have not practised."),timeRow(REM.draft,t=>{ REM.draft=t; })]),
     dock(btn(REMBUSY?"Setting up…":"Remind me",()=>remindOn(REM.draft).then(notNow),REMBUSY), tbtn("Not now",notNow,REMBUSY))];
   return [$("div",{class:"spacer"}), $("div",{class:"mark flame"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
-    rows.length?$("div",{class:"card"},rows):null, status,
+    rows.length?$("div",{class:"card"},rows):null, paceLine(result.pace)?$("p",{class:"center muted",text:paceLine(result.pace)}):null, status,
     dock(btn("See your mistakes",()=>setTab("history")), tbtn("Back to Today",leave),
       tbtn("Next person",()=>{ S=fresh(); S.stamp=today(); persist(); AFTERWHO="start"; openView("who"); }))]; }
 
