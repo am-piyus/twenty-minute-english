@@ -915,6 +915,107 @@ const WY9T={
 };
 const WY9={}; for(const k of Object.keys(WY9T)){ const [a,b,c]=WY9T[k];
   WY9[k]=[wyConv(N9[k][0],a[0],a.slice(1)), wyOf(N9[k][1],b), wyConv(N9b[k][2],c[0],c.slice(1))]; }
+/* Active Practice E: thinking topics (the-dots: English Quest — Active Practice, E). Six topics that are not
+   facts about the world but questions put to him. Their read points and speaking prompts are personal and
+   hypothetical; their practice items are still grammar, written in the second person about his own life, on
+   today's rule (Day 9: one or many). `say` is the one task that Read shows and Speak repeats (rule F). Items 0, 2
+   and 4 are multiple choice, and carry the reasons for Choose and say why. Each day's rule needs its own set here. */
+const THINK={
+"Passion":{
+ read:["What did you love doing as a child that you stopped?","What do you lose track of time doing?","If money did not matter, what would you work on?"],
+ say:{pts:["If you had one free year, what would you build first, and why? Say what you would do, and your reasons.","There is one thing I would … / There are many reasons … · One of my reasons is …"],stuck:"If I had one free year, I would … · There are many reasons … · One of them is … · Each year …"},
+ wm:"There are many things I would build. The first of them is a small robot.",
+ qs:[Mq("In your free year, there ___ so many things you could build.",["is","are","was","be"],1,OMT),
+  Mf("The idea behind your project ___ (be) yours alone.",["is"],"Cover 'behind your project': the idea, one, so is."),
+  Mq("The hours you spend on what you love ___ quickly.",["passes","pass","is pass","passing"],1,"Cover 'you spend on what you love': the hours, many, so pass, no -s."),
+  Me(["The people","who share your passion","is","rare."],2,"are","Cover 'who share your passion': the people, many, so are."),
+  Mq("One of your ideas ___ worth a year of your life.",["are","is","were","be"],1,"One of your ideas: the real subject is one, so is."),
+  Mo(["Each","of your projects","teaches","you something."],"Each of …: one, so teaches."),
+  Mf("You and your friends ___ (love) the same kind of work.",["love"],"You and your friends: many, so love, no -s."),
+  Mf("There ___ (be) one thing you would never give up.",["is"],OMT)],
+ wy:[["After there, look at what comes next: so many things, many, so are.","Your free year is one thing, so is.","There is one word, so it takes is."],
+  ["Cover 'you spend on what you love': the hours, many, so pass, no -s.","Love is the word before the verb, one, so passes.","A passion is one thing, so passes."],
+  ["One of your ideas: the real subject is one, so is.","Ideas is the word next to the verb, many, so are.","A year is long, many days, so are."]]},
+"A day I'd relive":{
+ read:["Think of the morning of that day: what did you see and hear?","Who was there, and what would you do differently?","What would you notice this time that you missed?"],
+ say:{pts:["If you could live one day again, which would it be? Say who was there and what was in it.","There is one … / There are many … · One of the best moments is …"],stuck:"I would choose the day … · There are many … · One of the moments is … · Each of us …"},
+ wm:"There are many small things I remember. The smell of that morning is still clear.",
+ qs:[Mq("In your memory of that day, there ___ so many small details.",["is","are","was","be"],1,OMT),
+  Mf("The smell of that morning ___ (be) still clear in your mind.",["is"],"Cover 'of that morning': the smell, one, so is."),
+  Mq("The friends who were with you ___ still close.",["is","are","was","be"],1,"Cover 'who were with you': the friends, many, so are."),
+  Me(["The moment","you laughed","are","what you would relive."],2,"is","Cover 'you laughed': the moment, one, so is."),
+  Mq("Each of those hours ___ a story to tell.",["have","has","are","having"],1,"Each of …: one, so has."),
+  Mo(["There","are","many things","you would notice now."],OMT),
+  Mf("You and your brother ___ (be) together all day.",["were"],"You and your brother: two, so were."),
+  Mf("One of the best moments ___ (be) the ride home.",["was"],"One of the best moments: one, so was.")],
+ wy:[["After there, look at what comes next: so many small details, many, so are.","Memory is one thing, so is.","That day is past, so was."],
+  ["Cover 'who were with you': the friends, many, so are.","You is the word next to the verb, one, so is.","Still close describes one friend, so is."],
+  ["Each of those hours: each means one, so has.","Hours is many, so have.","A story is many words, so have."]]},
+"If I ran my college":{
+ read:["Which rule in your college annoys you most, and why?","Which rules would you keep, and which would you remove?","What would students say about it after a year?"],
+ say:{pts:["If you ran your college for one year, what would you change first, and why?","There is one thing … / There are many … · The reason is …"],stuck:"I would change … first · There are many … · One of the rules is … · Each class …"},
+ wm:"There are many rules I would remove. The timing of the classes is the first thing I would change.",
+ qs:[Mq("In your college, there ___ many rules you would remove first.",["is","are","was","be"],1,OMT),
+  Mf("The library in your college ___ (close) too early.",["closes"],"Cover 'in your college': the library, one, so closes."),
+  Mq("The labs in your college ___ new machines.",["need","needs","is need","needing"],0,"Cover 'in your college': the labs, many, so need, no -s."),
+  Me(["The students","of your college","wants","a quiet place to study."],2,"want","Cover 'of your college': the students, many, so want."),
+  Mq("Each classroom in your college ___ a clock.",["have","has","are","having"],1,"Each classroom: one, so has."),
+  Mo(["The food","in the canteen","is","very expensive."],"Cover 'in the canteen': the food, one, so is."),
+  Mf("You and the teachers ___ (decide) the new rules together.",["decide"],"You and the teachers: many, so decide, no -s."),
+  Mf("There ___ (be) one rule you would change tomorrow.",["is"],OMT)],
+ wy:[["After there, look at what comes next: many rules, many, so are.","Your college is one place, so is.","There is one word, so it takes is."],
+  ["Cover 'in your college': the labs, many, so need, no -s.","College is the word before the verb, one, so needs.","New machines is one idea, so needs."],
+  ["Each classroom: each means one, so has.","Classrooms are many in a college, so have.","Your college is big, so it takes have."]]},
+"Money":{
+ read:["What did you last spend money on that you did not need?","What is one thing money cannot fix for you?","How would you teach a child to save?"],
+ say:{pts:["If you got a lakh rupees tomorrow, what would you do with it, and why?","There is one thing … / There are many … · The reason is …"],stuck:"I would first … · There are many … · One of the things is … · Each month …"},
+ wm:"There are many things I would buy. The cost of a good laptop is the first thing.",
+ qs:[Mq("In your wallet today, there ___ only two notes.",["is","are","was","be"],1,OMT),
+  Mf("The price of your favourite snack ___ (go) up every year.",["goes"],"Cover 'of your favourite snack': the price, one, so goes."),
+  Mq("The notes in your pocket ___ all you have today.",["is","are","was","be"],1,"Cover 'in your pocket': the notes, many, so are."),
+  Me(["The money","you saved","are","for your trip."],2,"is","Cover 'you saved': the money, one, so is."),
+  Mq("Each of your friends ___ a different idea about money.",["have","has","are","having"],1,"Each of …: one, so has."),
+  Mo(["The cost","of your phone","is","very high."],"Cover 'of your phone': the cost, one, so is."),
+  Mf("You and your family ___ (talk) about money every month.",["talk"],"You and your family: many, so talk, no -s."),
+  Mf("There ___ (be) two things you buy every week.",["are"],OMT)],
+ wy:[["After there, look at what comes next: two notes, many, so are.","Your wallet is one thing, so is.","Only is the first word after there, and it is one word, so is."],
+  ["Cover 'in your pocket': the notes, many, so are.","Pocket is the word next to the verb, one, so is.","All you have is one amount, so is."],
+  ["Each of your friends: each means one, so has.","Friends is many, so have.","A different idea means many ideas, so have."]]},
+"Fear":{
+ read:["When did you last feel afraid, and what happened?","If you had no fear, what would you try this year?","Who helps you when you are afraid, and how?"],
+ say:{pts:["If you had no fear at all, what would you try this year, and why?","There is one thing … / There are many … · The reason is …"],stuck:"I would try … · There are many … · One of my fears is … · Each of us …"},
+ wm:"There are many things I am afraid of. The fear of failing is the biggest of them.",
+ qs:[Mq("When you are afraid, there ___ many thoughts in your head.",["is","are","was","be"],1,OMT),
+  Mf("The fear of failing an exam ___ (come) back every semester.",["comes"],"Cover 'of failing an exam': the fear, one, so comes."),
+  Mq("The friends who calm you down ___ very kind.",["is","are","was","be"],1,"Cover 'who calm you down': the friends, many, so are."),
+  Me(["One of","your fears","are","about the future."],2,"is","One of your fears: one, so is."),
+  Mq("Each of your fears ___ a small beginning.",["have","has","are","having"],1,"Each of …: one, so has."),
+  Mo(["The sound","of the stage","makes","you nervous."],"Cover 'of the stage': the sound, one, so makes."),
+  Mf("You and your best friend ___ (share) the same fear.",["share"],"You and your best friend: two, so share, no -s."),
+  Mf("There ___ (be) one fear you would drop today.",["is"],OMT)],
+ wy:[["After there, look at what comes next: many thoughts, many, so are.","Your head is one place, so is.","When you are afraid, it is one feeling, so is."],
+  ["Cover 'who calm you down': the friends, many, so are.","You is the word before the verb, one, so is.","Very kind describes one feeling, so is."],
+  ["Each of your fears: each means one, so has.","Fears is many, so have.","A beginning is many steps, so have."]]},
+"Ten years from now":{
+ read:["Who do you want beside you in ten years?","What would a normal day look like for you then?","What would you tell yourself today?"],
+ say:{pts:["Ten years from now, where do you want to be, and what does a normal day look like?","There is one … / There are many … · One of my goals is …"],stuck:"In ten years I want … · There will be many … · One of my goals is … · Each year …"},
+ wm:"There are many things I want to do. The plan for my first year is simple.",
+ qs:[Mq("In ten years, there ___ many changes in your town.",["is","are","was","be"],1,OMT),
+  Mf("The house of your dreams ___ (stand) near the sea.",["stands"],"Cover 'of your dreams': the house, one, so stands."),
+  Mq("Your plans for the next ten years ___ clear in your mind.",["is","are","was","be"],1,"Cover 'for the next ten years': your plans, many, so are."),
+  Me(["The city","where you will live","are","far from home."],2,"is","Cover 'where you will live': the city, one, so is."),
+  Mq("Each year of your work ___ a lesson.",["bring","brings","are","bringing"],1,"Each year: one, so brings."),
+  Mo(["There","are","many things","you want to do."],OMT),
+  Mf("You and your family ___ (live) together in that house.",["live"],"You and your family: many, so live, no -s."),
+  Mf("One of your goals ___ (be) to learn something new every year.",["is"],"One of your goals: one, so is.")],
+ wy:[["After there, look at what comes next: many changes, many, so are.","Your town is one place, so is.","Ten years is one stretch of time, so is."],
+  ["Cover 'for the next ten years': your plans, many, so are.","The next ten years is one stretch of time, so is.","Clear describes one picture, so is."],
+  ["Each year: each means one, so brings.","Years is many, so bring.","A lesson is many things, so bring."]]}
+};
+for(const k of Object.keys(THINK)){ const x=THINK[k];
+  T[k]={think:true, read:x.read, speak:x.say.pts, say:x.say, wm:x.wm, qs:x.qs, w:""};
+  WY9[k]=[wyOf(x.qs[0],x.wy[0]), wyOf(x.qs[2],x.wy[1]), wyOf(x.qs[4],x.wy[2])]; }
+const THINKING=()=>Object.keys(T).filter(t=>T[t].think), FACTUAL=()=>Object.keys(T).filter(t=>!T[t].think);
 const PIYUS_FIX9 = [
   Q("From your Day 8","Yesterday at six I ___ my bike.",["was clean","was cleaning","am cleaning","cleaning"],1,"Going on at a moment: was + -ing. You chose was clean."),
   Q("From your Day 8","I ___ with my family every night, so I sleep late.",["am talk","talk","was talk","talking"],1,"A habit: the verb alone, talk. You chose talking; -ing needs am in front."),
@@ -943,7 +1044,10 @@ const TOPICS=Object.keys(T);
 const WRITE7=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about something that was going on at a moment yesterday (was + -ing), one about something you did.",model:"At eight last night my brother was cooking. After dinner we watched a match.",why:"Was goes with -ing: was cooking. Otherwise the verb alone does the work: watched. Never was cook."});
 const WRITE8=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about two things together (… and … are), one that starts with One of my …",model:"Cricket and football are my favourite sports. One of my friends plays both.",why:"Two things with and: are. One of my friends: one, so plays."});
 const WRITE9=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one that starts with There are, one with The … of … is (or are).",model:"There are many potholes on our road. The cause of these potholes is heavy rain.",why:"There are + many. Cover 'of these potholes': the cause, one, so is."});
-const writeQ=topic=>(DAY>=9?WRITE9:DAY>=8?WRITE8:WRITE7)(topic);
+const writeQ=topic=>{ const t=T[topic];
+  if(t && t.think && DAY>=9) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one that starts with There are, one with The … of … is (or are).",model:t.wm,
+    why:"There are + many. Cover 'of …': the first word is the real subject, one, so is."};
+  return (DAY>=9?WRITE9:DAY>=8?WRITE8:WRITE7)(topic); };
 /* Tomorrow's fix round, written by the laptop: daynote.english moves each recording, Whisper writes
    it down, Claude marks the spoken mistakes and drafts up to 5 drill items into english_speech. The
    page adds the newest drill from before today to the written fix round. FIX_FROM is the last day
@@ -1036,7 +1140,13 @@ S.view=null;
 function today(){ return new Date().toLocaleDateString("en-CA"); }
 const lastTopic=()=>{ try{ return (JSON.parse(localStorage.getItem("tme-last")||"{}"))[S.who]; }catch(e){ return null; } };
 const keepTopic=()=>{ try{ const m=JSON.parse(localStorage.getItem("tme-last")||"{}"); m[S.who]=S.topic; localStorage.setItem("tme-last",JSON.stringify(m)); }catch(e){} };
-const pickTopic=()=>{ const last=lastTopic(); const pool=TOPICS.filter(t=>t!==last && t!==S.topic); return pool[Math.floor(Math.random()*pool.length)]; };
+/* Half the draw is a thinking topic (rule E3). On the wheel, half of its twelve places are thinking topics. */
+const pickTopic=from=>{ const last=lastTopic(), ok=t=>t!==last && t!==S.topic;
+  const pool=(from||(Math.random()<.5?THINKING():FACTUAL())).filter(ok); return pool[Math.floor(Math.random()*pool.length)]; };
+const shuffled=a=>{ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+function wheelTopics(){ const th=THINKING(), n=th.length;
+  if(!Array.isArray(S.wt)||S.wt.length!==n*2||!S.wt.every(t=>T[t])){ const f=shuffled(FACTUAL()).slice(0,n), t=shuffled(th); S.wt=[]; for(let i=0;i<n;i++) S.wt.push(f[i],t[i]); persist(); }
+  return S.wt; }
 
 const $=(t,a={},k=[])=>{ const e=document.createElement(t); for(const [x,v] of Object.entries(a)){ if(x==="text") e.textContent=v; else if(x==="on") for(const [ev,f] of Object.entries(v)) e.addEventListener(ev,f); else if(v!==false&&v!=null) e.setAttribute(x,v===true?"":v); } for(const c of [].concat(k)) if(c!=null) e.append(c); return e; };
 const norm=s=>String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").trim();
@@ -1534,7 +1644,7 @@ function fix(){ const set=fixSet(), extra=(S.drill||[]).length;
     .concat(quiz(set,"rev","ri","fix")); }
 
 function wheel(){
-  const n=TOPICS.length, seg=360/n;
+  const WT=wheelTopics(), n=WT.length, seg=360/n;
   const c=$("canvas",{width:600,height:600,"aria-label":"Topic wheel"});
   const box=$("div",{class:"wheel"},c);
   const cs=getComputedStyle(document.documentElement), v=k=>cs.getPropertyValue(k).trim();
@@ -1545,22 +1655,22 @@ function wheel(){
     x.fillStyle = i%2? v("--surface") : v("--soft"); x.fill();
     x.strokeStyle=v("--line"); x.lineWidth=2; x.stroke();
     x.save(); x.translate(R,R); x.rotate((a0+a1)/2); x.textAlign="right"; x.fillStyle=v("--ink"); x.font="700 26px "+v("--body");
-    x.fillText(TOPICS[i], R-26, 9); x.restore();
+    x.fillText(WT[i], R-26, 9); x.restore();
   }
   let turned=0;
   const out=$("p",{class:"topic",text:S.topic||" "});
   const go1=btn("Next",fwd,!S.topic);
-  const land=k=>{ S.topic=TOPICS[k]; S.ans={}; S.qi=0; keepTopic(); persist(); out.textContent=S.topic; };
+  const land=k=>{ S.topic=WT[k]; S.ans={}; S.qi=0; keepTopic(); persist(); out.textContent=S.topic; };
   const spin=btn(S.topic?"Spin again":"Spin",()=>{
     spin.disabled=true; go1.disabled=true;
-    const k=TOPICS.indexOf(pickTopic());
+    const k=WT.indexOf(pickTopic(WT));
     turned += 360*5 + ((360-(k+0.5)*seg) - (turned%360) + 360)%360;
     c.style.transform="rotate("+turned+"deg)";
     const end=()=>{ land(k); spin.disabled=false; spin.textContent="Spin again"; go1.disabled=false; };
     matchMedia("(prefers-reduced-motion: reduce)").matches ? end() : setTimeout(end,4100);
   },false,"line");
   return [$("h2",{text:"Your topic"}), cap("Any topic can come up, for either of you."), box, out, spin,
-    dock(go1, backT(), tbtn("Skip →",()=>{ if(!S.topic) land(TOPICS.indexOf(pickTopic())); fwd(); }))]; }
+    dock(go1, backT(), tbtn("Skip →",()=>{ if(!S.topic) land(WT.indexOf(pickTopic(WT))); fwd(); }))]; }
 
 function read(){
   const clk=tapClock($("div",{class:"clock",text:"3:00"}));
@@ -1572,9 +1682,11 @@ function read(){
     clk, b, dock(btn("Next",fwd), backT(), skipT("read"))]; }
 
 /* What to say, by day. Day 8: two things and one of them, so the rule is used out loud. */
-const SPEAK=()=>DAY>=9?{pts:["Name a problem you see in this topic, then say what causes it.","There is one … / There are many … · The cause of these problems is …"],stuck:"There are many … · One of the problems is … · The cause of it is … · Each of us …"}
+const SPEAKDAY=()=>DAY>=9?{pts:["Name a problem you see in this topic, then say what causes it.","There is one … / There are many … · The cause of these problems is …"],stuck:"There are many … · One of the problems is … · The cause of it is … · Each of us …"}
   :DAY>=8?{pts:["Name two things about this topic that matter to you, then say one thing about each.","Two things: they are, they give. One thing: it is, it gives. One of them is …"],stuck:"Both … and … are … · One of them is … · Each of them has … · A lot of people …"}
   :{pts:["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."],stuck:"At eight last night I was … · Then I … · After that I … · In the end I …"};
+/* Read and Speak both ask this one task. A thinking topic brings its own; the others use the day's. */
+const SPEAK=()=>{ const t=T[S.topic]; return t&&t.say?t.say:SPEAKDAY(); };
 function speak(){
   const clk=tapClock($("div",{class:"clock",text:"2:00"}));
   const status=$("p",{class:"center caption",text:S.sent?"Sent ✓ · You can record again.":"Two minutes is the goal; you can go past it. Speak close to the phone."});
