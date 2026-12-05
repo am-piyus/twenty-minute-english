@@ -818,8 +818,24 @@ const N9 = {
 "Social media":[Mf("There ___ (be) so many fake posts.",["are"],OMT),Mq("The comments on my post ___ kind.",["is","are","was","be"],1,"Cover 'on my post': the comments, many, so are.")],
 "My hometown":[Mf("There ___ (be) a big market near the temple.",["is"],OMT),Mq("The people of my town ___ friendly.",["is","are","was","be"],1,"Cover 'of my town': the people, many, so are.")]
 };
-/* Each Day 9 set: 7 on one or many (2 new, 5 from Day 8), 1 revising Day 7, then writing. */
-const Q9={}; for(const k of Object.keys(N9)){ const n=N9[k], a=S8[k]; Q9[k]=[n[0],a[0],n[1],a[2],a[3],a[1],S7[k][2],a[4]]; }
+/* Each Day 9 set: 5 new on one or many, 1 from Day 8, 1 revising Day 7, 1 revising the time word, then writing. */
+/* Day 9, three more per topic, so no Day 8 item comes back in practice (his ask, 5 Dec 23:00:
+   "day 9 and day 8 both have the same session"): spot the error, word order, one more cover-and-count. */
+const N9b = {
+"The Constitution":[Me(["There","is","six","Fundamental Rights."],1,"are",OMT),Mo(["The duties","of every citizen","are","written down."],"Cover 'of every citizen': the duties, many, so are."),Mf("A list of rights ___ (be) given in Part III.",["is"],"Cover 'of rights': a list, one, so is.")],
+"Engineering":[Me(["There","is","two errors","in my code."],1,"are",OMT),Mo(["The pins","of this chip","are","very small."],"Cover 'of this chip': the pins, many, so are."),Mf("The design of these bridges ___ (be) strong.",["is"],"Cover 'of these bridges': the design, one, so is.")],
+"Technology":[Me(["There","is","many updates","waiting."],1,"are",OMT),Mo(["The price","of these phones","is","too high."],"Cover 'of these phones': the price, one, so is."),Mf("The photos on my phone ___ (take) a lot of space.",["take"],"Cover 'on my phone': the photos, many, so take.")],
+"Environment":[Me(["The smoke","from these factories","are","harmful."],2,"is","Cover 'from these factories': the smoke, one, so is."),Mo(["There","are","many birds","near the lake."],OMT),Mf("The water in these rivers ___ (be) dirty.",["is"],"Cover 'in these rivers': the water, one, so is.")],
+"Education":[Me(["The students","in my class","is","from Odisha."],2,"are","Cover 'in my class': the students, many, so are."),Mo(["There","is","one library","in our college."],OMT),Mf("The aim of these exams ___ (be) to test memory.",["is"],"Cover 'of these exams': the aim, one, so is.")],
+"Health":[Me(["There","is","many ways","to stay fit."],1,"are",OMT),Mo(["The side effects","of this medicine","are","rare."],"Cover 'of this medicine': the side effects, many, so are."),Mf("A bowl of fruits ___ (be) a good breakfast.",["is"],"Cover 'of fruits': a bowl, one, so is.")],
+"Sports":[Me(["The fans","of this team","is","very loud."],2,"are","Cover 'of this team': the fans, many, so are."),Mo(["There","is","a match","on Sunday."],OMT),Mf("The rules of cricket ___ (be) hard for new players.",["are"],"Cover 'of cricket': the rules, many, so are.")],
+"Films":[Me(["There","is","three songs","in this film."],1,"are",OMT),Mo(["The music","of these films","is","beautiful."],"Cover 'of these films': the music, one, so is."),Mf("The tickets for the show ___ (be) sold out.",["are"],"Cover 'for the show': the tickets, many, so are.")],
+"Food":[Me(["The vegetables","in this curry","is","fresh."],2,"are","Cover 'in this curry': the vegetables, many, so are."),Mo(["There","are","two spoons","of sugar in it."],OMT),Mf("A plate of momos ___ (cost) fifty rupees.",["costs"],"Cover 'of momos': a plate, one, so costs.")],
+"Travel":[Me(["There","is","many hotels","near the beach."],1,"are",OMT),Mo(["The view","from these hills","is","amazing."],"Cover 'from these hills': the view, one, so is."),Mf("The bags of every passenger ___ (be) checked.",["are"],"Cover 'of every passenger': the bags, many, so are.")],
+"Social media":[Me(["The likes","on my reel","is","growing."],2,"are","Cover 'on my reel': the likes, many, so are."),Mo(["There","is","one rule","for posting here."],OMT),Mf("The time I spend on these apps ___ (be) too much.",["is"],"Cover 'I spend on these apps': the time, one, so is.")],
+"My hometown":[Me(["There","is","many temples","in Puri."],1,"are",OMT),Mo(["The houses","near the river","are","old."],"Cover 'near the river': the houses, many, so are."),Mf("The sound of the temple bells ___ (be) peaceful.",["is"],"Cover 'of the temple bells': the sound, one, so is.")]
+};
+const Q9={}; for(const k of Object.keys(N9)){ const n=N9[k], b=N9b[k]; Q9[k]=[n[0],b[0],n[1],b[1],b[2],S8[k][0],S7[k][2],S6[k][3]]; }
 const PIYUS_FIX9 = [
   Q("From your Day 8","Yesterday at six I ___ my bike.",["was clean","was cleaning","am cleaning","cleaning"],1,"Going on at a moment: was + -ing. You chose was clean."),
   Q("From your Day 8","I ___ with my family every night, so I sleep late.",["am talk","talk","was talk","talking"],1,"A habit: the verb alone, talk. You chose talking; -ing needs am in front."),
@@ -917,7 +933,7 @@ function practiceSet(){
   const id=q=>[q.t,q.q||"",(q.o||[]).join("/"),(q.parts||q.words||[]).join(" ")].join("|");
   const out=[], seen=new Set();
   const add=q=>{ if(q && ty[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
-  ((DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
+  ((DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
   if(ty.write) out.push(writeQ(k));
   return out; }
 
