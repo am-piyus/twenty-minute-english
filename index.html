@@ -136,6 +136,7 @@ button.prow2:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .opts.answered .opt:not(.right):not(.wrong){opacity:.55}
 .parts{display:flex;flex-wrap:wrap;gap:var(--peers)}
 .chip{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--control);min-height:48px;padding:12px 14px;display:inline-flex;align-items:center}
+.chip.lock{opacity:.55;cursor:not-allowed}
 .chip.on{background:var(--flame-soft);color:var(--flame-text);border-color:transparent;font-weight:700}
 .tray{min-height:58px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:var(--peers);padding-bottom:var(--peers);align-items:flex-end}
 input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--control);padding:15px 16px;min-height:56px}
@@ -1609,11 +1610,13 @@ function mixView(){
   for(const p of PARTS){ const on=p.always||!!m.parts[p.id];
     const top=$("div",{class:"top"},[$("div",{class:"txt"},[$("span",{class:"label",text:p.name}),cap(p.what)]),cap(p.min+" min"),
       p.always?$("span",{class:"always",text:"Always in"}):$("button",{class:"sw",role:"switch","aria-checked":on?"true":"false","aria-label":p.name,
-        on:{click:()=>{ m.parts[p.id]=!m.parts[p.id]; if(p.id==="practice" && m.parts.practice && !TYPES.some(([t])=>m.types[t])) TYPES.forEach(([t])=>m.types[t]=true); render(); }}})]);
+        on:{click:()=>{ m.parts[p.id]=!m.parts[p.id]; if(p.id==="practice" && m.parts.practice && !TYPES.some(([t])=>t!=="write"&&m.types[t])) TYPES.forEach(([t])=>m.types[t]=true); render(); }}})]);
     const row=$("div",{class:"part"},[top]);
-    if(p.id==="practice" && on){ const n=TYPES.filter(([t])=>m.types[t]).length;
-      row.append($("div",{class:"parts"},TYPES.map(([t,label])=>$("button",{class:"chip"+(m.types[t]?" on":""),"aria-pressed":m.types[t]?"true":"false",
-        on:{click:()=>{ if(m.types[t] && n===1) return; m.types[t]=!m.types[t]; render(); }}},label)))); }
+    if(p.id==="practice" && on){ const n=TYPES.filter(([t])=>t!=="write"&&m.types[t]).length;   // at least one type other than Write your own stays on
+      const last=t=>t!=="write" && m.types[t] && n===1;
+      row.append($("div",{class:"parts"},TYPES.map(([t,label])=>$("button",{class:"chip"+(m.types[t]?" on":"")+(last(t)?" lock":""),"aria-pressed":m.types[t]?"true":"false","aria-disabled":last(t)?"true":false,
+        on:{click:()=>{ if(last(t)) return; m.types[t]=!m.types[t]; render(); }}},label))));
+      if(n===1) row.append(cap("Keep at least one quiz type")); }
     list.append(row); }
   const started=S.flow && !S.saved && S.stamp===today() && (S.maxStep||0)>0;
   const save=()=>{ keepMix(who,m); if(MIXTHEN){ MIXTHEN=false; S.view=null; if(S.who!==who){ const k=fresh(); k.who=who; S=k; } startSession(); } else { closeView(); toast("Saved. It starts with your next session."); } };
