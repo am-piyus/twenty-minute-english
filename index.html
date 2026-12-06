@@ -1169,7 +1169,7 @@ function pause(){ if(PZ.on||!S.inflow||!running()) return;
   const had=QT.key; qStop(); if(had && S.qt && S.qt[had]) S.qt[had].pauses++;
   PZ.on=true; PZ.at=Date.now(); if(rec && rec.state==="recording") try{ rec.pause(); }catch(e){}
   const card=$("div",{id:"pause",class:"pausecard fade",role:"button",tabindex:"0","aria-label":"Paused. Tap to go on",on:{click:()=>resume(),
-    keydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); resume(); } }}},[$("p",{class:"title",text:"Paused"}),$("p",{class:"caption",text:"Tap to go on"})]);
+    keydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); resume(); } }}},[$("p",{class:"title",text:"Paused"}),$("p",{class:"caption"},["The clock and the question are stopped.",$("br"),"The answer stays hidden."]),$("p",{class:"caption",text:"Tap to go on"})]);
   document.body.append(card); card.focus(); persist(); }
 function resume(){ if(!PZ.on) return; const d=Date.now()-PZ.at; PZ.on=false; SHIFT.forEach(f=>f(d));
   if(QT.key){ QT.t0=Date.now(); QT.run=true; } if(rec && rec.state==="paused") try{ rec.resume(); }catch(e){}
@@ -1311,7 +1311,7 @@ function openPath(){ if(SHEET) return; const m=pathModel();
     const kids=[mark,$("span",{class:x.state==="now"?"label":"",text:x.p.name}),cap(done&&note?"✓ "+note:note)];
     return done?$("button",{class:"prow2",on:{click:()=>close(()=>go(x.first))}},kids):$("div",{class:"prow2 "+x.state,"aria-current":x.state==="now"?"step":false},kids); };
   const box=$("div",{class:"modal",role:"dialog","aria-modal":"true","aria-label":"Today's path",on:{click:e=>{ if(e.target===box) close(); }}},[$("div",{class:"sheet fade"},[
-    $("p",{class:"heading",text:"Today's path"}), cap("About "+m.left+" min left. A part that is done can be opened again."),
+    $("p",{class:"heading",text:"Today's path"}), cap("About "+m.left+" min left."), $("p",{class:"caption"},["Tap outside or Back to close.",$("br"),"You can go back to a done part, not ahead."]),
     $("div",{class:"rows"},m.parts.map(row)), $("div",{class:"trow"},[tbtn("Close",()=>close())])])]);
   SHEET={box,then:null}; history.pushState({tab:S.tab,step:S.step,view:S.view,inflow:S.inflow,ob:S.ob||0,sheet:1},"");
   document.body.append(box); box.querySelector("button").focus(); }
@@ -1823,7 +1823,7 @@ function pace(){ const t=[S.ans,S.rev,S.rl,S.ck].flatMap(o=>Object.values(o||{})
   if(t.length<4) return null; const fast=t.filter(a=>a.ms<6000), ms=t.map(a=>a.ms);
   return {timed:t.length, fastestMs:Math.min(...ms), slowestMs:Math.max(...ms), fast:fast.length, fastWrong:fast.filter(a=>a.ok===false).length}; }
 function paceLine(p){ if(!p) return null; const sec=ms=>Math.max(1,Math.round(ms/1000));
-  return "Fastest "+sec(p.fastestMs)+" s, slowest "+sec(p.slowestMs)+" s"+(p.fast?"; the fast ones were wrong "+p.fastWrong+" of "+p.fast+".":"."); }
+  return "Fastest "+sec(p.fastestMs)+" s, slowest "+sec(p.slowestMs)+" s"+(p.fast?";\nthe fast ones were wrong "+p.fastWrong+" of "+p.fast+".":"."); }
 /* Choose and say why, in the result: every reason with its marks, and the lucky ones apart. */
 const reasonsOf=set=>set.map((q,i)=>[q,(S.ans||{})[i]]).filter(([q,a])=>q.t==="why"&&a&&a.reason!==undefined)
   .map(([q,a])=>({q:q.q,given:a.given,right:q.o[q.a],ok:a.ok===true,reason:a.reason,how:a.how,rok:a.how==="chip"?!!a.rok:null,verdict:a.verdict||null,note:a.note||"",lucky:isLucky(a),ms:a.ms==null?null:a.ms,paused:a.paused||0}));
@@ -1882,11 +1882,11 @@ function done(){
     days?stat(ICON.flame,"accent",days+(days===1?" day":" days")+" practised"):null].filter(Boolean);
   const ask=askReminder(), notNow=()=>{ try{ localStorage.setItem("eq-rem-asked","1"); }catch(e){} render(); };
   if(ask) return [$("div",{class:"mark flame small"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
-    rows.length?$("div",{class:"card"},rows):null, paceLine(result.pace)?$("p",{class:"center muted",text:paceLine(result.pace)}):null, status,
+    rows.length?$("div",{class:"card"},rows):null, paceLine(result.pace)?$("p",{class:"center muted",style:"white-space:pre-line",text:paceLine(result.pace)}):null, status,
     $("div",{class:"card"},[$("p",{class:"heading",text:"Want a reminder tomorrow?"}),cap("Only on days you have not practised."),timeRow(REM.draft,t=>{ REM.draft=t; })]),
     dock(btn(REMBUSY?"Setting up…":"Remind me",()=>remindOn(REM.draft).then(notNow),REMBUSY), tbtn("Not now",notNow,REMBUSY))];
   return [$("div",{class:"spacer"}), $("div",{class:"mark flame"},svg(ICON.flame)), $("h1",{class:"center",text:"Day "+DAY+" done"}),
-    rows.length?$("div",{class:"card"},rows):null, paceLine(result.pace)?$("p",{class:"center muted",text:paceLine(result.pace)}):null, status,
+    rows.length?$("div",{class:"card"},rows):null, paceLine(result.pace)?$("p",{class:"center muted",style:"white-space:pre-line",text:paceLine(result.pace)}):null, status,
     dock(btn("See your mistakes",()=>setTab("history")), tbtn("Back to Today",leave),
       tbtn("Next person",()=>{ S=fresh(); S.stamp=today(); persist(); AFTERWHO="start"; openView("who"); }))]; }
 
