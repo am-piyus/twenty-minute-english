@@ -258,8 +258,8 @@ body.hasnav .tabbar{display:grid}
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
 const TODAY0 = new Date().toLocaleDateString("en-CA");
-const DAY = TODAY0 >= "2026-12-07" ? 10 : TODAY0 >= "2026-12-05" ? 9 : TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
-const CONCEPT = DAY===10 ? "every verb asks three questions: when? who, one or many? which form?" : DAY===9 ? "one or many, again: cover the extra words, then count; there is one, there are many" : DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+const DAY = TODAY0 >= "2026-12-08" ? 11 : TODAY0 >= "2026-12-07" ? 10 : TODAY0 >= "2026-12-05" ? 9 : TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
+const CONCEPT = DAY===11 ? "swap the subject for he, she, it or they: rice and dal are, my father reads" : DAY===10 ? "every verb asks three questions: when? who, one or many? which form?" : DAY===9 ? "one or many, again: cover the extra words, then count; there is one, there are many" : DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -1158,19 +1158,131 @@ CHECK[10]=[Q(K1,"Every morning my father ___ the newspaper.",["is read","reads",
   Q(K2,"The leaves of this tree ___ yellow in winter.",["turns","turn","is turn","turning"],1,"Cover 'of this tree': the leaves, many, so turn. Tree is the trap."),
   Q(K3,"Right now my brother ___ a video.",["is watch","watches","is watching","watching"],2,"Right now: is + -ing, is watching. Never is watch.")];
 
-const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7,8:REVIEW8,9:REVIEW9,10:REVIEW10}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7,8:FIXINTRO8,9:FIXINTRO9,10:FIXINTRO10};
-const REVIEW3=REVIEWS[DAY]||REVIEW10, FIXINTRO=INTROS[DAY]||FIXINTRO10;
+/* Day 11 (8 Dec). Day 10 was his best day (practice 7/8, relearn 2/2, speech clean on the verb for 2:49).
+   Two slips are left, both the same question: two things joined by and (Rice and dal is, twice; you and your
+   friends loves) and he without -s (my father read). One test fixes both: swap the subject for he, she, it or
+   they, then say it. Rice and dal: they, so they are. My father: he, so he reads. */
+const KS="Swap: he, she, it or they?";
+const W1=(q,o,a,why)=>Q(KS,q,o,a,why), W2f=(q,acc,why)=>F(KS,q,acc,why);
+const W2e=(parts,a,fix,why)=>({t:"error",kind:KS,q:"Tap the part that is wrong.",parts,a,fix,why});
+const W2o=(words,why)=>({t:"order",kind:KS,words,why});
+/* Per topic: a (two joined by and, mcq; its 5th field is the tempting nearest noun), b (one person, a fill),
+   c (and, spot the error), d (word order), e (every / each / one of, mcq). */
+const D11 = {
+"The Constitution":{a:["The President and the Prime Minister ___ every week.",["meets","meet","is meet","meeting"],1,"Swap: they. They meet, no -s.","The Prime Minister"],
+  b:["The Chief Justice ___ (lead) the Supreme Court.",["leads"],"Swap: he or she. She leads.",["leads","lead","is lead","leading"]],
+  c:[["Liberty and equality","is","in the Preamble."],1,"are","Swap: they. They are."],
+  d:[["The judges","of the Supreme Court","are","independent."],"Swap: they, the judges. They are."],
+  e:["Every citizen ___ the right to vote at 18.",["have","has","are having","having"],1,"Every citizen: he or she. She has."]},
+"Engineering":{a:["The resistor and the capacitor ___ in series.",["is","are","was","be"],1,"Swap: they. They are.","The capacitor"],
+  b:["Our professor ___ (check) every circuit himself.",["checks"],"Swap: he. He checks.",["checks","check","is check","checking"]],
+  c:[["My laptop and my phone","needs","charging."],1,"need","Swap: they. They need."],
+  d:[["Each","of these motors","needs","oil."],"Each: it. It needs."],
+  e:["One of my teammates ___ the code.",["write","writes","is write","writing"],1,"One of my teammates: he or she. He writes."]},
+"Technology":{a:["WhatsApp and Instagram ___ a lot of my time.",["takes","take","is take","taking"],1,"Swap: they. They take.","Instagram"],
+  b:["My father ___ (use) a basic phone.",["uses"],"Swap: he. He uses.",["uses","use","is use","using"]],
+  c:[["The camera and the battery","is","the best parts."],1,"are","Swap: they. They are."],
+  d:[["My sister","watches","videos","every night."],"Swap: she. She watches."],
+  e:["Every app on my phone ___ updates.",["need","needs","is need","needing"],1,"Every app: it. It needs."]},
+"Environment":{a:["Plastic and smoke ___ the air and the water.",["harms","harm","is harm","harming"],1,"Swap: they. They harm.","Smoke"],
+  b:["Our village ___ (get) water from a well.",["gets"],"Swap: it. It gets.",["gets","get","is get","getting"]],
+  c:[["Trees and rivers","gives","us life."],1,"give","Swap: they. They give."],
+  d:[["The sun","rises","early","in summer."],"Swap: it. It rises."],
+  e:["Every house in our street ___ a tree.",["have","has","are","having"],1,"Every house: it. It has."]},
+"Education":{a:["Maths and physics ___ my favourite subjects.",["is","are","was","be"],1,"Swap: they. They are.","Physics"],
+  b:["Our principal ___ (speak) at every assembly.",["speaks"],"Swap: he or she. She speaks.",["speaks","speak","is speak","speaking"]],
+  c:[["My friend and I","studies","in the library."],1,"study","Swap: we. We study."],
+  d:[["Each","student","has","a locker."],"Each student: he or she. She has."],
+  e:["One of my teachers ___ in Delhi.",["live","lives","is live","living"],1,"One of my teachers: he or she. He lives."]},
+"Health":{a:["Yoga and running ___ me fit.",["keeps","keep","is keep","keeping"],1,"Swap: they. They keep.","Running"],
+  b:["My grandfather ___ (walk) five kilometres every day.",["walks"],"Swap: he. He walks.",["walks","walk","is walk","walking"]],
+  c:[["Fruit and water","is","good for you."],1,"are","Swap: they. They are."],
+  d:[["My mother","takes","her medicine","every night."],"Swap: she. She takes."],
+  e:["Every doctor in this clinic ___ on Sunday.",["work","works","is work","working"],1,"Every doctor: he or she. She works."]},
+"Sports":{a:["Virat and Rohit ___ for India.",["plays","play","is play","playing"],1,"Swap: they. They play.","Rohit"],
+  b:["Our coach ___ (shout) at every practice.",["shouts"],"Swap: he. He shouts.",["shouts","shout","is shout","shouting"]],
+  c:[["The bat and the ball","is","in my bag."],1,"are","Swap: they. They are."],
+  d:[["My brother","plays","football","every evening."],"Swap: he. He plays."],
+  e:["Each player in the team ___ a number.",["have","has","are","having"],1,"Each player: he or she. He has."]},
+"Films":{a:["The hero and the villain ___ in the last scene.",["fights","fight","is fight","fighting"],1,"Swap: they. They fight.","The villain"],
+  b:["My sister ___ (watch) every new film.",["watches"],"Swap: she. She watches.",["watches","watch","is watch","watching"]],
+  c:[["Popcorn and cold drinks","costs","a lot here."],1,"cost","Swap: they. They cost."],
+  d:[["The director","writes","his own","stories."],"Swap: he. He writes."],
+  e:["One of my friends ___ short films on his phone.",["make","makes","is make","making"],1,"One of my friends: he. He makes."]},
+"Food":{a:["Idli and dosa ___ my favourite breakfast.",["is","are","was","be"],1,"Swap: they. They are.","Dosa"],
+  b:["My grandmother ___ (make) pickles every summer.",["makes"],"Swap: she. She makes.",["makes","make","is make","making"]],
+  c:[["Salt and sugar","is","on the table."],1,"are","Swap: they. They are."],
+  d:[["My uncle","sells","vegetables","in the market."],"Swap: he. He sells."],
+  e:["Every dish in this hotel ___ spicy.",["taste","tastes","is taste","tasting"],1,"Every dish: it. It tastes."]},
+"Travel":{a:["My father and my uncle ___ to Delhi every year.",["travels","travel","is travel","travelling"],1,"Swap: they. They travel.","My uncle"],
+  b:["The bus ___ (leave) at six every morning.",["leaves"],"Swap: it. It leaves.",["leaves","leave","is leave","leaving"]],
+  c:[["The hotel and the beach","is","close to each other."],1,"are","Swap: they. They are."],
+  d:[["My cousin","drives","a taxi","in Goa."],"Swap: he or she. She drives."],
+  e:["Each room in this hotel ___ a balcony.",["have","has","are","having"],1,"Each room: it. It has."]},
+"Social media":{a:["My friends and my cousin ___ my posts.",["likes","like","is like","liking"],1,"Swap: they. They like.","My cousin"],
+  b:["My brother ___ (post) a reel every day.",["posts"],"Swap: he. He posts.",["posts","post","is post","posting"]],
+  c:[["Likes and comments","makes","me happy."],1,"make","Swap: they. They make."],
+  d:[["This app","shows","me","too many ads."],"Swap: it. It shows."],
+  e:["Every post on this page ___ fake news.",["spread","spreads","is spread","spreading"],1,"Every post: it. It spreads."]},
+"My hometown":{a:["The temple and the market ___ near our house.",["is","are","was","be"],1,"Swap: they. They are.","The market"],
+  b:["Our neighbour ___ (sell) fresh milk.",["sells"],"Swap: he or she. He sells.",["sells","sell","is sell","selling"]],
+  c:[["My grandparents and my aunt","lives","in the village."],1,"live","Swap: they. They live."],
+  d:[["The river","floods","the fields","every monsoon."],"Swap: it. It floods."],
+  e:["Every family in my street ___ a cow.",["own","owns","is own","owning"],1,"Every family: it. It owns."]}
+};
+const N11={}, WY11={};
+for(const k of Object.keys(D11)){ const d=D11[k];
+  const a=W1(d.a[0],d.a[1],d.a[2],d.a[3]), b=W2f(d.b[0],d.b[1],d.b[2]), c=W2e(d.c[0],d.c[1],d.c[2],d.c[3]), o=W2o(d.d[0],d.d[1]), e=W1(d.e[0],d.e[1],d.e[2],d.e[3]);
+  N11[k]=[a,b,c,o,e];
+  WY11[k]=[wyOf(a,[d.a[3],d.a[4]+" is one, and it is next to the verb.","Two things together make one thing, so the verb takes -s."]),
+    wyConv(b,d.b[3],[d.b[2],"-s means many, like books, so one person takes no -s.","It sounds right when I say it fast."]),
+    wyOf(e,[d.e[3],"Every and each mean all of them, so many: no -s.","The word next to the verb decides."])]; }
+/* Each Day 11 set: 5 new on the swap test, then Day 10's who, form and when items, then writing. */
+const Q11={}; for(const k of Object.keys(N11)){ const n=N11[k], t=N10[k]; Q11[k]=[n[0],n[1],n[2],n[3],n[4],t[1],t[4],t[0]]; }
+/* His fix round: Day 10's misses, quiz and writing. The speech mistakes (if + had, never be, better, people,
+   Passion) come in Claude's drill from his Day 10 speech, which joins after these when he is signed in. */
+const PIYUS_FIX11 = [
+  F("From your Day 10","You and your friends ___ (love) the same kind of work.",["love"],"Swap: you all. You love, no -s. You wrote loves."),
+  Q("From your Day 10, again","Rice and dal ___ my daily food.",["are","is","was","be"],0,"Swap: they. They are. Missed twice now."),
+  F("From your Day 10","Every morning my father ___ (read) the newspaper.",["reads"],"Swap: he. He reads. You chose read."),
+  Q("From your Day 10, again","Technology is ___ makes a difficult task effortless.",["that","which","what","who"],2,"No noun before the gap, so what (the thing that). Missed twice now."),
+  F("From your Day 10 writing","As I ___ (mention) earlier, I love this field.",["mentioned"],"Earlier is finished: mentioned. You wrote As I mention earlier."),
+  F("From your Day 10 writing","The results will only ___ visible after a long time.",["be"],"Will + be + a describing word: will be visible. You wrote will only visible."),
+  Q("From your Day 10 speech","I want to learn how ___ become better.",["can I","I can","can","I can to"],1,"Inside a sentence, no question order: how I can.")
+];
+const REVIEW11 = {piyus:PIYUS_FIX11, archita:REVIEW8.archita};
+const FIXINTRO11 = {piyus:"Seven from your Day 10: the quiz, your writing and one from your speech. Two you have missed twice.", archita:"Two, still waiting: the list one, and one from your Day 7 check."};
+AGAIN[10]=[Q(K3,"I ___ that hard work pays off.",["am believe","believe","believing","am believing"],1,"A belief is a fact about you: the verb alone, believe. Never am believe."),
+  Q(K2,"The flowers in this garden ___ every spring.",["blooms","bloom","is bloom","blooming"],1,"Cover 'in this garden': the flowers, many, so bloom.")];
+RELEARN_MINE[10]={piyus:{said:"I am believe in the butterfly effect.",right:"I believe in the butterfly effect."}};
+RULE[11]={title:"Swap it for he, she, it or they",
+  blocks:[["Swap the subject: ","Rice and dal → they. My father → he. The photos on my phone → they. You and your friends → you all."],
+    ["They, we, you, I: ","the plain verb, are, have. They are. They love. No -s."],
+    ["He, she, it: ","-s, is, has. He reads. It is. Each, every, one of … → he, she or it."]],
+  yes:"Rice and dal are my daily food. Every morning my father reads the newspaper.",
+  no:"Rice and dal is my daily food. Every morning my father read the newspaper.",
+  mine:{piyus:"Day 10 was your best day, and your speech was clean on the verb for 2:49. Two slips are left: two things joined by and (Rice and dal is, twice; you and your friends loves) and he without -s (my father read). One test fixes both: swap the subject for he or they, then say it. Say both green sentences out loud."},
+  say:"Say both green sentences out loud now, once each."};
+CHECK[11]=[Q(KS,"My brother and his wife ___ in Pune.",["lives","live","is live","living"],1,"Swap: they. They live."),
+  Q(KS,"Every evening my grandmother ___ the Gita.",["read","reads","is read","reading"],1,"Swap: she. She reads."),
+  Q(KS,"The students of this class ___ very loud.",["is","are","was","be"],1,"Swap: they, the students. They are.")];
+
+const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7,8:REVIEW8,9:REVIEW9,10:REVIEW10,11:REVIEW11}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7,8:FIXINTRO8,9:FIXINTRO9,10:FIXINTRO10,11:FIXINTRO11};
+const REVIEW3=REVIEWS[DAY]||REVIEW11, FIXINTRO=INTROS[DAY]||FIXINTRO11;
 const TOPICS=Object.keys(T);
 const WRITE7=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about something that was going on at a moment yesterday (was + -ing), one about something you did.",model:"At eight last night my brother was cooking. After dinner we watched a match.",why:"Was goes with -ing: was cooking. Otherwise the verb alone does the work: watched. Never was cook."});
 const WRITE8=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about two things together (… and … are), one that starts with One of my …",model:"Cricket and football are my favourite sports. One of my friends plays both.",why:"Two things with and: are. One of my friends: one, so plays."});
 const WRITE9=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one that starts with There are, one with The … of … is (or are).",model:"There are many potholes on our road. The cause of these potholes is heavy rain.",why:"There are + many. Cover 'of these potholes': the cause, one, so is."});
+const WRITE11=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about two people or things joined by and, one about one person. Swap each subject for he, she or they before you write the verb.",model:"My brother and I play cricket every Sunday. My brother also swims.",why:"My brother and I: we, so play. My brother: he, so swims."});
 const WRITE10=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about a habit (Every … my …), one that starts with The … of … . Before each verb, ask: when? who? which form?",model:"Every evening my father reads the news. The price of these phones is too high.",why:"Every evening, a habit; my father, one: reads. Cover 'of these phones': the price, one, so is."});
 const writeQ=topic=>{ const t=T[topic];
+  if(t && t.think && DAY>=11) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one about two people joined by and, one about one person. Swap each subject for he, she or they first.",model:"My parents and I dream about a small farm. My father talks about it every evening.",
+    why:"My parents and I: we, so dream. My father: he, so talks."};
   if(t && t.think && DAY>=10) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one about a habit (Every … I …), one that starts with The … of … . Before each verb, ask: when? who? which form?",model:"Every night I think about my plans. The first of my plans is a small robot.",
     why:"Every night, a habit; I: think, no -s. Cover 'of my plans': the first, one, so is."};
   if(t && t.think && DAY>=9) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one that starts with There are, one with The … of … is (or are).",model:t.wm,
     why:"There are + many. Cover 'of …': the first word is the real subject, one, so is."};
-  return (DAY>=10?WRITE10:DAY>=9?WRITE9:DAY>=8?WRITE8:WRITE7)(topic); };
+  return (DAY>=11?WRITE11:DAY>=10?WRITE10:DAY>=9?WRITE9:DAY>=8?WRITE8:WRITE7)(topic); };
 /* Tomorrow's fix round, written by the laptop: daynote.english moves each recording, Whisper writes
    it down, Claude marks the spoken mistakes and drafts up to 5 drill items into english_speech. The
    page adds the newest drill from before today to the written fix round. FIX_FROM is the last day
@@ -1187,7 +1299,12 @@ async function loadDrills(){
   render(); }
 function fixSet(){
   if(S.drill===undefined && DRILLS && S.who){ S.drill=DRILLS[S.who]||[]; persist(); }
-  return (REVIEW3[S.who]||[]).concat(S.drill||[]); }
+  return (REVIEW3[S.who]||[]).concat((S.drill||[]).filter(okDrill)); }
+/* A drill item whose keyed answer repeats the word beside the gap is dropped ("will ___ be" keyed "never be",
+   7 Dec). The laptop now drops these too (english_speech._doubles); this catches rows saved before. */
+function okDrill(d){ if(!d||d.t!=="mcq") return true; const [b,a]=String(d.q).split("___"), w=String((d.o||[])[d.a]||"").toLowerCase().split(/ +/);
+  const nx=(a||"").trim().toLowerCase().split(/ +/)[0].replace(/[.,!?]$/,""), pv=(b||"").trim().toLowerCase().split(/ +/).pop();
+  return !(w[w.length-1]===nx || w[0]===pv); }
 const NAMES = {piyus:"Piyus", archita:"Archita"};
 
 /* ---- The session is made of parts, and each learner chooses which (the-dots: English Quest —
@@ -1236,7 +1353,7 @@ const needsTopic=f=>f.some(s=>s==="read"||s==="speak"||s==="practice");
 
 /* Practice: today's set, only the question types the learner chose. When a choice leaves fewer than
    eight, older days' questions on the same topic fill the gap, so a narrow choice still practises. */
-const WYSET=k=>DAY>=10?(WY10[k]||WY9[k]||[]):DAY>=9?(WY9[k]||[]):[];
+const WYSET=k=>DAY>=11?(WY11[k]||WY9[k]||[]):DAY>=10?(WY10[k]||WY9[k]||[]):DAY>=9?(WY9[k]||[]):[];
 function practiceSet(){
   const k=S.topic, ty=(S.mix&&S.mix.types)||{}; if(!k||!T[k]) return [];
   /* Choose and say why is not a base type: it turns up to three of the questions into choose-and-reason ones.
@@ -1245,7 +1362,7 @@ function practiceSet(){
   const id=q=>[q.t,q.q||"",(q.o||[]).join("/"),(q.parts||q.words||[]).join(" ")].join("|");
   const out=[], seen=new Set();
   const add=q=>{ if(q && base[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
-  ((DAY>=10?Q10:DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=10?[N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
+  ((DAY>=11?Q11:DAY>=10?Q10:DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=11?[N11,N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=10?[N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
   if(ty.why){ const used=new Set();
     WYSET(k).slice(0,3).forEach(w=>{ let p=out.findIndex((x,j)=>!used.has(j)&&(x.q===w.base||x.q===w.q));
       if(p<0) p=[0,2,4,1,3,5,6,7].find(j=>j<out.length&&!used.has(j));
@@ -1584,6 +1701,7 @@ const LESSONS_ALL = [
   {day:7, title:"Is, was, will be: never before a plain verb", rule:"Was + -ing for something going on at a moment (I was playing). Otherwise the verb alone does the work (I played, it creates). Never is play, was play, is create.", yes:"When I was a child, I played cricket.", no:"When I was a child, I was play cricket."},
   {day:8, title:"One or many: the real subject picks the verb", rule:"Find the real subject. One thing (the list, YouTube, each, one of …) takes is or -s. Two things joined by and, or many, take are and no -s. A goes with one: a symptom.", yes:"The list of duties is in Article 51A. Gaming and sports both give you an edge.", no:"The list of duties are in Article 51A. Gaming and sports both gives you an edge."},
   {day:9, title:"One or many, again: cover the extra words", rule:"Cover of … and the other extra words, then count what is left: one takes is, has, -s; many take are, have. After there is / there are, look at what comes next.", yes:"The price of these phones is too high. There are many faults.", no:"The price of these phones are too high. There is many faults."},
+  {day:11, title:"Swap it for he, she, it or they", rule:"Swap the subject for a short word, then say it. Two things joined by and, or many: they, so are, have, no -s. One person or thing (and each, every, one of): he, she or it, so is, has, -s.", yes:"Rice and dal are my daily food. Every morning my father reads the newspaper.", no:"Rice and dal is my daily food. Every morning my father read the newspaper."},
   {day:10, title:"Every verb asks three questions", rule:"Before every verb: when? (habit, now, finished, coming) · who, one or many? (cover of …, on …, in …; the nearest word is a trap) · which form? (is goes with -ing or stands alone, never is + plain verb).", yes:"The battery of these phones lasts two days. I talk with my family every night.", no:"The battery of these phones last two days. I am talk with my family every night."}
 ];
 const LESSONS = LESSONS_ALL.filter(l=>l.day<=DAY);
@@ -1808,14 +1926,16 @@ function read(){
     clk, b, dock(btn("Next",fwd), backT(), skipT("read"))]; }
 
 /* What to say, by day. Day 8: two things and one of them, so the rule is used out loud. */
+const SWAP11="Before each verb, swap the subject: he, she, it or they?";
 const PAUSE10="Before each verb, pause for one breath: when? who, one or many? which form?";
-const SPEAKDAY=()=>DAY>=10?{pts:["Say what you usually do about this topic, then one thing that happened last week.",PAUSE10],stuck:"Every day I … · My friend usually … · Last week I … · The … of my … is …"}
+const SPEAKDAY=()=>DAY>=11?{pts:["Talk about two people you know in this topic: what they both do, then what each one does alone.",SWAP11],stuck:"My father and my mother both … · My father … · She also … · They …"}
+  :DAY>=10?{pts:["Say what you usually do about this topic, then one thing that happened last week.",PAUSE10],stuck:"Every day I … · My friend usually … · Last week I … · The … of my … is …"}
   :DAY>=9?{pts:["Name a problem you see in this topic, then say what causes it.","There is one … / There are many … · The cause of these problems is …"],stuck:"There are many … · One of the problems is … · The cause of it is … · Each of us …"}
   :DAY>=8?{pts:["Name two things about this topic that matter to you, then say one thing about each.","Two things: they are, they give. One thing: it is, it gives. One of them is …"],stuck:"Both … and … are … · One of them is … · Each of them has … · A lot of people …"}
   :{pts:["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."],stuck:"At eight last night I was … · Then I … · After that I … · In the end I …"};
 /* Read and Speak both ask this one task. A thinking topic brings its own; the others use the day's. */
 const SPEAK=()=>{ const t=T[S.topic]; if(!(t&&t.say)) return SPEAKDAY();
-  return DAY>=10?{pts:[t.say.pts[0],PAUSE10],stuck:t.say.stuck}:t.say; };
+  return DAY>=10?{pts:[t.say.pts[0],DAY>=11?SWAP11:PAUSE10],stuck:t.say.stuck}:t.say; };
 function speak(){
   const clk=tapClock($("div",{class:"clock",text:"2:00"}));
   const status=$("p",{class:"center caption",text:S.sent?"Sent ✓ · You can record again.":"Two minutes is the goal; you can go past it. Speak close to the phone."});
