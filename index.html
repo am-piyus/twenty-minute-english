@@ -258,8 +258,8 @@ body.hasnav .tabbar{display:grid}
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
 const TODAY0 = new Date().toLocaleDateString("en-CA");
-const DAY = TODAY0 >= "2026-12-05" ? 9 : TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
-const CONCEPT = DAY===9 ? "one or many, again: cover the extra words, then count; there is one, there are many" : DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+const DAY = TODAY0 >= "2026-12-07" ? 10 : TODAY0 >= "2026-12-05" ? 9 : TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
+const CONCEPT = DAY===10 ? "every verb asks three questions: when? who, one or many? which form?" : DAY===9 ? "one or many, again: cover the extra words, then count; there is one, there are many" : DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -1039,23 +1039,145 @@ CHECK[9]=[Q(OM,"The keys of my bike ___ lost.",["is","are","was","has"],1,"Cover
   Q(OM,"There ___ a lot of people at the station.",["is","are","was","be"],1,"Look after it: a lot of people, many, so are."),
   Q(OM,"Every student in my class ___ a phone.",["have","has","are having","having"],1,"Every means one: has.")];
 
-const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7,8:REVIEW8,9:REVIEW9}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7,8:FIXINTRO8,9:FIXINTRO9};
-const REVIEW3=REVIEWS[DAY]||REVIEW9, FIXINTRO=INTROS[DAY]||FIXINTRO9;
+/* Day 10 (7 Dec). Day 9 read (the-dots: English Profile — Piyus, How he answers): 7 of 9 misses were the
+   verb, and all four of/on misses matched the NEAREST noun (the photos on my phone takes, the battery of these
+   phones last, the colour of these walls are, the keys of my bike is). On the photos item he chose the right
+   reason and the wrong answer. Six "rules" in his profile are one decision, so the rule is the decision:
+   every verb asks three questions in order, when? who, one or many? which form? Each practice item is labelled
+   with the question it tests. Speaking adds a pause before each verb. */
+const K1="1 · When?", K2="2 · Who: one or many?", K3="3 · Which form?";
+const V1=(q,o,a,why)=>Q(K1,q,o,a,why), V3=(q,o,a,why)=>Q(K3,q,o,a,why);
+const V2f=(q,acc,why)=>F(K2,q,acc,why);
+const V2e=(parts,a,fix,why)=>({t:"error",kind:K2,q:"Tap the part that is wrong.",parts,a,fix,why});
+const V2o=(words,why)=>({t:"order",kind:K2,words,why});
+/* Per topic: a (when), b (who, a fill whose trap is the nearest noun), c (who, spot the error), d (who, word
+   order), e (which form). a.k / e.k pick the tempting wrong reasons for Choose and say why. */
+const D10 = {
+"The Constitution":{a:["Every year on 26 January, India ___ Republic Day.",["is celebrate","celebrates","celebrating","celebrate"],1,"Every year: a habit. India is one: celebrates. Never is celebrate.","h"],
+  b:["The rights of every citizen ___ (be) written in Part III.",["are"],"Cover 'of every citizen': the rights, many, so are.",["are","is","was","be"],"Citizen"],
+  c:[["The members","of the Parliament","makes","the laws."],2,"make","Cover 'of the Parliament': the members, many, so make."],
+  d:[["The language","of these Articles","is","very formal."],"Cover 'of these Articles': the language, one, so is."],
+  e:["Right now the Supreme Court ___ a big case.",["is hear","hears","is hearing","hearing"],2,"Right now: is + -ing, is hearing. Never is hear.","now"]},
+"Engineering":{a:["Last semester our team ___ a line-following robot.",["builds","built","is build","has build"],1,"Last semester is finished: built. Never is build.","f"],
+  b:["The output of these sensors ___ (change) with temperature.",["changes"],"Cover 'of these sensors': the output, one, so changes.",["changes","change","is change","changing"],"Sensors"],
+  c:[["The wires","in this circuit","is","too thin."],2,"are","Cover 'in this circuit': the wires, many, so are."],
+  d:[["The resistors","on this board","are","very small."],"Cover 'on this board': the resistors, many, so are."],
+  e:["This motor ___ a lot of current.",["is take","takes","taking","is takes"],1,"A fact: the verb alone, takes. Is goes with -ing, or stands alone.","fact"]},
+"Technology":{a:["Every night I ___ my phone before sleeping.",["am charge","charge","charging","charges"],1,"Every night: a habit. I: charge, no -s. Never am charge.","h"],
+  b:["The apps on my new phone ___ (run) fast.",["run"],"Cover 'on my new phone': the apps, many, so run, no -s.",["run","runs","is run","running"],"Phone"],
+  c:[["The speed","of these chargers","are","amazing."],2,"is","Cover 'of these chargers': the speed, one, so is."],
+  d:[["The videos","on this channel","teach","me a lot."],"Cover 'on this channel': the videos, many, so teach."],
+  e:["Right now my laptop ___ an update.",["is install","installs","is installing","installing"],2,"Right now: is + -ing, is installing. Never is install.","now"]},
+"Environment":{a:["Last summer the temperature in our town ___ 46 degrees.",["reaches","reached","is reach","has reach"],1,"Last summer is finished: reached.","f"],
+  b:["The smoke from these chimneys ___ (make) the air dirty.",["makes"],"Cover 'from these chimneys': the smoke, one, so makes.",["makes","make","is make","making"],"Chimneys"],
+  c:[["The birds","near this lake","comes","every winter."],2,"come","Cover 'near this lake': the birds, many, so come."],
+  d:[["The level","of these rivers","is","rising."],"Cover 'of these rivers': the level, one, so is."],
+  e:["Plastic ___ hundreds of years to break down.",["is take","takes","taking","take"],1,"A fact about one thing: takes. Never is take.","fact"]},
+"Education":{a:["Every morning our teacher ___ us a short test.",["is give","gives","giving","give"],1,"Every morning: a habit. Our teacher is one: gives. Never is give.","h"],
+  b:["The marks of every student ___ (be) on the notice board.",["are"],"Cover 'of every student': the marks, many, so are.",["are","is","was","has"],"Every student"],
+  c:[["The syllabus","of these courses","are","too long."],2,"is","Cover 'of these courses': the syllabus, one, so is."],
+  d:[["The books","in our library","are","very old."],"Cover 'in our library': the books, many, so are."],
+  e:["I ___ with my friends every evening after class.",["am study","study","studying","studies"],1,"A habit, and I: study. Am needs -ing, and am studying is only for right now.","fact"]},
+"Health":{a:["Yesterday my mother ___ to the doctor.",["goes","went","is go","has go"],1,"Yesterday is finished: went.","f"],
+  b:["The price of these medicines ___ (be) too high.",["is"],"Cover 'of these medicines': the price, one, so is.",["is","are","were","be"],"Medicines"],
+  c:[["The doctors","in this hospital","works","day and night."],2,"work","Cover 'in this hospital': the doctors, many, so work."],
+  d:[["The muscles","of my back","hurt","after the gym."],"Cover 'of my back': the muscles, many, so hurt."],
+  e:["My father ___ a walk every morning.",["is take","takes","is taking","take"],1,"Every morning: a habit, so the verb alone: takes. Is taking is for right now.","fact"]},
+"Sports":{a:["Last Sunday our team ___ the final.",["wins","won","is win","has win"],1,"Last Sunday is finished: won.","f"],
+  b:["The captain of these players ___ (choose) the batting order.",["chooses"],"Cover 'of these players': the captain, one, so chooses.",["chooses","choose","is choose","choosing"],"Players"],
+  c:[["The shoes","of this runner","is","very light."],2,"are","Cover 'of this runner': the shoes, many, so are."],
+  d:[["The players","of this team","train","every morning."],"Cover 'of this team': the players, many, so train."],
+  e:["Right now Virat ___ in the nets.",["is practise","practises","is practising","practising"],2,"Right now: is + -ing, is practising.","now"]},
+"Films":{a:["Every Friday a new film ___ in theatres.",["is release","releases","releasing","release"],1,"Every Friday: a habit. A new film is one: releases.","h"],
+  b:["The songs in this film ___ (be) beautiful.",["are"],"Cover 'in this film': the songs, many, so are.",["are","is","was","be"],"Film"],
+  c:[["The story","of these films","are","the same."],2,"is","Cover 'of these films': the story, one, so is."],
+  d:[["The tickets","for this show","cost","two hundred rupees."],"Cover 'for this show': the tickets, many, so cost."],
+  e:["Last night I ___ a film with my friends.",["was watch","watched","am watch","watching"],1,"Last night is finished, so the verb alone: watched. Never was watch.","past"]},
+"Food":{a:["Every Sunday my mother ___ chicken curry.",["is cook","cooks","cooking","cook"],1,"Every Sunday: a habit. My mother is one: cooks.","h"],
+  b:["The taste of these mangoes ___ (be) sweet.",["is"],"Cover 'of these mangoes': the taste, one, so is.",["is","are","were","be"],"Mangoes"],
+  c:[["The spices","in this dish","comes","from Kerala."],2,"come","Cover 'in this dish': the spices, many, so come."],
+  d:[["A plate","of these samosas","costs","twenty rupees."],"Cover 'of these samosas': a plate, one, so costs."],
+  e:["Right now my sister ___ a cake.",["is bake","bakes","is baking","baking"],2,"Right now: is + -ing, is baking. Never is bake.","now"]},
+"Travel":{a:["Last December we ___ to Uttarakhand.",["go","went","are go","have go"],1,"Last December is finished: went.","f"],
+  b:["The hotels near the beach ___ (be) full.",["are"],"Cover 'near the beach': the hotels, many, so are.",["are","is","was","be"],"Beach"],
+  c:[["The train","to these cities","leave","at six."],2,"leaves","Cover 'to these cities': the train, one, so leaves."],
+  d:[["The photos","from our trip","are","on my laptop."],"Cover 'from our trip': the photos, many, so are."],
+  e:["Every year my family ___ a trip to Puri.",["is plan","plans","planning","plan"],1,"Every year: a habit. My family is one: plans.","fact"]},
+"Social media":{a:["Yesterday I ___ three hours on Instagram.",["spend","spent","was spend","am spend"],1,"Yesterday is finished: spent.","f"],
+  b:["The comments under this video ___ (be) rude.",["are"],"Cover 'under this video': the comments, many, so are.",["are","is","was","be"],"Video"],
+  c:[["The number","of my followers","are","growing."],2,"is","Cover 'of my followers': the number, one, so is."],
+  d:[["The posts","on this page","make","me angry."],"Cover 'on this page': the posts, many, so make."],
+  e:["My brother ___ reels all day.",["is watch","watches","watching","watch"],1,"A habit, and my brother is one: watches. Never is watch.","fact"]},
+"My hometown":{a:["Every evening the old men of our village ___ under the banyan tree.",["sits","sit","is sit","sitting"],1,"Every evening: a habit. Cover 'of our village': the old men, many, so sit.","h"],
+  b:["The market near our house ___ (open) at seven.",["opens"],"Cover 'near our house': the market, one, so opens.",["opens","open","is open","opening"],"House"],
+  c:[["The streets","of my town","is","clean."],2,"are","Cover 'of my town': the streets, many, so are."],
+  d:[["The festival","of our town","brings","everyone together."],"Cover 'of our town': the festival, one, so brings."],
+  e:["Last year our town ___ a new park.",["opens","opened","is open","has open"],1,"Last year is finished: opened.","past"]}
+};
+/* Choose and say why, Day 10: the tempting wrong reasons are his own habits, named. The nearest noun is the
+   trap for every b item; "sounds right fast" is how he said he answers (5 Dec). */
+const RS10={h:["Every … happens again and again, so it takes is + the verb.","-ing shows the action, so it is the safe choice."],
+  f:["It is a story, so is or was + the verb keeps it in the past.","Has goes with a finished time."],
+  now:["Right now needs is + the plain verb.","The verb alone is enough for right now."],
+  fact:["Is + the verb shows that it is true now.","-ing shows it is happening, so -ing."],
+  past:["Was + the verb puts it in the past.","Am or is + the verb is fine if you say when."]};
+const N10={}, WY10={};
+for(const k of Object.keys(D10)){ const d=D10[k];
+  const a=V1(d.a[0],d.a[1],d.a[2],d.a[3]), b=V2f(d.b[0],d.b[1],d.b[2]), c=V2e(d.c[0],d.c[1],d.c[2],d.c[3]), o=V2o(d.d[0],d.d[1]), e=V3(d.e[0],d.e[1],d.e[2],d.e[3]);
+  N10[k]=[a,b,c,o,e];
+  WY10[k]=[wyOf(a,[d.a[3]].concat(RS10[d.a[4]])),
+    wyConv(b,d.b[3],[d.b[2],d.b[4]+" is the word next to the verb, so it decides.","It sounds right when I say it fast."]),
+    wyOf(e,[d.e[3]].concat(RS10[d.e[4]]))]; }
+/* Each Day 10 set: 5 new (when, who ×3, which form), then one each from Days 7, 6 and 9, then writing. */
+const Q10={}; for(const k of Object.keys(N10)){ const n=N10[k]; Q10[k]=[n[0],n[1],n[2],n[3],n[4],S7[k][2],S6[k][3],N9b[k][2]]; }
+const PIYUS_FIX10 = [
+  F("From your Day 9","The photos on my phone ___ (take) a lot of space.",["take"],"Cover 'on my phone': the photos, many, so take. You chose the right reason and wrote takes: phone was the nearest word."),
+  Q("From your Day 9","The battery of these phones ___ two days.",["last","lasts","is last","lasting"],1,"Cover 'of these phones': the battery, one, so lasts. Phones was the nearest word."),
+  Q("From your Day 9","The colour of these walls ___ white.",["are","is","were","be"],1,"Cover 'of these walls': the colour, one, so is."),
+  Q("From your Day 9","The keys of my bike ___ lost.",["is","are","was","has"],1,"Cover 'of my bike': the keys, many, so are."),
+  Q("From your Day 9","Rice and dal ___ my daily food.",["is","are","was","be"],1,"Two things joined by and: are."),
+  F("From your Day 9, again","Every student in my class ___ (have) a phone.",["has"],"Every means one: has. Each student have was Day 8; missed twice now."),
+  Q("From your Day 9","This app ___ a lot of my time.",["is take","taking","takes","is takes"],2,"A fact: the verb alone, takes. Taking needs is in front, and is taking means only right now."),
+  Q("From your Day 9, again","I ___ with my family every night, so I sleep late.",["talking","am talk","talk","was talk"],2,"A habit: the verb alone, talk. Missed twice now."),
+  F("From your Day 9, again","My sister and I ___ (study) together at night.",["study"],"Two people, and a habit: study. Missed twice now."),
+  Q("From your Day 9 writing","Technology is ___ makes a difficult task effortless.",["which","what","that","who"],1,"No noun before the gap, so what (= the thing that). After a noun it is that or which: the app that makes it easy.")
+];
+const REVIEW10 = {piyus:PIYUS_FIX10, archita:REVIEW8.archita};
+const FIXINTRO10 = {piyus:"Ten from your Day 9. Four of them went to the nearest word; three you have missed twice.", archita:"Two, still waiting: the list one, and one from your Day 7 check."};
+AGAIN[9]=[Q(OM,"The cover of these books ___ torn.",["are","is","were","be"],1,"Cover 'of these books': the cover, one, so is."),
+  Q(OM,"The marks of every student ___ on the board.",["is","are","was","has"],1,"Cover 'of every student': the marks, many, so are.")];
+RELEARN_MINE[9]={piyus:{said:"The photos on my phone takes a lot of space.",right:"The photos on my phone take a lot of space."}};
+RULE[10]={title:"Every verb asks three questions",
+  blocks:[["1 · When? ","A habit or a fact: talk, takes. Right now: am talking. Finished: talked. Coming: will talk."],
+    ["2 · Who, one or many? ","Cover of …, on …, in …, then count. The word right before the verb is a trap: the photos [on my phone] take."],
+    ["3 · Which form? ","Is, am, was go with -ing (is taking) or stand alone (is white). Never is take, am talk."]],
+  yes:"The battery of these phones lasts two days. I talk with my family every night.", no:"The battery of these phones last two days. I am talk with my family every night.",
+  mine:{piyus:"On Day 9 your four of/on misses all went one way: the verb matched the nearest word (my phone takes, these phones last, these walls are, my bike is). These are not six rules, it is one decision. Ask the three questions, in order, before every verb. Say both green sentences out loud."},
+  say:"Say both green sentences out loud now, once each."};
+CHECK[10]=[Q(K1,"Every morning my father ___ the newspaper.",["is read","reads","reading","read"],1,"When? Every morning, a habit. Who? My father, one. Form? The verb alone: reads."),
+  Q(K2,"The leaves of this tree ___ yellow in winter.",["turns","turn","is turn","turning"],1,"Cover 'of this tree': the leaves, many, so turn. Tree is the trap."),
+  Q(K3,"Right now my brother ___ a video.",["is watch","watches","is watching","watching"],2,"Right now: is + -ing, is watching. Never is watch.")];
+
+const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7,8:REVIEW8,9:REVIEW9,10:REVIEW10}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7,8:FIXINTRO8,9:FIXINTRO9,10:FIXINTRO10};
+const REVIEW3=REVIEWS[DAY]||REVIEW10, FIXINTRO=INTROS[DAY]||FIXINTRO10;
 const TOPICS=Object.keys(T);
 const WRITE7=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about something that was going on at a moment yesterday (was + -ing), one about something you did.",model:"At eight last night my brother was cooking. After dinner we watched a match.",why:"Was goes with -ing: was cooking. Otherwise the verb alone does the work: watched. Never was cook."});
 const WRITE8=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about two things together (… and … are), one that starts with One of my …",model:"Cricket and football are my favourite sports. One of my friends plays both.",why:"Two things with and: are. One of my friends: one, so plays."});
 const WRITE9=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one that starts with There are, one with The … of … is (or are).",model:"There are many potholes on our road. The cause of these potholes is heavy rain.",why:"There are + many. Cover 'of these potholes': the cause, one, so is."});
+const WRITE10=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about a habit (Every … my …), one that starts with The … of … . Before each verb, ask: when? who? which form?",model:"Every evening my father reads the news. The price of these phones is too high.",why:"Every evening, a habit; my father, one: reads. Cover 'of these phones': the price, one, so is."});
 const writeQ=topic=>{ const t=T[topic];
+  if(t && t.think && DAY>=10) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one about a habit (Every … I …), one that starts with The … of … . Before each verb, ask: when? who? which form?",model:"Every night I think about my plans. The first of my plans is a small robot.",
+    why:"Every night, a habit; I: think, no -s. Cover 'of my plans': the first, one, so is."};
   if(t && t.think && DAY>=9) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one that starts with There are, one with The … of … is (or are).",model:t.wm,
     why:"There are + many. Cover 'of …': the first word is the real subject, one, so is."};
-  return (DAY>=9?WRITE9:DAY>=8?WRITE8:WRITE7)(topic); };
+  return (DAY>=10?WRITE10:DAY>=9?WRITE9:DAY>=8?WRITE8:WRITE7)(topic); };
 /* Tomorrow's fix round, written by the laptop: daynote.english moves each recording, Whisper writes
    it down, Claude marks the spoken mistakes and drafts up to 5 drill items into english_speech. The
    page adds the newest drill from before today to the written fix round. FIX_FROM is the last day
    whose speech was already hand-written into the static round, so it is never asked twice. Members
    only (sign-in); signed out, the round is the written one. Frozen at first use (S.drill), so a
    late load never moves the answers. Reasoning: the-dots, English Partner Sessions. */
-const FIX_FROM="2026-12-01";
+const FIX_FROM="2026-12-05";   /* Day 8's drill (5 Dec) was asked on Day 9; no speech since */
 let DRILLS=null;
 async function loadDrills(){
   if(!sb||!ME.who) return;
@@ -1114,7 +1236,7 @@ const needsTopic=f=>f.some(s=>s==="read"||s==="speak"||s==="practice");
 
 /* Practice: today's set, only the question types the learner chose. When a choice leaves fewer than
    eight, older days' questions on the same topic fill the gap, so a narrow choice still practises. */
-const WYSET=k=>DAY>=9?(WY9[k]||[]):[];
+const WYSET=k=>DAY>=10?(WY10[k]||WY9[k]||[]):DAY>=9?(WY9[k]||[]):[];
 function practiceSet(){
   const k=S.topic, ty=(S.mix&&S.mix.types)||{}; if(!k||!T[k]) return [];
   /* Choose and say why is not a base type: it turns up to three of the questions into choose-and-reason ones.
@@ -1123,7 +1245,7 @@ function practiceSet(){
   const id=q=>[q.t,q.q||"",(q.o||[]).join("/"),(q.parts||q.words||[]).join(" ")].join("|");
   const out=[], seen=new Set();
   const add=q=>{ if(q && base[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
-  ((DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
+  ((DAY>=10?Q10:DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=10?[N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
   if(ty.why){ const used=new Set();
     WYSET(k).slice(0,3).forEach(w=>{ let p=out.findIndex((x,j)=>!used.has(j)&&(x.q===w.base||x.q===w.q));
       if(p<0) p=[0,2,4,1,3,5,6,7].find(j=>j<out.length&&!used.has(j));
@@ -1461,7 +1583,8 @@ const LESSONS_ALL = [
   {day:6, title:"The time word picks the verb", rule:"Every day, usually, always: now, so he/she takes -s. Yesterday, last week, in 2019: finished, so past.", yes:"Every Sunday she cooks dalma. Last Sunday she cooked it for guests.", no:"Every Sunday she cook dalma. Last Sunday she cooks it for guests."},
   {day:7, title:"Is, was, will be: never before a plain verb", rule:"Was + -ing for something going on at a moment (I was playing). Otherwise the verb alone does the work (I played, it creates). Never is play, was play, is create.", yes:"When I was a child, I played cricket.", no:"When I was a child, I was play cricket."},
   {day:8, title:"One or many: the real subject picks the verb", rule:"Find the real subject. One thing (the list, YouTube, each, one of …) takes is or -s. Two things joined by and, or many, take are and no -s. A goes with one: a symptom.", yes:"The list of duties is in Article 51A. Gaming and sports both give you an edge.", no:"The list of duties are in Article 51A. Gaming and sports both gives you an edge."},
-  {day:9, title:"One or many, again: cover the extra words", rule:"Cover of … and the other extra words, then count what is left: one takes is, has, -s; many take are, have. After there is / there are, look at what comes next.", yes:"The price of these phones is too high. There are many faults.", no:"The price of these phones are too high. There is many faults."}
+  {day:9, title:"One or many, again: cover the extra words", rule:"Cover of … and the other extra words, then count what is left: one takes is, has, -s; many take are, have. After there is / there are, look at what comes next.", yes:"The price of these phones is too high. There are many faults.", no:"The price of these phones are too high. There is many faults."},
+  {day:10, title:"Every verb asks three questions", rule:"Before every verb: when? (habit, now, finished, coming) · who, one or many? (cover of …, on …, in …; the nearest word is a trap) · which form? (is goes with -ing or stands alone, never is + plain verb).", yes:"The battery of these phones lasts two days. I talk with my family every night.", no:"The battery of these phones last two days. I am talk with my family every night."}
 ];
 const LESSONS = LESSONS_ALL.filter(l=>l.day<=DAY);
 
@@ -1685,11 +1808,14 @@ function read(){
     clk, b, dock(btn("Next",fwd), backT(), skipT("read"))]; }
 
 /* What to say, by day. Day 8: two things and one of them, so the rule is used out loud. */
-const SPEAKDAY=()=>DAY>=9?{pts:["Name a problem you see in this topic, then say what causes it.","There is one … / There are many … · The cause of these problems is …"],stuck:"There are many … · One of the problems is … · The cause of it is … · Each of us …"}
+const PAUSE10="Before each verb, pause for one breath: when? who, one or many? which form?";
+const SPEAKDAY=()=>DAY>=10?{pts:["Say what you usually do about this topic, then one thing that happened last week.",PAUSE10],stuck:"Every day I … · My friend usually … · Last week I … · The … of my … is …"}
+  :DAY>=9?{pts:["Name a problem you see in this topic, then say what causes it.","There is one … / There are many … · The cause of these problems is …"],stuck:"There are many … · One of the problems is … · The cause of it is … · Each of us …"}
   :DAY>=8?{pts:["Name two things about this topic that matter to you, then say one thing about each.","Two things: they are, they give. One thing: it is, it gives. One of them is …"],stuck:"Both … and … are … · One of them is … · Each of them has … · A lot of people …"}
   :{pts:["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."],stuck:"At eight last night I was … · Then I … · After that I … · In the end I …"};
 /* Read and Speak both ask this one task. A thinking topic brings its own; the others use the day's. */
-const SPEAK=()=>{ const t=T[S.topic]; return t&&t.say?t.say:SPEAKDAY(); };
+const SPEAK=()=>{ const t=T[S.topic]; if(!(t&&t.say)) return SPEAKDAY();
+  return DAY>=10?{pts:[t.say.pts[0],PAUSE10],stuck:t.say.stuck}:t.say; };
 function speak(){
   const clk=tapClock($("div",{class:"clock",text:"2:00"}));
   const status=$("p",{class:"center caption",text:S.sent?"Sent ✓ · You can record again.":"Two minutes is the goal; you can go past it. Speak close to the phone."});
