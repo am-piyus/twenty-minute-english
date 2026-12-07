@@ -1959,6 +1959,10 @@ const rightOf=q=>q.t==="mcq"||q.t==="why"?q.o[q.a]:q.t==="error"?q.fix:q.t==="or
 const textOf=q=>q.t==="error"?q.parts.join(" "):q.t==="order"?"Put in order: "+q.words.join(" / "):q.q;
 const mistakes=(set,store)=>set.map((q,i)=>[q,(S[store]||{})[i]]).filter(([q,a])=>a&&a.ok===false)
   .map(([q,a])=>Object.assign({kind:q.kind,q:textOf(q),given:String(a.given).replace(/ \| /g," "),right:rightOf(q),why:q.why},a.reason!==undefined?{reason:a.reason}:{}));
+/* The answers he got right, so the profile can count wins as well as mistakes (the-dots: English Profile).
+   Kind and question only; the right answer is what he gave. */
+const rights=(set,store)=>set.map((q,i)=>[q,(S[store]||{})[i]]).filter(([q,a])=>a&&a.ok===true&&q.t!=="write")
+  .map(([q,a])=>({kind:q.kind,q:textOf(q),given:String(a.given).replace(/ \| /g," ")}));
 /* What reaches the laptop: the same shape mid-session and at the end; `reached` says how far, and
    `parts` says what this learner chose, so a part left out is never read as a part skipped. */
 function snapshot(){
@@ -1974,7 +1978,8 @@ function snapshot(){
     skipped:[S.ans,S.rev,S.rl,S.ck].flatMap(o=>Object.values(o||{})).filter(a=>a.ok==="skip").length,
     writing:wi>=0?((S.ans||{})[wi]||{}).given||"":"",recordingSent:S.sent,spokeSecs:S.spokeSecs||0,extraSecs:S.extraSecs||0,nudges:S.nudges||{shown:0,tried:0},
     pace:pace(), lucky:luckyOf(set), reasons:reasonsOf(set),
-    wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev"),relearnWrong:mistakes(lset,"rl"),checkWrong:mistakes(cset,"ck")};
+    wrong:mistakes(set,"ans"),reviewWrong:mistakes(rset,"rev"),relearnWrong:mistakes(lset,"rl"),checkWrong:mistakes(cset,"ck"),
+    right:rights(set,"ans"),reviewRight:rights(rset,"rev"),relearnRight:rights(lset,"rl"),checkRight:rights(cset,"ck")};
 }
 /* Progress is saved whenever a step is left and whenever the page is hidden or closed, so a
    session stopped halfway still arrives. The bucket is insert-only, so each save is its own file;
