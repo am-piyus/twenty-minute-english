@@ -142,6 +142,20 @@ button.prow2:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--control);padding:15px 16px;min-height:56px}
 input.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)} input.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
 textarea{min-height:120px;resize:vertical}
+.msgs{display:flex;flex-direction:column;gap:var(--peers)}
+.mrow{display:flex;gap:var(--peers);align-items:flex-end}
+.mrow.me{justify-content:flex-end}
+.ava{flex:0 0 32px;width:32px;height:32px;border-radius:var(--round);overflow:hidden}
+.ava svg{width:32px;height:32px;display:block}
+.msg{max-width:82%;padding:12px 14px;border-radius:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;line-height:22px}
+.mrow.bot .msg{background:var(--soft);border-bottom-left-radius:4px}
+.mrow.me .msg{background:var(--accent);color:var(--on-accent);border-bottom-right-radius:4px}
+.msg.wait{color:var(--muted)}
+.chatbar{display:flex;gap:var(--peers);align-items:flex-end}
+.chatbar textarea{flex:1;min-height:52px;max-height:140px;resize:none;padding:14px 16px}
+.chatbar .btn{flex:0 0 52px;width:52px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.chatbar .btn svg{width:22px;height:22px}
+.sugs{display:flex;flex-wrap:wrap;gap:var(--peers)}
 .fb{display:flex;flex-direction:column;gap:4px;padding:var(--group);border-radius:var(--control);background:var(--soft)}
 .fb b{font:700 15px/20px var(--body)} .fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
 ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
@@ -231,7 +245,7 @@ summary{cursor:pointer;font:700 15px/20px var(--body);min-height:44px;display:fl
 .install svg{width:48px;height:48px;flex:none}
 /* Tab bar. */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
-  display:none;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-b)}
+  display:none;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b)}
 body.hasnav .tabbar{display:grid}
 .tabbar button{all:unset;cursor:pointer;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;line-height:18px;color:var(--muted)}
 .tabbar button svg{width:24px;height:24px}
@@ -1480,6 +1494,8 @@ const ICON={
  history:I('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/>'),
  rules:I('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'),
  me:I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+ ask:I('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.1A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.2-2.4 3.5"/><path d="M12 16.5h.01"/>'),
+ send:I('<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>'),
  x:I('<path d="M6 6l12 12M18 6L6 18"/>'),
  check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
  flame:I('<path d="M12 2.5c.6 3.2 3 5 4.7 7.2A7 7 0 1 1 5 13.5c0-1.6.6-3 1.6-4.1.2 1.9 1.3 3 2.6 3.2-.4-3.8 1-7.4 2.8-10.1z"/>',true),
@@ -1512,7 +1528,7 @@ function cue(){ const el=document.scrollingElement, left=el.scrollHeight-el.scro
 addEventListener("scroll",cue,{passive:true}); addEventListener("resize",()=>place());
 const brand=()=>$("div",{class:"brand"},[svg(LOGO),$("span",{text:"English Quest"})]);
 const toprow=()=>{ const who=ME.who||S.who; return $("div",{class:"toprow"},[brand(), $("button",{class:"avatar","aria-label":"You",on:{click:()=>setTab("me")}},[$("span",{text:who?NAMES[who][0]:"?"})])]); };
-const TABS=[["today","Today"],["history","History"],["rules","Rules"],["me","You"]];
+const TABS=[["today","Today"],["history","History"],["rules","Rules"],["ask","Ask"],["me","You"]];
 /* The path: every part the learner chose, where it starts and ends in the flow, and whether it is behind, now or ahead. */
 function pathModel(){
   const flow=S.flow, i=S.step, c=cur();
@@ -1561,8 +1577,8 @@ function render(){
   const app=document.getElementById("app"), dk=document.getElementById("dock"); app.replaceChildren(); dk.replaceChildren();
   const key=(v||S.tab)+":"+(inFlow?S.step:"")+":"+(S.ob||0); if(key!==lastKey){ app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade"); if(TOAST&&TOAST.kind==="bad") TOAST=null; lastKey=key; }
   let view;
-  if(v==="ob") view=onboard(); else if(v==="who") view=whoView(); else if(v==="mix") view=mixView();
-  else if(!inFlow){ view = S.tab==="history"?pastView():S.tab==="rules"?rulesView():S.tab==="me"?meView():home(); }
+  if(v==="ob") view=onboard(); else if(v==="who") view=whoView(); else if(v==="mix") view=mixView(); else if(v==="ask") view=chatView(true);
+  else if(!inFlow){ view = S.tab==="history"?pastView():S.tab==="rules"?rulesView():S.tab==="ask"?chatView(false):S.tab==="me"?meView():home(); }
   else { const c=cur(); if(["read","speak","practice"].includes(c) && !S.topic){ const w=S.flow.indexOf("wheel"); if(w>=0){ S.step=w; } else { S.topic=pickTopic(); keepTopic(); } }
     view=(cur()==="done"?[]:[topbar()]).concat(VIEWS[cur()]()); }
   let hasDock=false;
@@ -1571,6 +1587,7 @@ function render(){
   document.body.classList.toggle("hasnav", tabsOn); document.body.classList.toggle("hasdock", hasDock && !tabsOn);
   const bar=document.getElementById("tabs"); bar.replaceChildren(...TABS.map(([id,label])=>$("button",{"aria-current":S.tab===id?"page":false,on:{click:()=>setTab(id)}},[svg(ICON[id]),$("span",{text:label})])));
   place(); requestAnimationFrame(()=>place());
+  if(v==="ask"||(!v&&!inFlow&&S.tab==="ask")) chatAfterRender();
 }
 
 async function upload(path, blob, type){
@@ -1982,6 +1999,78 @@ function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(pr
 /* Choose and say why, C3: a typed reason is marked at once by Claude, through the Edge Function english-reason
    (members only; the key stays on the server). The page waits 8 s at most. Signed out, offline, late or failed,
    it returns null and the answer is saved to be marked on the laptop. It never blocks the session. */
+/* Ask: the tutor chat (the-dots: English Quest — The Tutor Chat). A question goes to the Edge Function english-chat.
+   While Piyus's laptop is on, Claude Code there answers it and the page waits for the reply row; after 20 s, or when
+   the laptop is off, the Claude API answers instead. One thread per conversation, kept on this phone; New chat starts another. */
+const CHAT_URL=SB_URL+"/functions/v1/english-chat";
+const CHAT={thread:localStorage.getItem("eq-chat-thread")||null, msgs:null, loading:false, busy:false, wait:null, ctx:null, draft:"", err:null, bottom:false};
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+function chatThread(){ if(!CHAT.thread){ CHAT.thread=uuid(); localStorage.setItem("eq-chat-thread",CHAT.thread); } return CHAT.thread; }
+function newChat(){ CHAT.thread=null; localStorage.removeItem("eq-chat-thread"); CHAT.msgs=[]; CHAT.ctx=null; CHAT.err=null; CHAT.draft=""; render(); }
+async function loadChat(){ if(!sb||!ME.who||CHAT.loading) return; if(!CHAT.thread){ CHAT.msgs=[]; return; }
+  CHAT.loading=true;
+  try{ const {data}=await sb.from("english_chat").select("id,role,text,by").eq("thread",CHAT.thread).order("id",{ascending:true}).limit(60);
+    CHAT.msgs=(data||[]).map(m=>({role:m.role,text:m.text,by:m.by})); }catch(e){ CHAT.msgs=CHAT.msgs||[]; }
+  CHAT.loading=false; CHAT.bottom=true; render(); }
+async function chatPost(body){ const tok=await authToken(); if(!tok) throw new Error("sign in");
+  const r=await fetch(CHAT_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({})); if(!r.ok && !j.reply) throw new Error(j.error||String(r.status)); return j; }
+const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function replyOf(id){ try{ const {data}=await sb.from("english_chat").select("text,by").eq("reply_to",id).maybeSingle(); return data||null; }catch(e){ return null; } }
+async function sendChat(text){
+  text=(text||"").trim(); if(!text||CHAT.busy) return;
+  if(!navigator.onLine){ CHAT.err="You are offline. Your question is still in the box."; render(); return; }
+  CHAT.msgs=CHAT.msgs||[]; CHAT.msgs.push({role:"user",text}); CHAT.draft=""; CHAT.busy=true; CHAT.err=null; CHAT.wait="Thinking…"; CHAT.bottom=true; render();
+  const ctx=CHAT.ctx; CHAT.ctx=null;
+  try{
+    let j=await chatPost({op:"ask",thread:chatThread(),text,context:ctx||undefined}), got=j.reply?{text:j.reply,by:j.by}:null;
+    if(!got && j.by==="laptop"){ CHAT.wait="Thinking on Piyus's laptop…"; render();
+      for(let k=0;k<2&&!got;k++){
+        const until=Date.now()+(k?30000:20000);
+        while(Date.now()<until && !(got=await replyOf(j.id))) await sleep(1500);
+        if(!got){ CHAT.wait="Still thinking…"; render(); const f=await chatPost({op:"fallback",id:j.id}); if(f.reply) got={text:f.reply,by:f.by}; } } }
+    if(got) CHAT.msgs.push({role:"assistant",text:got.text,by:got.by});
+    else { CHAT.err="No answer came. Try again in a minute."; }
+  }catch(e){ CHAT.err=String(e.message)==="sign in"?"Sign in under You to ask.":"The tutor could not answer just now. Try again."; CHAT.draft=text; CHAT.msgs.pop(); }
+  CHAT.busy=false; CHAT.wait=null; CHAT.bottom=true; render(); }
+/* From a marked question: the chat opens over it, carrying the question, the right answer and the learner's answer. */
+function askAbout(q,a){ const right=rightOf(q);
+  CHAT.ctx={q:q.q||(q.words||[]).join(" ")||(q.parts||[]).join(" "), options:q.o||q.parts||undefined, right, given:a&&a.given!==undefined?String(a.given).replace(/ \| /g," "):undefined, why:q.why, kind:q.kind};
+  CHAT.draft=a&&a.ok===false?"Why is it “"+right+"” and not “"+String(a.given).replace(/ \| /g," ")+"”?":"Can you explain why “"+right+"” is right here?";
+  openView("ask"); }
+const ava=()=>$("span",{class:"ava"},svg(LOGO));
+function chatView(over){
+  const name=NAMES[ME.who]||"";
+  const out=over?[$("h2",{text:"Ask the tutor"})]:[toprow(), $("h2",{text:"Ask"})];
+  if(!sb){ out.push(cap("The tutor needs the internet.")); return out; }
+  if(!ME.ready){ out.push(cap("Loading…")); return out; }
+  if(!ME.who){ out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Your English tutor"}),
+      $("p",{class:"muted",text:"Ask about any rule, any sentence, or a mistake you made. Sign in first, so it knows your mistakes."})]),
+    btn("Sign in under You",()=>setTab("me"))); return out; }
+  if(CHAT.msgs===null){ loadChat(); out.push(cap("Loading your chat…")); return out; }
+  out.push($("div",{class:"trow split"},[cap("It knows your last session's mistakes."), CHAT.msgs.length?tbtn("New chat",newChat):null]));
+  const list=$("div",{class:"msgs"});
+  const bot=(t,cls)=>$("div",{class:"mrow bot"},[ava(),$("div",{class:"msg"+(cls?" "+cls:""),text:t})]);
+  if(!CHAT.msgs.length){ list.append(bot("Hello"+(name?", "+name:"")+"."), bot("Ask me about any sentence or rule. I can also check a sentence you write."));
+    if(!CHAT.ctx && !CHAT.busy){ const sg=$("div",{class:"sugs"});
+      ["Explain my last mistake","When do I use is and when are?","Check my sentence: "].forEach(t=>sg.append($("button",{class:"chip",on:{click:()=>{ if(t.endsWith(": ")){ CHAT.draft=t; render(); const ta=document.getElementById("chatin"); if(ta){ ta.focus(); ta.setSelectionRange(t.length,t.length); } } else sendChat(t); }}},t)));
+      list.append(sg); } }
+  CHAT.msgs.forEach(m=>list.append(m.role==="user"?$("div",{class:"mrow me"},[$("div",{class:"msg",text:m.text})]):bot(m.text)));
+  if(CHAT.wait) list.append(bot(CHAT.wait,"wait"));
+  out.push(list);
+  if(CHAT.ctx) out.push($("div",{class:"fb"},[$("b",{text:"About this question"}),$("p",{text:CHAT.ctx.q}),cap("Answer: "+CHAT.ctx.right)]));
+  if(CHAT.err) out.push($("p",{class:"caption",role:"alert",text:CHAT.err}));
+  const ta=$("textarea",{id:"chatin",rows:"1",placeholder:"Ask anything about English","aria-label":"Your question",
+    on:{input:e=>{ CHAT.draft=e.target.value; fit(e.target); }, keydown:e=>{ if(e.key==="Enter"&&!e.shiftKey&&!IOS&&matchMedia("(pointer:fine)").matches){ e.preventDefault(); sendChat(ta.value); } }}});
+  ta.value=CHAT.draft; ta.disabled=CHAT.busy;
+  const send=$("button",{class:"btn","aria-label":"Send",disabled:CHAT.busy,on:{click:()=>sendChat(ta.value)}},svg(ICON.send));
+  /* Over a question the box sits in the dock; on the Ask tab the tab bar owns the bottom, so it ends the page. */
+  out.push(over?$("div",{class:"dock"},[$("div",{class:"chatbar"},[ta,send]), $("div",{class:"trow"},[tbtn("← Back to the question",()=>history.back())])])
+    :$("div",{class:"chatbar"},[ta,send]));
+  return out; }
+const fit=t=>{ t.style.height="auto"; t.style.height=Math.min(140,t.scrollHeight+2)+"px"; };
+function chatAfterRender(){ const ta=document.getElementById("chatin"); if(ta){ fit(ta); if(CHAT.draft && document.activeElement!==ta && !CHAT.busy){ ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); } }
+  if(CHAT.bottom){ CHAT.bottom=false; requestAnimationFrame(()=>scrollTo({top:document.body.scrollHeight})); } }
 const REASON_URL=SB_URL+"/functions/v1/english-reason";
 async function authToken(){ if(!sb||!ME.who) return null; try{ const {data:{session}}=await sb.auth.getSession(); return session?session.access_token:null; }catch(e){ return null; } }
 function checkReason(q,given,text){ const ctl=new AbortController();
@@ -2056,7 +2145,8 @@ function quiz(set, store, idx, why){
         reasonLines.push(say?$("p",{text:say+(a.note?" "+a.note:"")}):cap("Saved; marked tonight on the laptop.")); }
       if(isLucky(a)) reasonLines.push(cap("Lucky this time: the answer was right, the reason was not the rule yet. It goes on your list to own.")); }
     out.push($("div",{class:"fb"},[ $("b",{class:a.ok===true?"ok":(q.t==="write"&&a.ok!=="skip"?"":"no"),text:head}),
-      q.t==="write"&&a.ok!=="skip"?$("p",{text:q.model}):null, ...reasonLines, cap(q.why)])); }
+      q.t==="write"&&a.ok!=="skip"?$("p",{text:q.model}):null, ...reasonLines, cap(q.why)]));
+    if(ME.who && q.t!=="write") out.push($("div",{class:"trow"},[tbtn("I don't understand: ask the tutor",()=>askAbout(q,a))])); }
   const last=i===set.length-1;
   const nxt=()=>{ if(last) fwd(); else move(1); };
   out.push(dock(btn(last?"Finish":"Next",nxt,!a), tbtn("← Back",()=>{ if(i>0) move(-1); else back(); }),
