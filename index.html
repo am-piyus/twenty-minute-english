@@ -165,6 +165,10 @@ textarea{min-height:120px;resize:vertical}
 .bask{font:700 15px/20px var(--body);margin:0}
 .bsent,.bq{margin:0;font-size:17px;line-height:30px}
 .rightw{color:var(--good);font-weight:700}
+.reveal{animation:eqreveal 220ms ease-out both}
+@keyframes eqreveal{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.reveal{animation:none}}
+.fbrow{display:flex;align-items:center;gap:var(--peers);padding-left:40px;flex-wrap:wrap} .fbrow .caption{margin:0}
 .wrongw{color:var(--bad);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .pill{padding:3px 10px;border-radius:var(--round);background:var(--soft);border:1px solid var(--line);font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .pill.on{background:var(--flame-soft);color:var(--flame-text);border-color:transparent}
@@ -2039,10 +2043,14 @@ function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(pr
    in (marked sentence, swap test, try one, say it better). Chats are kept per thread and can be continued from Chats. */
 const CHAT_URL=SB_URL+"/functions/v1/english-chat";
 const CHAT={view:"thread", thread:localStorage.getItem("eq-chat-thread")||null, msgs:null, list:null, loading:false, busy:false, wait:null,
-  ctx:null, draft:"", err:null, bottom:false, blk:{}, lastShown:0, firstKey:0, intake:null};
+  ctx:null, draft:"", err:null, bottom:false, blk:{}, fb:{}, lastShown:0, firstKey:0, intake:null, synced:false, warmed:false, anchor:null, fresh:null};
+/* The open chat is kept on the phone too, so the Ask tab shows it at once while the connection starts (his ask, 2026-12-09). */
+const CKEY="eq-chat-cache";
+function cacheSave(){ try{ if(CHAT.thread&&Array.isArray(CHAT.msgs)) localStorage.setItem(CKEY,JSON.stringify({thread:CHAT.thread,msgs:CHAT.msgs.filter(m=>m.id||m.role==="user").slice(-40),blk:CHAT.blk,fb:CHAT.fb})); }catch(e){} }
+{ try{ const c=JSON.parse(localStorage.getItem(CKEY)||"null"); if(c&&c.thread&&c.thread===CHAT.thread){ CHAT.msgs=c.msgs||[]; CHAT.blk=c.blk||{}; CHAT.fb=c.fb||{}; CHAT.bottom=true; } }catch(e){} }
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 function chatThread(){ if(!CHAT.thread){ CHAT.thread=uuid(); localStorage.setItem("eq-chat-thread",CHAT.thread); } return CHAT.thread; }
-function newChat(){ CHAT.thread=null; localStorage.removeItem("eq-chat-thread"); CHAT.msgs=[]; CHAT.ctx=null; CHAT.err=null; CHAT.draft=""; CHAT.view="thread"; CHAT.list=null; render(); }
+function newChat(){ CHAT.thread=null; localStorage.removeItem("eq-chat-thread"); localStorage.removeItem(CKEY); CHAT.msgs=[]; CHAT.synced=true; CHAT.ctx=null; CHAT.err=null; CHAT.draft=""; CHAT.view="thread"; CHAT.list=null; render(); }
 const PKEY=()=>"eq-profile-"+(ME.who||"");
 const profile=()=>{ try{ return JSON.parse(localStorage.getItem(PKEY())||"null"); }catch(e){ return null; } };
 const hhmm=iso=>{ const d=iso?new Date(iso):new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
@@ -2054,9 +2062,12 @@ function dayName(iso){ const d=new Date(iso), t=new Date(); const k=dayKey(iso);
 async function loadChat(){ if(!sb||!ME.who||CHAT.loading) return; if(!CHAT.thread){ CHAT.msgs=[]; return; }
   CHAT.loading=true;
   try{ const {data}=await sb.from("english_chat").select("id,role,text,created_at,context,meta").eq("thread",CHAT.thread).order("id",{ascending:true}).limit(80);
-    CHAT.msgs=(data||[]).map(m=>{ if(m.meta&&m.meta.block_result) CHAT.blk[m.id]=m.meta.block_result; return {id:m.id,role:m.role,text:m.text,at:m.created_at,context:m.context}; }); }
+    const first=CHAT.msgs===null;
+    CHAT.msgs=(data||[]).map(m=>{ if(m.meta&&m.meta.block_result) CHAT.blk[m.id]=m.meta.block_result; if(m.meta&&m.meta.feedback) CHAT.fb[m.id]=m.meta.feedback;
+      return {id:m.id,role:m.role,text:m.text,at:m.created_at,context:m.context}; });
+    if(first) CHAT.bottom=true; cacheSave(); }
   catch(e){ CHAT.msgs=CHAT.msgs||[]; }
-  CHAT.loading=false; CHAT.bottom=true; render(); }
+  CHAT.loading=false; CHAT.synced=true; render(); }
 async function loadList(){ if(!sb||!ME.who) return; CHAT.list="loading";
   try{ const {data}=await sb.from("english_chat").select("thread,role,text,created_at,context").order("id",{ascending:false}).limit(500);
     const by=new Map(); (data||[]).forEach(m=>{ let t=by.get(m.thread); if(!t){ t={thread:m.thread,last:m,first:m,ctx:null,n:0}; by.set(m.thread,t); }
@@ -2077,22 +2088,23 @@ async function sendChat(text,input){
   if(!navigator.onLine){ CHAT.err="You're offline. Your question is still in the box."; CHAT.draft=text; render(); return; }
   const now=Date.now(), meta={client_sent_at:new Date(now).toISOString(), input:input||"typed", from:CHAT.ctx?"question":"tab",
     think_ms:CHAT.lastShown?Math.max(0,(CHAT.firstKey||now)-CHAT.lastShown):null, compose_ms:CHAT.firstKey?now-CHAT.firstKey:null};
-  CHAT.firstKey=0; CHAT.msgs=CHAT.msgs||[];
+  CHAT.firstKey=0; CHAT.msgs=CHAT.msgs||[]; const first=!CHAT.msgs.some(m=>m.role==="assistant");
   CHAT.msgs.push({role:"user",text,at:new Date(now).toISOString(),context:CHAT.ctx}); CHAT.draft=""; CHAT.busy=true; CHAT.err=null; CHAT.wait=waitLine(text,input); CHAT.bottom=true; render();
   const ctx=CHAT.ctx; CHAT.ctx=null; let got=null;
   const slow=setTimeout(()=>{ if(CHAT.busy){ CHAT.wait="Almost there…"; render(); } },8000);
   try{
-    const j=await chatPost({op:"ask",thread:chatThread(),text,context:ctx||undefined,meta,profile:profile()||undefined});
+    const j=await chatPost({op:"ask",thread:chatThread(),text,context:ctx||undefined,meta,profile:profile()||undefined,first});
     if(j.reply) got={id:j.reply_id,text:j.reply,at:j.at};
     if(!got && j.by==="laptop"){
       for(let k=0;k<2&&!got;k++){
         const until=Date.now()+(k?30000:20000);
-        while(Date.now()<until && !(got=await replyOf(j.id))) await sleep(1200);
+        while(Date.now()<until && !(got=await replyOf(j.id))) await sleep(700);
         if(!got){ const f=await chatPost({op:"fallback",id:j.id}); if(f.reply) got={id:f.reply_id,text:f.reply,at:f.at}; } } }
-    if(got){ CHAT.msgs.push({id:got.id,role:"assistant",text:got.text,at:got.at||new Date().toISOString()}); CHAT.lastShown=Date.now(); CHAT.list=null; }
+    if(got){ CHAT.msgs.push({id:got.id,role:"assistant",text:got.text,at:got.at||new Date().toISOString()}); CHAT.lastShown=Date.now(); CHAT.list=null;
+      CHAT.anchor=got.id||"new"; CHAT.fresh=got.id||"new"; cacheSave(); }
     else CHAT.err="No answer came. Try again in a minute.";
   }catch(e){ CHAT.err=String(e.message)==="sign in"?"Sign in under You to ask.":"The tutor could not answer just now. Try again."; CHAT.draft=text; CHAT.msgs.pop(); CHAT.ctx=ctx; }
-  clearTimeout(slow); CHAT.busy=false; CHAT.wait=null; CHAT.bottom=true; render(); }
+  clearTimeout(slow); CHAT.busy=false; CHAT.wait=null; if(!got) CHAT.bottom=true; render(); }
 
 /* From a marked question: the chat opens over it, carrying the question, the right answer and the learner's answer. */
 function askAbout(q,a){ const right=rightOf(q), given=a&&a.given!==undefined?String(a.given).replace(/ \| /g," "):undefined;
@@ -2113,9 +2125,8 @@ function okBlock(b){ if(!b||typeof b!=="object") return null;
   if(b.kind==="choose") return S_(b.q)&&Array.isArray(b.options)&&b.options.length>=2&&b.options.length<=4&&new Set(b.options).size===b.options.length&&b.options.includes(b.answer)?b:null;
   if(b.kind==="better") return S_(b.from)&&S_(b.to)?b:null;
   return null; }
-function blockDone(id){ const st=CHAT.blk[id]; if(!id||!st) return; st.at=new Date().toISOString(); persistBlk();
+function blockDone(id){ const st=CHAT.blk[id]; if(!id||!st) return; st.at=new Date().toISOString(); cacheSave();
   chatPost({op:"block",id,result:st}).catch(()=>{}); }
-const persistBlk=()=>{};
 /* Sentence with one part set apart: the wrong word (marked) or the subject pill (swap). Flows as one sentence. */
 function sentenceWith(sentence, part, el){ const i=sentence.toLowerCase().indexOf(part.toLowerCase());
   return $("p",{class:"bsent"},[sentence.slice(0,i), el, sentence.slice(i+part.length)]); }
@@ -2207,20 +2218,23 @@ function chatListView(){ const out=[];
   const now=new Date(), d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(), DAY_MS=86400000;
   const groupOf=iso=>{ const t=new Date(iso).getTime(); return t>=d0?"Today":t>=d0-DAY_MS?"Yesterday":t>=d0-6*DAY_MS?"This week":"Earlier"; };
   let g=null; CHAT.list.forEach(c=>{ const gg=groupOf(c.at); if(gg!==g){ g=gg; out.push($("p",{class:"daysep",text:g})); }
-    out.push($("button",{class:"crow",on:{click:()=>{ CHAT.thread=c.thread; localStorage.setItem("eq-chat-thread",c.thread); CHAT.msgs=null; CHAT.view="thread"; CHAT.ctx=null; render(); }}},[
+    out.push($("button",{class:"crow",on:{click:()=>{ CHAT.thread=c.thread; localStorage.setItem("eq-chat-thread",c.thread); CHAT.msgs=null; CHAT.synced=false; CHAT.view="thread"; CHAT.ctx=null; render(); }}},[
       $("div",{class:"crow1"},[$("span",{class:"ctitle",text:c.title}),$("span",{class:"caption",text:g==="Today"||g==="Yesterday"?hhmm(c.at):dayName(c.at)})]),
       $("p",{class:"caption clast",text:c.last}), c.fromQ?$("span",{class:"tag",text:"From a question"}):null])); });
   return out; }
 function chatView(over){
   const out=[chatHeader(over)];
   if(!sb){ out.push(cap("The tutor needs the internet.")); return out; }
-  if(!ME.ready){ out.push(cap("Loading…")); return out; }
-  if(!ME.who){ out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Your English tutor"}),
+  const connecting=!ME.ready;
+  if(connecting && !Array.isArray(CHAT.msgs)){ out.push(cap("Connecting…")); return out; }
+  if(!connecting && ME.who && !CHAT.warmed){ CHAT.warmed=true; chatPost({op:"warm"}).catch(()=>{}); }
+  if(!connecting && !ME.who){ out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Your English tutor"}),
       $("p",{class:"muted",text:"Ask about any rule, any sentence, or a mistake you made. Sign in first, so it knows your mistakes."})]),
     btn("Sign in under You",()=>setTab("me"))); return out; }
   if(CHAT.view==="list") return out.concat(chatListView());
-  if(CHAT.msgs===null){ loadChat(); out.push(cap("Loading your chat…")); return out; }
-  if(!CHAT.intake && intakeNeeded()) CHAT.intake={step:0,ans:{},shown:[]};
+  if(CHAT.msgs===null){ if(!connecting) loadChat(); out.push(cap("Opening your chat…")); return out; }
+  if(!CHAT.synced && !connecting && !CHAT.loading) loadChat();
+  if(!CHAT.intake && CHAT.synced && intakeNeeded()) CHAT.intake={step:0,ans:{},shown:[]};
   if(CHAT.intake && (CHAT.ctx||CHAT.msgs.length)) CHAT.intake=null;
   const ctx=CHAT.ctx||(CHAT.msgs.find(m=>m.context)||{}).context;
   if(ctx) out.push($("div",{class:"ctxs"},[$("p",{text:ctx.q}), ctx.given?$("div",{class:"ctxrow"},[cap("Your answer"),$("span",{class:"bmark no"},svg(ICON.x)),$("span",{class:"bad",text:ctx.given})]):null,
@@ -2232,9 +2246,14 @@ function chatView(over){
   ms.forEach((m,i)=>{ const dk=dayKey(m.at); if(dk!==day){ day=dk; list.append($("p",{class:"daysep",text:dayName(m.at)})); }
     const lastOfGroup=!ms[i+1]||ms[i+1].role!==m.role||dayKey(ms[i+1].at)!==dk;
     if(m.role==="user") list.append(meRow(m.text,lastOfGroup?hhmm(m.at):null));
-    else { const t=tutorNodes(m); list.append(botRow(t.nodes,lastOfGroup&&!t.block?hhmm(m.at):null,lastOfGroup&&!t.block));
-      if(t.block){ list.append(blockCard(m.id,t.block)); if(lastOfGroup) list.append($("p",{class:"mtime bot",text:hhmm(m.at)}));
+    else { const t=tutorNodes(m), g=botRow(t.nodes,lastOfGroup&&!t.block?hhmm(m.at):null,lastOfGroup&&!t.block), fresh=m.id===CHAT.fresh||(!m.id&&CHAT.fresh==="new");
+      g.dataset.mid=m.id||"new"; if(fresh) g.classList.add("fresh"); list.append(g);
+      if(t.block){ const bc=blockCard(m.id,t.block); if(fresh) bc.classList.add("fresh"); list.append(bc); if(lastOfGroup) list.append($("p",{class:"mtime bot",text:hhmm(m.at)}));
         const st=CHAT.blk[m.id]; if(i===ms.length-1 && !(st&&(st.pick||st.v||st.seen))) pending=true; } } });
+  const lastBot=[...ms].reverse().find(m=>m.role==="assistant"&&m.id);
+  if(lastBot && !CHAT.busy && ms[ms.length-1]===lastBot){ const v=CHAT.fb[lastBot.id];
+    list.append($("div",{class:"fbrow"+(lastBot.id===CHAT.fresh?" fresh":"")},v?[cap(v==="helped"?"Thanks. The tutor learns how you like to learn.":"Thanks. Next time it will try another way.")]
+      :[cap("Did this help?"),tbtn("Helped",()=>vote(lastBot.id,"helped")),tbtn("Not really",()=>vote(lastBot.id,"not"))])); }
   if(CHAT.wait) list.append(botRow([$("div",{class:"msg wait",role:"status",text:CHAT.wait})]));
   out.push(list);
   if(!CHAT.intake && !CHAT.busy && ms.length===0 && !ctx){ const sg=$("div",{class:"sugs"});
@@ -2245,14 +2264,22 @@ function chatView(over){
   const ta=$("textarea",{id:"chatin",rows:"1",placeholder:intakeTyping?"Your sentence":pending||CHAT.intake?"Or type your own answer":over?"Ask about this question":"Ask anything about English","aria-label":"Your message",
     on:{input:e=>{ CHAT.draft=e.target.value; if(!CHAT.firstKey) CHAT.firstKey=Date.now(); fit(e.target); }, keydown:e=>{ if(e.key==="Enter"&&!e.shiftKey&&!IOS&&matchMedia("(pointer:fine)").matches){ e.preventDefault(); go(); } }}});
   const go=()=>{ const v=ta.value; if(CHAT.intake){ if(!v.trim()) return; CHAT.intake.ans.sentence=v.trim(); intakeSave(true); CHAT.intake=null; sendChat(v,"intake"); } else sendChat(v); };
-  ta.value=CHAT.draft; ta.disabled=CHAT.busy||(!!CHAT.intake&&!intakeTyping);
+  ta.value=CHAT.draft; ta.disabled=connecting||CHAT.busy||(!!CHAT.intake&&!intakeTyping); if(connecting) ta.placeholder="Connecting…";
   const send=$("button",{class:"btn send"+(CHAT.draft.trim()?"":" idle"),"aria-label":"Send",disabled:CHAT.busy,on:{click:go}},svg(ICON.send));
   /* Over a question the box sits in the dock; on the Ask tab the tab bar owns the bottom, so it ends the page. */
   out.push(over?$("div",{class:"dock"},[$("div",{class:"chatbar"},[ta,send])]):$("div",{class:"chatbar"},[ta,send]));
   return out; }
+function vote(id,v){ CHAT.fb[id]=v; cacheSave(); render(); chatPost({op:"feedback",id,value:v}).catch(()=>{}); }
 const fit=t=>{ t.style.height="auto"; t.style.height=Math.min(140,t.scrollHeight+2)+"px"; };
 function chatAfterRender(){ const ta=document.getElementById("chatin"); if(ta){ fit(ta); if(CHAT.draft && document.activeElement!==ta && !CHAT.busy){ ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); } }
-  if(CHAT.bottom){ CHAT.bottom=false; requestAnimationFrame(()=>scrollTo({top:document.body.scrollHeight})); } }
+  if(CHAT.bottom){ CHAT.bottom=false; requestAnimationFrame(()=>scrollTo({top:document.body.scrollHeight})); }
+  /* A new reply: the page stops where the reply starts, and its lines fade in one by one; he scrolls on when he has read. */
+  if(CHAT.fresh){ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll(".fresh .msg, .blk.fresh, .fbrow.fresh").forEach((el,i)=>{ if(!reduce){ el.style.animationDelay=(i*450)+"ms"; el.classList.add("reveal"); } });
+    CHAT.fresh=null; }
+  if(CHAT.anchor){ const el=document.querySelector('[data-mid="'+CHAT.anchor+'"]'); CHAT.anchor=null;
+    if(el) requestAnimationFrame(()=>{ const head=document.querySelector(".chead"), off=(head?head.offsetHeight:56)+16;
+      scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-off)}); }); } }
 const REASON_URL=SB_URL+"/functions/v1/english-reason";
 async function authToken(){ if(!sb||!ME.who) return null; try{ const {data:{session}}=await sb.auth.getSession(); return session?session.access_token:null; }catch(e){ return null; } }
 function checkReason(q,given,text){ const ctl=new AbortController();
