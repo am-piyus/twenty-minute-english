@@ -2016,19 +2016,21 @@ async function chatPost(body){ const tok=await authToken(); if(!tok) throw new E
   const r=await fetch(CHAT_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({})); if(!r.ok && !j.reply) throw new Error(j.error||String(r.status)); return j; }
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+/* The wait says what the tutor is doing, in the learner's terms, never where it runs (his rule, 2026-12-09). */
+const waitLine=t=>CHAT.ctx?"Looking at your question…":/^check my sentence/i.test(t)||t.split(/\s+/).length>8?"Reading your sentence…":"Thinking about your question…";
 async function replyOf(id){ try{ const {data}=await sb.from("english_chat").select("text,by").eq("reply_to",id).maybeSingle(); return data||null; }catch(e){ return null; } }
 async function sendChat(text){
   text=(text||"").trim(); if(!text||CHAT.busy) return;
   if(!navigator.onLine){ CHAT.err="You are offline. Your question is still in the box."; render(); return; }
-  CHAT.msgs=CHAT.msgs||[]; CHAT.msgs.push({role:"user",text}); CHAT.draft=""; CHAT.busy=true; CHAT.err=null; CHAT.wait="Thinking…"; CHAT.bottom=true; render();
+  CHAT.msgs=CHAT.msgs||[]; CHAT.msgs.push({role:"user",text}); CHAT.draft=""; CHAT.busy=true; CHAT.err=null; CHAT.wait=waitLine(text); CHAT.bottom=true; render();
   const ctx=CHAT.ctx; CHAT.ctx=null;
   try{
     let j=await chatPost({op:"ask",thread:chatThread(),text,context:ctx||undefined}), got=j.reply?{text:j.reply,by:j.by}:null;
-    if(!got && j.by==="laptop"){ CHAT.wait="Thinking on Piyus's laptop…"; render();
+    if(!got && j.by==="laptop"){
       for(let k=0;k<2&&!got;k++){
         const until=Date.now()+(k?30000:20000);
         while(Date.now()<until && !(got=await replyOf(j.id))) await sleep(1500);
-        if(!got){ CHAT.wait="Still thinking…"; render(); const f=await chatPost({op:"fallback",id:j.id}); if(f.reply) got={text:f.reply,by:f.by}; } } }
+        if(!got){ CHAT.wait="Almost there…"; render(); const f=await chatPost({op:"fallback",id:j.id}); if(f.reply) got={text:f.reply,by:f.by}; } } }
     if(got) CHAT.msgs.push({role:"assistant",text:got.text,by:got.by});
     else { CHAT.err="No answer came. Try again in a minute."; }
   }catch(e){ CHAT.err=String(e.message)==="sign in"?"Sign in under You to ask.":"The tutor could not answer just now. Try again."; CHAT.draft=text; CHAT.msgs.pop(); }
