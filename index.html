@@ -142,20 +142,51 @@ button.prow2:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--control);padding:15px 16px;min-height:56px}
 input.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)} input.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
 textarea{min-height:120px;resize:vertical}
-.msgs{display:flex;flex-direction:column;gap:var(--peers)}
+.chead{display:flex;align-items:center;gap:var(--peers);min-height:56px;margin:0 0 var(--group);position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+.chead .htitle{flex:1;min-width:0} .chead .htitle p{margin:0}
+.hbtn{all:unset;cursor:pointer;width:48px;height:48px;flex:0 0 48px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);border-radius:var(--control)}
+.hbtn svg{width:24px;height:24px}
+.msgs{display:flex;flex-direction:column;gap:var(--group)}
+.mgroup{display:flex;flex-direction:column;gap:4px}
 .mrow{display:flex;gap:var(--peers);align-items:flex-end}
 .mrow.me{justify-content:flex-end}
-.ava{flex:0 0 32px;width:32px;height:32px;border-radius:var(--round);overflow:hidden}
-.ava svg{width:32px;height:32px;display:block}
-.msg{max-width:82%;padding:12px 14px;border-radius:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;line-height:22px}
-.mrow.bot .msg{background:var(--soft);border-bottom-left-radius:4px}
-.mrow.me .msg{background:var(--accent);color:var(--on-accent);border-bottom-right-radius:4px}
+.mcol{display:flex;flex-direction:column;gap:var(--peers);max-width:82%;align-items:flex-start}
+.ava{flex:0 0 32px;width:32px;height:32px;border-radius:var(--control);overflow:hidden}
+.ava svg{width:32px;height:32px;display:block} .ava.blank{visibility:hidden}
+.msg{padding:12px 16px;border-radius:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;line-height:24px}
+.mrow.bot .msg{background:var(--soft)}
+.mrow.me .msg{max-width:82%;background:var(--accent);color:var(--on-accent)}
+.msg.ex{display:flex;gap:var(--peers);align-items:flex-start}
 .msg.wait{color:var(--muted)}
-.chatbar{display:flex;gap:var(--peers);align-items:flex-end}
+.mtime{font-size:13px;line-height:18px;color:var(--muted);margin:0;text-align:right} .mtime.bot{text-align:left;padding-left:40px}
+.bmark{display:inline-flex;flex:0 0 20px;padding-top:2px} .bmark svg{width:20px;height:20px} .bmark.ok{color:var(--good)} .bmark.no{color:var(--bad)}
+.daysep{text-align:center;font-size:13px;line-height:18px;color:var(--muted);margin:0}
+.blk{border:1px solid var(--line);background:var(--surface);border-radius:var(--card);padding:var(--group);display:flex;flex-direction:column;gap:var(--group)}
+.bask{font:700 15px/20px var(--body);margin:0}
+.bsent,.bq{margin:0;font-size:17px;line-height:30px}
+.rightw{color:var(--good);font-weight:700}
+.wrongw{color:var(--bad);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.pill{padding:3px 10px;border-radius:var(--round);background:var(--soft);border:1px solid var(--line);font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pill.on{background:var(--flame-soft);color:var(--flame-text);border-color:transparent}
+.bteach{margin:0;padding:12px 16px;background:var(--soft);border-radius:var(--control)}
+.bres{margin:0;font-weight:700} .bres.ok{color:var(--good)} .bres.no{color:var(--bad)}
+.opts.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--peers)}
+.better{display:flex;flex-wrap:wrap;gap:var(--peers);align-items:baseline;font-size:17px;line-height:26px}
+.better .from{color:var(--muted);text-decoration:line-through} .better .to{font-weight:700} .better .arrow{color:var(--muted)}
+.rateval{margin:0;text-align:center} .rateval b{font:700 36px/40px var(--display)}
+.blk input[type=range]{width:100%;min-height:48px;accent-color:var(--accent);margin:0}
+.ctxs{border-radius:var(--control);background:var(--soft);padding:var(--group);display:flex;flex-direction:column;gap:4px;margin:0 0 var(--group)}
+.ctxs p{margin:0} .ctxrow{display:flex;gap:var(--peers);align-items:center} .ctxrow .caption{width:92px;margin:0}
+.ctxs .bad{color:var(--bad);font-weight:700} .ctxs .good{color:var(--good);font-weight:700}
+.crow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;min-height:48px}
+.crow1{display:flex;justify-content:space-between;gap:var(--peers)} .ctitle{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clast{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+.crow .tag{align-self:flex-start}
+.chatbar{display:flex;gap:var(--peers);align-items:flex-end;margin-top:var(--group)}
 .chatbar textarea{flex:1;min-height:52px;max-height:140px;resize:none;padding:14px 16px}
 .chatbar .btn{flex:0 0 52px;width:52px;padding:0;display:inline-flex;align-items:center;justify-content:center}
-.chatbar .btn svg{width:22px;height:22px}
-.sugs{display:flex;flex-wrap:wrap;gap:var(--peers)}
+.chatbar .btn svg{width:22px;height:22px} .chatbar .btn.idle{background:var(--soft);color:var(--muted)}
+.sugs{display:flex;flex-wrap:wrap;gap:var(--peers);margin-top:var(--group)}
 .fb{display:flex;flex-direction:column;gap:4px;padding:var(--group);border-radius:var(--control);background:var(--soft)}
 .fb b{font:700 15px/20px var(--body)} .fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
 ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
@@ -1495,6 +1526,9 @@ const ICON={
  rules:I('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'),
  me:I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
  ask:I('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.1A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.2-2.4 3.5"/><path d="M12 16.5h.01"/>'),
+ back:I('<path d="M15 18l-6-6 6-6"/>'),
+ chats:I('<path d="M14 9a5 5 0 0 1-7.4 4.4L3 14.5l1.1-3.4A5 5 0 1 1 14 9z"/><path d="M10.5 17.3a5 5 0 0 0 6.9 1.1l3.6 1.1-1.1-3.4A5 5 0 0 0 16.6 9"/>'),
+ plus:I('<path d="M12 5v14M5 12h14"/>'),
  send:I('<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>'),
  x:I('<path d="M6 6l12 12M18 6L6 18"/>'),
  check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
@@ -1999,76 +2033,222 @@ function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(pr
 /* Choose and say why, C3: a typed reason is marked at once by Claude, through the Edge Function english-reason
    (members only; the key stays on the server). The page waits 8 s at most. Signed out, offline, late or failed,
    it returns null and the answer is saved to be marked on the laptop. It never blocks the session. */
-/* Ask: the tutor chat (the-dots: English Quest — The Tutor Chat). A question goes to the Edge Function english-chat.
-   While Piyus's laptop is on, Claude Code there answers it and the page waits for the reply row; after 20 s, or when
-   the laptop is off, the Claude API answers instead. One thread per conversation, kept on this phone; New chat starts another. */
+/* Ask: the tutor chat (the-dots: English Quest — The Tutor Chat; design: English Quest — Tutor Chat Design, Nights 6 and 7).
+   A question goes to the Edge Function english-chat; the laptop or the API answers it. The learner never sees which:
+   the wait speaks in his terms (Reading your sentence…). A tutor reply may end with one learning block, a card he acts
+   in (marked sentence, swap test, try one, say it better). Chats are kept per thread and can be continued from Chats. */
 const CHAT_URL=SB_URL+"/functions/v1/english-chat";
-const CHAT={thread:localStorage.getItem("eq-chat-thread")||null, msgs:null, loading:false, busy:false, wait:null, ctx:null, draft:"", err:null, bottom:false};
+const CHAT={view:"thread", thread:localStorage.getItem("eq-chat-thread")||null, msgs:null, list:null, loading:false, busy:false, wait:null,
+  ctx:null, draft:"", err:null, bottom:false, blk:{}, lastShown:0, firstKey:0, intake:null};
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 function chatThread(){ if(!CHAT.thread){ CHAT.thread=uuid(); localStorage.setItem("eq-chat-thread",CHAT.thread); } return CHAT.thread; }
-function newChat(){ CHAT.thread=null; localStorage.removeItem("eq-chat-thread"); CHAT.msgs=[]; CHAT.ctx=null; CHAT.err=null; CHAT.draft=""; render(); }
+function newChat(){ CHAT.thread=null; localStorage.removeItem("eq-chat-thread"); CHAT.msgs=[]; CHAT.ctx=null; CHAT.err=null; CHAT.draft=""; CHAT.view="thread"; CHAT.list=null; render(); }
+const PKEY=()=>"eq-profile-"+(ME.who||"");
+const profile=()=>{ try{ return JSON.parse(localStorage.getItem(PKEY())||"null"); }catch(e){ return null; } };
+const hhmm=iso=>{ const d=iso?new Date(iso):new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+const dayKey=iso=>{ const d=iso?new Date(iso):new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+function dayName(iso){ const d=new Date(iso), t=new Date(); const k=dayKey(iso);
+  if(k===dayKey()) return "Today"; t.setDate(t.getDate()-1); if(k===dayKey(t.toISOString())) return "Yesterday";
+  return d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"}); }
+
 async function loadChat(){ if(!sb||!ME.who||CHAT.loading) return; if(!CHAT.thread){ CHAT.msgs=[]; return; }
   CHAT.loading=true;
-  try{ const {data}=await sb.from("english_chat").select("id,role,text,by").eq("thread",CHAT.thread).order("id",{ascending:true}).limit(60);
-    CHAT.msgs=(data||[]).map(m=>({role:m.role,text:m.text,by:m.by})); }catch(e){ CHAT.msgs=CHAT.msgs||[]; }
+  try{ const {data}=await sb.from("english_chat").select("id,role,text,created_at,context,meta").eq("thread",CHAT.thread).order("id",{ascending:true}).limit(80);
+    CHAT.msgs=(data||[]).map(m=>{ if(m.meta&&m.meta.block_result) CHAT.blk[m.id]=m.meta.block_result; return {id:m.id,role:m.role,text:m.text,at:m.created_at,context:m.context}; }); }
+  catch(e){ CHAT.msgs=CHAT.msgs||[]; }
   CHAT.loading=false; CHAT.bottom=true; render(); }
+async function loadList(){ if(!sb||!ME.who) return; CHAT.list="loading";
+  try{ const {data}=await sb.from("english_chat").select("thread,role,text,created_at,context").order("id",{ascending:false}).limit(500);
+    const by=new Map(); (data||[]).forEach(m=>{ let t=by.get(m.thread); if(!t){ t={thread:m.thread,last:m,first:m,ctx:null,n:0}; by.set(m.thread,t); }
+      t.first=m; t.n++; if(m.context) t.ctx=m.context; });
+    CHAT.list=[...by.values()].map(t=>({thread:t.thread, at:t.last.created_at, last:parseTutor(t.last.text).lines.join(" ").replace(/^[✓✗] /,""),
+      title:(t.ctx&&t.ctx.q)||(t.first.role==="user"?t.first.text:"A chat"), fromQ:!!t.ctx})); }
+  catch(e){ CHAT.list=[]; }
+  render(); }
 async function chatPost(body){ const tok=await authToken(); if(!tok) throw new Error("sign in");
   const r=await fetch(CHAT_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({})); if(!r.ok && !j.reply) throw new Error(j.error||String(r.status)); return j; }
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function replyOf(id){ try{ const {data}=await sb.from("english_chat").select("id,text,created_at").eq("reply_to",id).maybeSingle(); return data?{id:data.id,text:data.text,at:data.created_at}:null; }catch(e){ return null; } }
 /* The wait says what the tutor is doing, in the learner's terms, never where it runs (his rule, 2026-12-09). */
-const waitLine=t=>CHAT.ctx?"Looking at your question…":/^check my sentence/i.test(t)||t.split(/\s+/).length>8?"Reading your sentence…":"Thinking about your question…";
-async function replyOf(id){ try{ const {data}=await sb.from("english_chat").select("text,by").eq("reply_to",id).maybeSingle(); return data||null; }catch(e){ return null; } }
-async function sendChat(text){
+const waitLine=(t,input)=>input==="block"?"Checking your answer…":CHAT.ctx?"Looking at your question…":/^check my sentence/i.test(t)||t.split(/\s+/).length>8?"Reading your sentence…":"Thinking about your question…";
+async function sendChat(text,input){
   text=(text||"").trim(); if(!text||CHAT.busy) return;
-  if(!navigator.onLine){ CHAT.err="You are offline. Your question is still in the box."; render(); return; }
-  CHAT.msgs=CHAT.msgs||[]; CHAT.msgs.push({role:"user",text}); CHAT.draft=""; CHAT.busy=true; CHAT.err=null; CHAT.wait=waitLine(text); CHAT.bottom=true; render();
-  const ctx=CHAT.ctx; CHAT.ctx=null;
+  if(!navigator.onLine){ CHAT.err="You're offline. Your question is still in the box."; CHAT.draft=text; render(); return; }
+  const now=Date.now(), meta={client_sent_at:new Date(now).toISOString(), input:input||"typed", from:CHAT.ctx?"question":"tab",
+    think_ms:CHAT.lastShown?Math.max(0,(CHAT.firstKey||now)-CHAT.lastShown):null, compose_ms:CHAT.firstKey?now-CHAT.firstKey:null};
+  CHAT.firstKey=0; CHAT.msgs=CHAT.msgs||[];
+  CHAT.msgs.push({role:"user",text,at:new Date(now).toISOString(),context:CHAT.ctx}); CHAT.draft=""; CHAT.busy=true; CHAT.err=null; CHAT.wait=waitLine(text,input); CHAT.bottom=true; render();
+  const ctx=CHAT.ctx; CHAT.ctx=null; let got=null;
+  const slow=setTimeout(()=>{ if(CHAT.busy){ CHAT.wait="Almost there…"; render(); } },8000);
   try{
-    let j=await chatPost({op:"ask",thread:chatThread(),text,context:ctx||undefined}), got=j.reply?{text:j.reply,by:j.by}:null;
+    const j=await chatPost({op:"ask",thread:chatThread(),text,context:ctx||undefined,meta,profile:profile()||undefined});
+    if(j.reply) got={id:j.reply_id,text:j.reply,at:j.at};
     if(!got && j.by==="laptop"){
       for(let k=0;k<2&&!got;k++){
         const until=Date.now()+(k?30000:20000);
-        while(Date.now()<until && !(got=await replyOf(j.id))) await sleep(1500);
-        if(!got){ CHAT.wait="Almost there…"; render(); const f=await chatPost({op:"fallback",id:j.id}); if(f.reply) got={text:f.reply,by:f.by}; } } }
-    if(got) CHAT.msgs.push({role:"assistant",text:got.text,by:got.by});
-    else { CHAT.err="No answer came. Try again in a minute."; }
-  }catch(e){ CHAT.err=String(e.message)==="sign in"?"Sign in under You to ask.":"The tutor could not answer just now. Try again."; CHAT.draft=text; CHAT.msgs.pop(); }
-  CHAT.busy=false; CHAT.wait=null; CHAT.bottom=true; render(); }
+        while(Date.now()<until && !(got=await replyOf(j.id))) await sleep(1200);
+        if(!got){ const f=await chatPost({op:"fallback",id:j.id}); if(f.reply) got={id:f.reply_id,text:f.reply,at:f.at}; } } }
+    if(got){ CHAT.msgs.push({id:got.id,role:"assistant",text:got.text,at:got.at||new Date().toISOString()}); CHAT.lastShown=Date.now(); CHAT.list=null; }
+    else CHAT.err="No answer came. Try again in a minute.";
+  }catch(e){ CHAT.err=String(e.message)==="sign in"?"Sign in under You to ask.":"The tutor could not answer just now. Try again."; CHAT.draft=text; CHAT.msgs.pop(); CHAT.ctx=ctx; }
+  clearTimeout(slow); CHAT.busy=false; CHAT.wait=null; CHAT.bottom=true; render(); }
+
 /* From a marked question: the chat opens over it, carrying the question, the right answer and the learner's answer. */
-function askAbout(q,a){ const right=rightOf(q);
-  CHAT.ctx={q:q.q||(q.words||[]).join(" ")||(q.parts||[]).join(" "), options:q.o||q.parts||undefined, right, given:a&&a.given!==undefined?String(a.given).replace(/ \| /g," "):undefined, why:q.why, kind:q.kind};
-  CHAT.draft=a&&a.ok===false?"Why is it “"+right+"” and not “"+String(a.given).replace(/ \| /g," ")+"”?":"Can you explain why “"+right+"” is right here?";
+function askAbout(q,a){ const right=rightOf(q), given=a&&a.given!==undefined?String(a.given).replace(/ \| /g," "):undefined;
+  CHAT.ctx={q:q.q||(q.words||[]).join(" ")||(q.parts||[]).join(" "), options:q.o||q.parts||undefined, right, given, why:q.why, kind:q.kind};
+  CHAT.view="thread"; CHAT.draft=a&&a.ok===false?"Why is it “"+right+"” and not “"+given+"”?":"Can you explain why “"+right+"” is right here?";
   openView("ask"); }
+
+/* A tutor reply: plain lines, example lines (✓ / ✗) and at most one learning block, checked before it shows. */
+function parseTutor(text){ text=String(text||""); let block=null;
+  const m=text.match(/<block>([\s\S]*?)<\/block>/); if(m){ try{ block=okBlock(JSON.parse(m[1])); }catch(e){ block=null; } text=text.replace(m[0],""); }
+  return {lines:text.split("\n").map(l=>l.trim()).filter(Boolean), block}; }
+const S_=x=>typeof x==="string"&&x.trim().length>0;
+const hasI=(s,w)=>S_(s)&&S_(w)&&s.toLowerCase().includes(w.toLowerCase());
+function okBlock(b){ if(!b||typeof b!=="object") return null;
+  if(b.kind==="marked") return hasI(b.sentence,b.wrong)&&S_(b.right)&&b.right.toLowerCase()!==b.wrong.toLowerCase()?b:null;
+  if(b.kind==="swap") return hasI(b.sentence,b.subject)&&Array.isArray(b.options)&&b.options.includes(b.answer)&&b.options.length<=4
+    &&Array.isArray(b.verbs)&&b.verbs.includes(b.verb)&&new Set(b.verbs).size===b.verbs.length&&b.verbs.length<=3?b:null;
+  if(b.kind==="choose") return S_(b.q)&&Array.isArray(b.options)&&b.options.length>=2&&b.options.length<=4&&new Set(b.options).size===b.options.length&&b.options.includes(b.answer)?b:null;
+  if(b.kind==="better") return S_(b.from)&&S_(b.to)?b:null;
+  return null; }
+function blockDone(id){ const st=CHAT.blk[id]; if(!id||!st) return; st.at=new Date().toISOString(); persistBlk();
+  chatPost({op:"block",id,result:st}).catch(()=>{}); }
+const persistBlk=()=>{};
+/* Sentence with one part set apart: the wrong word (marked) or the subject pill (swap). Flows as one sentence. */
+function sentenceWith(sentence, part, el){ const i=sentence.toLowerCase().indexOf(part.toLowerCase());
+  return $("p",{class:"bsent"},[sentence.slice(0,i), el, sentence.slice(i+part.length)]); }
+/* The swap test's sentence: the subject becomes the tapped word, and once the verb is chosen it changes in place too. */
+function swapSentence(b,st,pill){ const L=b.sentence.toLowerCase(), i=L.indexOf(b.subject.toLowerCase()), e=i+b.subject.length;
+  const wrongV=b.verbs.find(v=>v!==b.verb), j=st.v&&wrongV?L.indexOf(wrongV.toLowerCase(),e):-1;
+  if(j<0) return $("p",{class:"bsent"},[b.sentence.slice(0,i),pill,b.sentence.slice(e)]);
+  return $("p",{class:"bsent"},[b.sentence.slice(0,i),pill,b.sentence.slice(e,j),$("span",{class:"rightw",text:b.verb}),b.sentence.slice(j+wrongV.length)]); }
+function blockCard(id,b){ const st=CHAT.blk[id]||(CHAT.blk[id]={}), set=o=>{ Object.assign(st,o); render(); };
+  const out=[], teach=t=>S_(t)?$("p",{class:"bteach",text:t}):null, ask=t=>$("p",{class:"bask",text:t});
+  const opt=(label,state,fn)=>$("button",{class:"opt"+(state?" "+state:""),disabled:!fn,on:fn?{click:fn}:{}},[$("span",{text:label}),
+    state==="right"?$("span",{class:"bmark ok"},svg(ICON.check)):state==="wrong"?$("span",{class:"bmark no"},svg(ICON.x)):null]);
+  if(b.kind==="marked"){
+    out.push(ask("Your sentence has one word to fix"), sentenceWith(b.sentence,b.wrong,$("span",{class:"wrongw",text:b.sentence.substr(b.sentence.toLowerCase().indexOf(b.wrong.toLowerCase()),b.wrong.length)})));
+    out.push(cap(st.pick?"":"Tap the right one."));
+    const two=(id%2?[b.wrong,b.right]:[b.right,b.wrong]); const box=$("div",{class:"opts"});
+    two.forEach(o=>box.append(opt(o, st.pick?(o===b.right?"right":o===st.pick?"wrong":""):"", st.pick?null:()=>{ set({pick:o,ok:o===b.right}); blockDone(id); })));
+    out.push(box); if(st.pick) out.push(teach(b.teach)); }
+  else if(b.kind==="swap"){
+    const shown=st.sw||b.subject;
+    out.push(ask(st.sw?"Now the verb. Which one goes with “"+st.sw+"”?":"Tap the word that can replace the subject"),
+      swapSentence(b,st,$("span",{class:"pill"+(st.sw?" on":""),text:shown})));
+    if(st.sw) out.push(cap(b.subject+" → "+st.sw));
+    const chips=$("div",{class:"parts"}); b.options.forEach(o=>chips.append($("button",{class:"chip"+(st.sw===o?" right":(st.miss||[]).includes(o)?" wrong":""),disabled:!!st.sw,
+      on:{click:()=>{ if(o===b.answer) set({sw:o}); else set({miss:[...(st.miss||[]),o]}); }}},o)));
+    out.push(chips); if((st.miss||[]).length&&!st.sw) out.push(cap("Not that one. Who is in the subject?"));
+    if(st.sw){ const box=$("div",{class:"opts two"});
+      (id%2?b.verbs.slice().reverse():b.verbs).forEach(v=>box.append(opt(v, st.v?(v===b.verb?"right":v===st.v?"wrong":""):"", st.v?null:()=>{ set({v,ok:v===b.verb}); blockDone(id); })));
+      out.push(box); if(st.v) out.push(teach(b.teach)); } }
+  else if(b.kind==="choose"){
+    out.push(ask("Try one"), $("p",{class:"bq",text:b.q})); const box=$("div",{class:"opts"}), k=(id||0)%b.options.length;
+    b.options.slice(k).concat(b.options.slice(0,k)).forEach(o=>box.append(opt(o, st.pick?(o===b.answer?"right":o===st.pick?"wrong":""):"", st.pick?null:()=>{ set({pick:o,ok:o===b.answer}); blockDone(id); })));
+    out.push(box); if(st.pick) out.push($("p",{class:st.ok?"bres ok":"bres no",text:st.ok?"Right.":"The answer: "+b.answer}), teach(b.teach)); }
+  else if(b.kind==="better"){
+    out.push(ask("Say it better"), $("div",{class:"better"},[$("span",{class:"from",text:b.from}),$("span",{class:"arrow",text:"→"}),$("span",{class:"to",text:b.to})]));
+    if(S_(b.why)) out.push(cap(b.why));
+    if(!st.seen) out.push($("div",{class:"trow"},[tbtn("Got it",()=>{ set({seen:true}); blockDone(id); })])); }
+  return $("div",{class:"blk"},out); }
+
+/* The first open: four questions, answered in a tap, then his own sentence. Once per learner on this phone
+   (schema v1 keeps it in the database). Scripted, so nothing waits on the tutor. */
+const INTAKE=[
+  {k:"hello", bot:n=>"Hey "+n+"! I'm your English tutor. Four quick questions, so I can help you your way."},
+  {k:"ambition", bot:()=>"How ambitious would you rate yourself?"},
+  {k:"area", bot:()=>"What is your area?", opts:["Engineering","Science","Commerce","Arts","Medical","Something else"]},
+  {k:"help", bot:()=>"Where should English help you most?", many:true, opts:["Speaking with confidence","Interviews","Writing","Exams","Talking with friends"]},
+  {k:"hardest", bot:()=>"What feels hardest right now?", opts:["Grammar","Finding the right word","Speaking without stopping","Understanding fast speech"]},
+  {k:"sentence", bot:()=>"Last one: write one sentence about what you want to do with English next year."}];
+function intakeNeeded(){ return !!ME.who && !profile() && !CHAT.ctx && Array.isArray(CHAT.msgs) && CHAT.msgs.length===0; }
+function intakeSave(done){ const a=CHAT.intake.ans; localStorage.setItem(PKEY(),JSON.stringify(Object.assign({},a,{done:!!done,at:new Date().toISOString()}))); }
+function intakeNext(val){ const it=CHAT.intake, q=INTAKE[it.step]; if(val!==undefined) it.ans[q.k]=val; it.shown.push({q:it.step,val}); it.step++;
+  if(it.step===INTAKE.length-1) intakeSave(false); render(); CHAT.bottom=true; }
+function intakeSkipAll(){ CHAT.intake.ans.skipped=true; intakeSave(true); CHAT.intake=null; render(); }
+function intakeView(list){ const it=CHAT.intake, n=NAMES[ME.who]||"";
+  it.shown.forEach(s=>{ list.append(botRow([INTAKE[s.q].bot(n)])); list.append(meRow(s.val===undefined?(s.q===0?"Let's go":"Skip"):s.q===1?s.val+" out of 10":Array.isArray(s.val)?s.val.join(", "):String(s.val))); });
+  const q=INTAKE[it.step]; list.append(botRow([q.bot(n)]));
+  const card=[], skip=$("div",{class:"trow"},[tbtn(it.step===0?"Skip":"Skip",()=>it.step===0?intakeSkipAll():intakeNext(undefined))]);
+  if(q.k==="hello") card.push(btn("Let's go",()=>intakeNext(undefined)));
+  else if(q.k==="ambition"){ const v=it.rate||5, val=$("p",{class:"rateval"},[$("b",{text:String(v)}),$("span",{class:"caption",text:" of 10"})]);
+    const r=$("input",{type:"range",min:"1",max:"10",step:"1",value:String(v),"aria-label":"How ambitious, 1 to 10",on:{input:e=>{ it.rate=+e.target.value; val.firstChild.textContent=e.target.value; }}});
+    card.push(val,r,$("div",{class:"trow split"},[cap("Taking it easy"),cap("Very ambitious")]),btn("Done",()=>intakeNext(it.rate||5))); }
+  else if(q.many){ it.pick=it.pick||[]; const chips=$("div",{class:"parts"});
+    q.opts.forEach(o=>chips.append($("button",{class:"chip"+(it.pick.includes(o)?" on":""),"aria-pressed":it.pick.includes(o)?"true":"false",on:{click:()=>{ it.pick=it.pick.includes(o)?it.pick.filter(x=>x!==o):[...it.pick,o]; render(); }}},o)));
+    card.push(chips,btn("Done",()=>{ const p=it.pick; it.pick=null; intakeNext(p); },!it.pick.length)); }
+  else if(q.opts){ const box=$("div",{class:"opts"}); q.opts.forEach(o=>box.append($("button",{class:"opt",on:{click:()=>intakeNext(o)}},[$("span",{text:o})]))); card.push(box); }
+  else card.push(cap("One sentence is enough. Type it in the box below."));
+  card.push(skip); list.append($("div",{class:"blk"},card)); }
+
 const ava=()=>$("span",{class:"ava"},svg(LOGO));
+const botRow=(nodes,time,showAva=true)=>$("div",{class:"mgroup bot"},[$("div",{class:"mrow bot"},[showAva?ava():$("span",{class:"ava blank"}),$("div",{class:"mcol"},nodes.map(t=>typeof t==="string"?$("div",{class:"msg",text:t}):t))]),time?$("p",{class:"mtime bot",text:time}):null]);
+const meRow=(t,time)=>$("div",{class:"mgroup me"},[$("div",{class:"mrow me"},[$("div",{class:"msg",text:t})]),time?$("p",{class:"mtime",text:time}):null]);
+function tutorNodes(m){ const p=parseTutor(m.text), nodes=[]; let para=[];
+  const flush=()=>{ if(para.length){ nodes.push($("div",{class:"msg",text:para.join("\n")})); para=[]; } };
+  p.lines.forEach(l=>{ const ex=/^([✓✗])\s*(.+)$/.exec(l); if(ex){ flush(); const ok=ex[1]==="✓";
+      nodes.push($("div",{class:"msg ex"},[$("span",{class:"bmark "+(ok?"ok":"no"),"aria-label":ok?"Right":"Wrong"},svg(ok?ICON.check:ICON.x)),$("span",{text:ex[2]})])); }
+    else para.push(l); });
+  flush(); return {nodes, block:p.block}; }
+function chatHeader(over){
+  if(CHAT.view==="list") return $("div",{class:"chead"},[$("button",{class:"hbtn","aria-label":"Back to the chat",on:{click:()=>{ CHAT.view="thread"; render(); }}},svg(ICON.back)),
+    $("div",{class:"htitle"},[$("p",{class:"heading",text:"Chats"}),cap("Tap one to continue it.")]),$("span")]);
+  return $("div",{class:"chead"},[over?$("button",{class:"hbtn","aria-label":"Back to the question",on:{click:()=>history.back()}},svg(ICON.back)):null, ava(),
+    $("div",{class:"htitle"},[$("p",{class:"heading",text:"Tutor"}),cap(over?"About your answer":"Ask me anything about English")]),
+    $("button",{class:"hbtn","aria-label":"Chats",on:{click:()=>{ CHAT.view="list"; loadList(); render(); }}},svg(ICON.chats)),
+    $("button",{class:"hbtn","aria-label":"New chat",on:{click:newChat}},svg(ICON.plus))]); }
+function chatListView(){ const out=[];
+  if(CHAT.list===null){ loadList(); out.push(cap("Loading your chats…")); return out; }
+  if(CHAT.list==="loading"){ out.push(cap("Loading your chats…")); return out; }
+  if(!CHAT.list.length){ out.push(cap("No chats yet. Ask your first question.")); return out; }
+  const now=new Date(), d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(), DAY_MS=86400000;
+  const groupOf=iso=>{ const t=new Date(iso).getTime(); return t>=d0?"Today":t>=d0-DAY_MS?"Yesterday":t>=d0-6*DAY_MS?"This week":"Earlier"; };
+  let g=null; CHAT.list.forEach(c=>{ const gg=groupOf(c.at); if(gg!==g){ g=gg; out.push($("p",{class:"daysep",text:g})); }
+    out.push($("button",{class:"crow",on:{click:()=>{ CHAT.thread=c.thread; localStorage.setItem("eq-chat-thread",c.thread); CHAT.msgs=null; CHAT.view="thread"; CHAT.ctx=null; render(); }}},[
+      $("div",{class:"crow1"},[$("span",{class:"ctitle",text:c.title}),$("span",{class:"caption",text:g==="Today"||g==="Yesterday"?hhmm(c.at):dayName(c.at)})]),
+      $("p",{class:"caption clast",text:c.last}), c.fromQ?$("span",{class:"tag",text:"From a question"}):null])); });
+  return out; }
 function chatView(over){
-  const name=NAMES[ME.who]||"";
-  const out=over?[$("h2",{text:"Ask the tutor"})]:[toprow(), $("h2",{text:"Ask"})];
+  const out=[chatHeader(over)];
   if(!sb){ out.push(cap("The tutor needs the internet.")); return out; }
   if(!ME.ready){ out.push(cap("Loading…")); return out; }
   if(!ME.who){ out.push($("div",{class:"card"},[$("p",{class:"heading",text:"Your English tutor"}),
       $("p",{class:"muted",text:"Ask about any rule, any sentence, or a mistake you made. Sign in first, so it knows your mistakes."})]),
     btn("Sign in under You",()=>setTab("me"))); return out; }
+  if(CHAT.view==="list") return out.concat(chatListView());
   if(CHAT.msgs===null){ loadChat(); out.push(cap("Loading your chat…")); return out; }
-  out.push($("div",{class:"trow split"},[cap("It knows your last session's mistakes."), CHAT.msgs.length?tbtn("New chat",newChat):null]));
-  const list=$("div",{class:"msgs"});
-  const bot=(t,cls)=>$("div",{class:"mrow bot"},[ava(),$("div",{class:"msg"+(cls?" "+cls:""),text:t})]);
-  if(!CHAT.msgs.length){ list.append(bot("Hello"+(name?", "+name:"")+"."), bot("Ask me about any sentence or rule. I can also check a sentence you write."));
-    if(!CHAT.ctx && !CHAT.busy){ const sg=$("div",{class:"sugs"});
-      ["Explain my last mistake","When do I use is and when are?","Check my sentence: "].forEach(t=>sg.append($("button",{class:"chip",on:{click:()=>{ if(t.endsWith(": ")){ CHAT.draft=t; render(); const ta=document.getElementById("chatin"); if(ta){ ta.focus(); ta.setSelectionRange(t.length,t.length); } } else sendChat(t); }}},t)));
-      list.append(sg); } }
-  CHAT.msgs.forEach(m=>list.append(m.role==="user"?$("div",{class:"mrow me"},[$("div",{class:"msg",text:m.text})]):bot(m.text)));
-  if(CHAT.wait) list.append(bot(CHAT.wait,"wait"));
+  if(!CHAT.intake && intakeNeeded()) CHAT.intake={step:0,ans:{},shown:[]};
+  if(CHAT.intake && (CHAT.ctx||CHAT.msgs.length)) CHAT.intake=null;
+  const ctx=CHAT.ctx||(CHAT.msgs.find(m=>m.context)||{}).context;
+  if(ctx) out.push($("div",{class:"ctxs"},[$("p",{text:ctx.q}), ctx.given?$("div",{class:"ctxrow"},[cap("Your answer"),$("span",{class:"bmark no"},svg(ICON.x)),$("span",{class:"bad",text:ctx.given})]):null,
+    $("div",{class:"ctxrow"},[cap("The answer"),$("span",{class:"bmark ok"},svg(ICON.check)),$("span",{class:"good",text:ctx.right})])]));
+  const list=$("div",{class:"msgs","aria-live":"polite"});
+  if(CHAT.intake) intakeView(list);
+  else if(!CHAT.msgs.length) list.append(botRow(["Hello"+(NAMES[ME.who]?", "+NAMES[ME.who]:"")+".","Ask me about any sentence or rule. I can also check a sentence you write."]));
+  let day=null, pending=false; const ms=CHAT.msgs;
+  ms.forEach((m,i)=>{ const dk=dayKey(m.at); if(dk!==day){ day=dk; list.append($("p",{class:"daysep",text:dayName(m.at)})); }
+    const lastOfGroup=!ms[i+1]||ms[i+1].role!==m.role||dayKey(ms[i+1].at)!==dk;
+    if(m.role==="user") list.append(meRow(m.text,lastOfGroup?hhmm(m.at):null));
+    else { const t=tutorNodes(m); list.append(botRow(t.nodes,lastOfGroup&&!t.block?hhmm(m.at):null,lastOfGroup&&!t.block));
+      if(t.block){ list.append(blockCard(m.id,t.block)); if(lastOfGroup) list.append($("p",{class:"mtime bot",text:hhmm(m.at)}));
+        const st=CHAT.blk[m.id]; if(i===ms.length-1 && !(st&&(st.pick||st.v||st.seen))) pending=true; } } });
+  if(CHAT.wait) list.append(botRow([$("div",{class:"msg wait",role:"status",text:CHAT.wait})]));
   out.push(list);
-  if(CHAT.ctx) out.push($("div",{class:"fb"},[$("b",{text:"About this question"}),$("p",{text:CHAT.ctx.q}),cap("Answer: "+CHAT.ctx.right)]));
+  if(!CHAT.intake && !CHAT.busy && ms.length===0 && !ctx){ const sg=$("div",{class:"sugs"});
+    ["Explain my last mistake","When do I use is and when are?","Check my sentence: "].forEach(t=>sg.append($("button",{class:"chip",on:{click:()=>{ if(t.endsWith(": ")){ CHAT.draft=t; render(); } else sendChat(t,"quick"); }}},t)));
+    out.push(sg); }
   if(CHAT.err) out.push($("p",{class:"caption",role:"alert",text:CHAT.err}));
-  const ta=$("textarea",{id:"chatin",rows:"1",placeholder:"Ask anything about English","aria-label":"Your question",
-    on:{input:e=>{ CHAT.draft=e.target.value; fit(e.target); }, keydown:e=>{ if(e.key==="Enter"&&!e.shiftKey&&!IOS&&matchMedia("(pointer:fine)").matches){ e.preventDefault(); sendChat(ta.value); } }}});
-  ta.value=CHAT.draft; ta.disabled=CHAT.busy;
-  const send=$("button",{class:"btn","aria-label":"Send",disabled:CHAT.busy,on:{click:()=>sendChat(ta.value)}},svg(ICON.send));
+  const intakeTyping=CHAT.intake&&INTAKE[CHAT.intake.step].k==="sentence";
+  const ta=$("textarea",{id:"chatin",rows:"1",placeholder:intakeTyping?"Your sentence":pending||CHAT.intake?"Or type your own answer":over?"Ask about this question":"Ask anything about English","aria-label":"Your message",
+    on:{input:e=>{ CHAT.draft=e.target.value; if(!CHAT.firstKey) CHAT.firstKey=Date.now(); fit(e.target); }, keydown:e=>{ if(e.key==="Enter"&&!e.shiftKey&&!IOS&&matchMedia("(pointer:fine)").matches){ e.preventDefault(); go(); } }}});
+  const go=()=>{ const v=ta.value; if(CHAT.intake){ if(!v.trim()) return; CHAT.intake.ans.sentence=v.trim(); intakeSave(true); CHAT.intake=null; sendChat(v,"intake"); } else sendChat(v); };
+  ta.value=CHAT.draft; ta.disabled=CHAT.busy||(!!CHAT.intake&&!intakeTyping);
+  const send=$("button",{class:"btn send"+(CHAT.draft.trim()?"":" idle"),"aria-label":"Send",disabled:CHAT.busy,on:{click:go}},svg(ICON.send));
   /* Over a question the box sits in the dock; on the Ask tab the tab bar owns the bottom, so it ends the page. */
-  out.push(over?$("div",{class:"dock"},[$("div",{class:"chatbar"},[ta,send]), $("div",{class:"trow"},[tbtn("← Back to the question",()=>history.back())])])
-    :$("div",{class:"chatbar"},[ta,send]));
+  out.push(over?$("div",{class:"dock"},[$("div",{class:"chatbar"},[ta,send])]):$("div",{class:"chatbar"},[ta,send]));
   return out; }
 const fit=t=>{ t.style.height="auto"; t.style.height=Math.min(140,t.scrollHeight+2)+"px"; };
 function chatAfterRender(){ const ta=document.getElementById("chatin"); if(ta){ fit(ta); if(CHAT.draft && document.activeElement!==ta && !CHAT.busy){ ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); } }
