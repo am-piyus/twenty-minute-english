@@ -142,7 +142,7 @@ async function answerByApi(q: Row) {
   const t0 = Date.now();
   const m = await model(KEY);
   const r = await anthropic("/messages", KEY, {
-    model: m, max_tokens: 700, system: q.prompt!.system, messages: [{ role: "user", content: q.prompt!.input }],
+    model: m, max_tokens: 1200, system: q.prompt!.system, messages: [{ role: "user", content: q.prompt!.input }],
   });
   const reply = (r.content ?? []).map((c: { text?: string }) => c.text ?? "").join("").trim();
   if (!reply) throw new Error("empty");

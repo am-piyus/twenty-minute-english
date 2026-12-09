@@ -168,6 +168,7 @@ textarea{min-height:120px;resize:vertical}
 .reveal{animation:eqreveal 220ms ease-out both}
 @keyframes eqreveal{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.reveal{animation:none}}
+.failrow{display:flex;justify-content:flex-end;align-items:center;gap:var(--peers)} .failrow .caption{margin:0}
 .fbrow{display:flex;align-items:center;gap:var(--peers);padding-left:40px;flex-wrap:wrap} .fbrow .caption{margin:0}
 .wrongw{color:var(--bad);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .pill{padding:3px 10px;border-radius:var(--round);background:var(--soft);border:1px solid var(--line);font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -1473,7 +1474,7 @@ function go(n){ halt(); clear(); stopRec(); if(n>S.step) saveProgress();
 const fwd=()=>go(S.step+1);
 const back=()=>{ if(S.step>0) go(S.step-1); else leave(); };
 function leave(){ halt(); clear(); stopRec(); saveProgress(); S.inflow=false; S.view=null; S.tab="today"; push(); persist(); render(); scrollTo({top:0}); }
-function setTab(t){ halt(); clear(); stopRec(); if(S.inflow) saveProgress(); S.inflow=false; S.view=null; if(t!==S.tab) { S.tab=t; push(); } persist(); render(); scrollTo({top:0}); }
+function setTab(t){ if(t==="ask") CHAT.toLast=true; halt(); clear(); stopRec(); if(S.inflow) saveProgress(); S.inflow=false; S.view=null; if(t!==S.tab) { S.tab=t; push(); } persist(); render(); scrollTo({top:0}); }
 function openView(v){ halt(); clear(); stopRec(); S.view=v; push(); render(); scrollTo({top:0}); }
 function closeView(){ S.view=null; push(); render(); scrollTo({top:0}); }
 /* The phone's back button walks back through tabs, steps and screens, never out of the app by surprise. */
@@ -2047,7 +2048,7 @@ const CHAT={view:"thread", thread:localStorage.getItem("eq-chat-thread")||null, 
 /* The open chat is kept on the phone too, so the Ask tab shows it at once while the connection starts (his ask, 2026-12-09). */
 const CKEY="eq-chat-cache";
 function cacheSave(){ try{ if(CHAT.thread&&Array.isArray(CHAT.msgs)) localStorage.setItem(CKEY,JSON.stringify({thread:CHAT.thread,msgs:CHAT.msgs.filter(m=>m.id||m.role==="user").slice(-40),blk:CHAT.blk,fb:CHAT.fb})); }catch(e){} }
-{ try{ const c=JSON.parse(localStorage.getItem(CKEY)||"null"); if(c&&c.thread&&c.thread===CHAT.thread){ CHAT.msgs=c.msgs||[]; CHAT.blk=c.blk||{}; CHAT.fb=c.fb||{}; CHAT.bottom=true; } }catch(e){} }
+{ try{ const c=JSON.parse(localStorage.getItem(CKEY)||"null"); if(c&&c.thread&&c.thread===CHAT.thread){ CHAT.msgs=c.msgs||[]; CHAT.blk=c.blk||{}; CHAT.fb=c.fb||{}; CHAT.toLast=true; } }catch(e){} }
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 function chatThread(){ if(!CHAT.thread){ CHAT.thread=uuid(); localStorage.setItem("eq-chat-thread",CHAT.thread); } return CHAT.thread; }
 function newChat(){ CHAT.thread=null; localStorage.removeItem("eq-chat-thread"); localStorage.removeItem(CKEY); CHAT.msgs=[]; CHAT.synced=true; CHAT.ctx=null; CHAT.err=null; CHAT.draft=""; CHAT.view="thread"; CHAT.list=null; render(); }
@@ -2065,7 +2066,7 @@ async function loadChat(){ if(!sb||!ME.who||CHAT.loading) return; if(!CHAT.threa
     const first=CHAT.msgs===null;
     CHAT.msgs=(data||[]).map(m=>{ if(m.meta&&m.meta.block_result) CHAT.blk[m.id]=m.meta.block_result; if(m.meta&&m.meta.feedback) CHAT.fb[m.id]=m.meta.feedback;
       return {id:m.id,role:m.role,text:m.text,at:m.created_at,context:m.context}; });
-    if(first) CHAT.bottom=true; cacheSave(); }
+    if(first) CHAT.toLast=true; cacheSave(); }
   catch(e){ CHAT.msgs=CHAT.msgs||[]; }
   CHAT.loading=false; CHAT.synced=true; render(); }
 async function loadList(){ if(!sb||!ME.who) return; CHAT.list="loading";
@@ -2101,10 +2102,13 @@ async function sendChat(text,input){
         while(Date.now()<until && !(got=await replyOf(j.id))) await sleep(700);
         if(!got){ const f=await chatPost({op:"fallback",id:j.id}); if(f.reply) got={id:f.reply_id,text:f.reply,at:f.at}; } } }
     if(got){ CHAT.msgs.push({id:got.id,role:"assistant",text:got.text,at:got.at||new Date().toISOString()}); CHAT.lastShown=Date.now(); CHAT.list=null;
-      CHAT.anchor=got.id||"new"; CHAT.fresh=got.id||"new"; cacheSave(); }
-    else CHAT.err="No answer came. Try again in a minute.";
-  }catch(e){ CHAT.err=String(e.message)==="sign in"?"Sign in under You to ask.":"The tutor could not answer just now. Try again."; CHAT.draft=text; CHAT.msgs.pop(); CHAT.ctx=ctx; }
-  clearTimeout(slow); CHAT.busy=false; CHAT.wait=null; if(!got) CHAT.bottom=true; render(); }
+      CHAT.fresh=got.id||"new"; cacheSave(); }
+    else failed(text,input,ctx,"No answer came.");
+  }catch(e){ if(String(e.message)==="sign in") CHAT.err="Sign in under You to ask."; failed(text,input,ctx,"Not answered."); }
+  clearTimeout(slow); CHAT.busy=false; CHAT.wait=null; render(); }
+/* A message that got no answer stays in place, marked, with Resend under it. */
+function failed(text,input,ctx,why){ const m=[...CHAT.msgs].reverse().find(x=>x.role==="user"&&x.text===text&&!x.id); if(m){ m.failed=why; m.input=input; m.ctx=ctx; } }
+function resend(m){ CHAT.msgs=CHAT.msgs.filter(x=>x!==m); CHAT.ctx=m.ctx||null; CHAT.err=null; sendChat(m.text,m.input); }
 
 /* From a marked question: the chat opens over it, carrying the question, the right answer and the learner's answer. */
 function askAbout(q,a){ const right=rightOf(q), given=a&&a.given!==undefined?String(a.given).replace(/ \| /g," "):undefined;
@@ -2245,7 +2249,8 @@ function chatView(over){
   let day=null, pending=false; const ms=CHAT.msgs;
   ms.forEach((m,i)=>{ const dk=dayKey(m.at); if(dk!==day){ day=dk; list.append($("p",{class:"daysep",text:dayName(m.at)})); }
     const lastOfGroup=!ms[i+1]||ms[i+1].role!==m.role||dayKey(ms[i+1].at)!==dk;
-    if(m.role==="user") list.append(meRow(m.text,lastOfGroup?hhmm(m.at):null));
+    if(m.role==="user"){ list.append(meRow(m.text,lastOfGroup&&!m.failed?hhmm(m.at):null));
+      if(m.failed) list.append($("div",{class:"failrow"},[cap(m.failed),tbtn("Resend",()=>resend(m),CHAT.busy)])); }
     else { const t=tutorNodes(m), g=botRow(t.nodes,lastOfGroup&&!t.block?hhmm(m.at):null,lastOfGroup&&!t.block), fresh=m.id===CHAT.fresh||(!m.id&&CHAT.fresh==="new");
       g.dataset.mid=m.id||"new"; if(fresh) g.classList.add("fresh"); list.append(g);
       if(t.block){ const bc=blockCard(m.id,t.block); if(fresh) bc.classList.add("fresh"); list.append(bc); if(lastOfGroup) list.append($("p",{class:"mtime bot",text:hhmm(m.at)}));
@@ -2272,14 +2277,17 @@ function chatView(over){
 function vote(id,v){ CHAT.fb[id]=v; cacheSave(); render(); chatPost({op:"feedback",id,value:v}).catch(()=>{}); }
 const fit=t=>{ t.style.height="auto"; t.style.height=Math.min(140,t.scrollHeight+2)+"px"; };
 function chatAfterRender(){ const ta=document.getElementById("chatin"); if(ta){ fit(ta); if(CHAT.draft && document.activeElement!==ta && !CHAT.busy){ ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); } }
-  if(CHAT.bottom){ CHAT.bottom=false; requestAnimationFrame(()=>scrollTo({top:document.body.scrollHeight})); }
-  /* A new reply: the page stops where the reply starts, and its lines fade in one by one; he scrolls on when he has read. */
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+  if(CHAT.bottom){ CHAT.bottom=false; requestAnimationFrame(()=>scrollTo({top:document.body.scrollHeight,behavior:calm})); }
+  /* Back to a chat: open where his last message and its answer begin, not at the very bottom. */
+  if(CHAT.toLast && Array.isArray(CHAT.msgs) && CHAT.msgs.length){ CHAT.toLast=false; requestAnimationFrame(()=>{ const all=document.querySelectorAll(".msgs .mgroup.me"), el=all[all.length-1];
+      if(!el){ scrollTo({top:document.body.scrollHeight}); return; } const head=document.querySelector(".chead"), off=(head?head.offsetHeight:56)+16;
+      scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-off)}); }); }
+  /* A new reply: the page stays where it is; the reply's lines fade in one by one below; he scrolls on when he wants. */
   if(CHAT.fresh){ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelectorAll(".fresh .msg, .blk.fresh, .fbrow.fresh").forEach((el,i)=>{ if(!reduce){ el.style.animationDelay=(i*450)+"ms"; el.classList.add("reveal"); } });
     CHAT.fresh=null; }
-  if(CHAT.anchor){ const el=document.querySelector('[data-mid="'+CHAT.anchor+'"]'); CHAT.anchor=null;
-    if(el) requestAnimationFrame(()=>{ const head=document.querySelector(".chead"), off=(head?head.offsetHeight:56)+16;
-      scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-off)}); }); } }
+ }
 const REASON_URL=SB_URL+"/functions/v1/english-reason";
 async function authToken(){ if(!sb||!ME.who) return null; try{ const {data:{session}}=await sb.auth.getSession(); return session?session.access_token:null; }catch(e){ return null; } }
 function checkReason(q,given,text){ const ctl=new AbortController();
