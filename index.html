@@ -213,6 +213,13 @@ textarea{min-height:120px;resize:vertical}
 .chatbar textarea{flex:1;min-height:52px;max-height:140px;resize:none;padding:14px 16px}
 .chatbar .btn{flex:0 0 52px;width:52px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .chatbar .btn svg{width:22px;height:22px} .chatbar .btn.idle{background:var(--soft);color:var(--muted)}
+/* Ask: a voice turn. While it records or sends, the clock and Stop take the text box's place; a note is a card of lines. */
+.chatbar .vbox{flex:1;min-width:0;min-height:52px;display:flex;align-items:center;gap:var(--peers);padding:0 16px;border:1px solid var(--line);border-radius:var(--control);background:var(--surface)}
+.vbox i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.vbox b{font:700 20px/26px var(--display);font-variant-numeric:tabular-nums}
+.vbox .caption{margin:0 0 0 auto}
+.chatbar .btn.stop{background:var(--bad);color:var(--bg)}
+.bnote{display:flex;flex-direction:column} .bnote .msg{padding:4px 0}
 .sugs{display:flex;flex-wrap:wrap;gap:var(--peers);margin-top:var(--group)}
 .fb{display:flex;flex-direction:column;gap:4px;padding:var(--group);border-radius:var(--control);background:var(--soft)}
 .fb b{font:700 15px/20px var(--body)} .fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
@@ -1562,6 +1569,8 @@ const ICON={
  plus:I('<path d="M12 5v14M5 12h14"/>'),
  send:I('<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>'),
  x:I('<path d="M6 6l12 12M18 6L6 18"/>'),
+ mic:I('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>'),
+ stop:I('<rect x="6" y="6" width="12" height="12" rx="2"/>',true),
  check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
  flame:I('<path d="M12 2.5c.6 3.2 3 5 4.7 7.2A7 7 0 1 1 5 13.5c0-1.6.6-3 1.6-4.1.2 1.9 1.3 3 2.6 3.2-.4-3.8 1-7.4 2.8-10.1z"/>',true),
  star:I('<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>',true),
@@ -1660,6 +1669,9 @@ async function upload(path, blob, type){
   if(!r.ok) throw new Error(r.status);
 }
 const hm=()=>{ const d=new Date(); return String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0"); };
+/* The recorder, shared by the Speak step and a voice turn in Ask: the best type this phone records, and the file ending for it. */
+const pickMime=()=>["audio/webm","audio/mp4","audio/ogg"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+const audioExt=type=>({"audio/mp4":"m4a","audio/ogg":"ogg"}[type]||"webm");
 /* A countdown on the wall clock, so a locked screen or a background tab cannot stretch it. A pause moves the
    end time forward by the length of the pause. */
 function countdown(secs, clk, onEnd){ const st={end:Date.now()+secs*1000,done:false}; CD.push(st); SHIFT.push(d=>{ st.end+=d; });
@@ -2136,7 +2148,7 @@ function speak(){
   const mic=$("button",{class:"mic",on:{click:async()=>{
     if(rec && rec.state==="recording"){ rec.stop(); return; }
     let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ status.textContent="Allow the microphone to record."; return; }
-    const mime=["audio/webm","audio/mp4","audio/ogg"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+    const mime=pickMime();
     const chunks=[]; const r=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); rec=r;
     let t0=Date.now(); const CAP=600000;
     r.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); if(Date.now()-t0>=CAP && r.state==="recording") r.stop(); };
@@ -2145,7 +2157,7 @@ function speak(){
       const secs=Math.round((Date.now()-t0)/1000); S.spokeSecs=secs; S.extraSecs=Math.max(0,secs-120); persist();
       if(S.extraSecs) extra.textContent="You spoke "+fmt(S.extraSecs)+" beyond the 2 minutes. Extra speaking is extra practice ✓";
       const type=(r.mimeType||mime||"audio/webm").split(";")[0];
-      const blob=new Blob(chunks,{type}); const ext={"audio/mp4":"m4a","audio/ogg":"ogg"}[type]||"webm";
+      const blob=new Blob(chunks,{type}); const ext=audioExt(type);
       const path=S.who+"/"+today()+"/"+hm()+"-speaking."+ext;
       const send=async()=>{ status.textContent="Sending…"; try{ await upload(path,blob,type); S.sent=true; persist(); status.textContent="Sent ✓ · You can record again."; toast("Recording sent"); }
         catch(e){ status.replaceChildren("Not sent. It is kept on this phone. ", tbtn("Try again",send)); toast("Not sent. It is kept on this phone.","bad",{label:"Try again",fn:send}); } };
@@ -2181,7 +2193,7 @@ function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(pr
    in (marked sentence, swap test, try one, say it better). Chats are kept per thread and can be continued from Chats. */
 const CHAT_URL=SB_URL+"/functions/v1/english-chat";
 const CHAT={view:"thread", thread:localStorage.getItem("eq-chat-thread")||null, msgs:null, list:null, loading:false, busy:false, wait:null,
-  ctx:null, draft:"", err:null, bottom:false, blk:{}, fb:{}, lastShown:0, firstKey:0, intake:null, synced:false, warmed:false, anchor:null, fresh:null};
+  ctx:null, draft:"", err:null, bottom:false, blk:{}, fb:{}, lastShown:0, firstKey:0, intake:null, synced:false, warmed:false, anchor:null, fresh:null, voice:null};
 /* The open chat is kept on the phone too, so the Ask tab shows it at once while the connection starts (his ask, 2026-12-09). */
 const CKEY="eq-chat-cache";
 function cacheSave(){ try{ if(CHAT.thread&&Array.isArray(CHAT.msgs)) localStorage.setItem(CKEY,JSON.stringify({thread:CHAT.thread,msgs:CHAT.msgs.filter(m=>m.id||m.role==="user").slice(-40),blk:CHAT.blk,fb:CHAT.fb})); }catch(e){} }
@@ -2197,12 +2209,12 @@ function dayName(iso){ const d=new Date(iso), t=new Date(); const k=dayKey(iso);
   if(k===dayKey()) return "Today"; t.setDate(t.getDate()-1); if(k===dayKey(t.toISOString())) return "Yesterday";
   return d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"}); }
 
-async function loadChat(){ if(!sb||!ME.who||CHAT.loading) return; if(!CHAT.thread){ CHAT.msgs=[]; return; }
+async function loadChat(){ if(!sb||!ME.who||CHAT.loading) return; if(!CHAT.thread){ CHAT.msgs=[]; CHAT.synced=true; Promise.resolve().then(render); return; }
   CHAT.loading=true;
   try{ const {data}=await sb.from("english_chat").select("id,role,text,created_at,context,meta").eq("thread",CHAT.thread).order("id",{ascending:true}).limit(80);
     const first=CHAT.msgs===null;
     CHAT.msgs=(data||[]).map(m=>{ if(m.meta&&m.meta.block_result) CHAT.blk[m.id]=m.meta.block_result; if(m.meta&&m.meta.feedback) CHAT.fb[m.id]=m.meta.feedback;
-      return {id:m.id,role:m.role,text:m.text,at:m.created_at,context:m.context,quote:m.meta&&m.meta.quote?m.meta.quote.text:undefined}; });
+      return {id:m.id,role:m.role,text:m.text,at:m.created_at,context:m.context,quote:m.meta&&m.meta.quote?m.meta.quote.text:undefined,voice:m.meta&&m.meta.voice?m.meta.voice:undefined}; });
     if(first) CHAT.toLast=true; cacheSave(); }
   catch(e){ CHAT.msgs=CHAT.msgs||[]; }
   CHAT.loading=false; CHAT.synced=true; render(); }
@@ -2217,6 +2229,54 @@ async function loadList(){ if(!sb||!ME.who) return; CHAT.list="loading";
 async function chatPost(body){ const tok=await authToken(); if(!tok) throw new Error("sign in");
   const r=await fetch(CHAT_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({})); if(!r.ok && !j.reply) throw new Error(j.error||String(r.status)); return j; }
+
+/* A voice turn in Ask (the-dots: English Quest, the Tutor Chat; his ruling, 2026-12-12): he speaks instead of typing. The
+   recording goes to Storage the way the Speak step's does, then the function keeps a line for it in the thread. No reply
+   ever comes (the laptop marks it that night), so a voice row is never "not answered": it is not sent to the tutor as a
+   question, nothing waits for it or polls for it, and it has no Resend. A recording that did not get through stays in
+   memory with Try again, never lost without a word. CHAT.voice: ask (waiting for the mic) · rec · send · fail. */
+const VOICE_MIN=3, VOICE_MAX=60;
+const inChat=()=>S.view==="ask"||(!S.view&&!S.inflow&&S.tab==="ask");
+async function voiceStart(){
+  if(CHAT.voice||CHAT.busy||!ME.who) return;
+  const V=CHAT.voice={st:"ask",who:ME.who,thread:chatThread()}; render();
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ CHAT.voice=null; render(); toast("Microphone blocked: allow it to speak here","bad"); return; }
+  /* He left the chat while the phone was asking: nothing may record out of sight. */
+  if(CHAT.voice!==V||!inChat()){ stream.getTracks().forEach(t=>t.stop()); if(CHAT.voice===V){ CHAT.voice=null; render(); } return; }
+  const mime=pickMime(), chunks=[], r=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); rec=r;
+  V.st="rec"; V.t0=Date.now();
+  r.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); if(Date.now()-V.t0>=VOICE_MAX*1000 && r.state==="recording") r.stop(); };
+  r.onstop=()=>{ clear(); stream.getTracks().forEach(t=>t.stop()); voiceStopped(V,new Blob(chunks,{type:(r.mimeType||mime||"audio/webm").split(";")[0]})); };
+  SHIFT.push(d=>{ V.t0+=d; });   /* a pause moves the start forward, as in the Speak step */
+  timers.push(setInterval(()=>{ if(PZ.on) return; const s=Math.floor((Date.now()-V.t0)/1000); if(V.clk) V.clk.textContent=fmt(Math.min(s,VOICE_MAX)); if(s>=VOICE_MAX && r.state==="recording") r.stop(); },250));
+  r.start(1000); render(); }
+function voiceStopped(V,blob){
+  const secs=Math.min(VOICE_MAX,Math.round((Date.now()-V.t0)/1000));
+  if(secs<VOICE_MIN){ CHAT.voice=null; render(); toast("Too short: hold on and speak for a few seconds","info"); return; }
+  Object.assign(V,{st:"send",secs,blob,type:blob.type,path:V.who+"/"+today()+"/"+hm()+"-chat-speaking."+audioExt(blob.type),up:false,tries:0});
+  voiceSend(); }
+async function voiceSend(){
+  const V=CHAT.voice; if(!V||V.busy||!V.blob) return;
+  V.busy=true; V.st="send"; render();
+  try{
+    if(!V.up){ try{ await upload(V.path,V.blob,V.type); }
+      catch(e){ if(!(V.tries&&String(e.message)==="409")) throw e; }   /* the bucket takes a path once: a second POST refused means the first got through */
+      V.up=true; }
+    const j=await chatPost({op:"voice",thread:V.thread,secs:V.secs,path:V.path}); if(!j.id) throw new Error("not saved");
+    CHAT.voice=null; CHAT.list=null;
+    if(CHAT.thread===V.thread && Array.isArray(CHAT.msgs)){
+      CHAT.msgs.push({id:j.id,role:"user",text:j.text||"🎤 Spoke "+fmt(V.secs)+" · marked tonight",at:j.at||new Date().toISOString(),voice:{path:V.path,secs:V.secs}}); cacheSave(); CHAT.bottom=true; }
+    render();
+  }catch(e){ V.tries++; V.busy=false; V.st="fail"; render(); toast("Not sent. It is kept on this phone.","bad",{label:"Try again",fn:voiceSend}); } }
+const voiceDrop=()=>{ CHAT.voice=null; render(); };
+/* The composer while a voice turn records or sends: the clock and Stop take the text box's place. */
+const voiceBox=V=>V.st==="send"?[$("div",{class:"vbox",role:"status"},[$("span",{class:"caption",text:"Sending your recording…"})])]
+  :[$("div",{class:"vbox"},[$("i",{"aria-hidden":"true"}),V.clk=$("b",{role:"timer","aria-label":"Recording time",text:fmt(Math.min(VOICE_MAX,Math.floor((Date.now()-V.t0)/1000)))}),$("span",{class:"caption",text:"Up to "+fmt(VOICE_MAX)})]),
+    $("button",{class:"btn stop","aria-label":"Stop and send",on:{click:stopRec}},svg(ICON.stop))];
+/* Today's rule as a way in, when a plan is applied for him: the function sizes it as a set of ten. */
+const todayRule=()=>{ if(!(PLAN&&PL&&ME.who&&PLAN.who===ME.who)) return null; const l=LESSON(DAY), t=(l&&l.title)||PL.rule.title;
+  return t?{label:"Today's rule: "+t,text:"10 questions on today's rule: "+t}:null; };
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function replyOf(id){ try{ const {data}=await sb.from("english_chat").select("id,text,created_at").eq("reply_to",id).maybeSingle(); return data?{id:data.id,text:data.text,at:data.created_at}:null; }catch(e){ return null; } }
 /* The wait says what the tutor is doing, in the learner's terms, never where it runs (his rule, 2026-12-09). */
@@ -2251,8 +2311,8 @@ async function sendChat(text,input,extra){
   }catch(e){ if(String(e.message)==="sign in") CHAT.err="Sign in under You to ask."; failed(text,input,ctx,"Not answered.",extra,quote); }
   clearTimeout(slow); CHAT.busy=false; CHAT.wait=null; render(); }
 /* A message that got no answer stays in place, marked, with Resend under it (a set's answers and a tag go with it). */
-function failed(text,input,ctx,why,extra,quote){ const m=[...CHAT.msgs].reverse().find(x=>x.role==="user"&&x.text===text&&!x.id); if(m){ m.failed=why; m.input=input; m.ctx=ctx; m.extra=Object.assign({},extra||{},quote?{quote}:{}); } }
-function resend(m){ CHAT.msgs=CHAT.msgs.filter(x=>x!==m); CHAT.ctx=m.ctx||null; CHAT.err=null; sendChat(m.text,m.input,m.extra&&Object.keys(m.extra).length?m.extra:undefined); }
+function failed(text,input,ctx,why,extra,quote){ const m=[...CHAT.msgs].reverse().find(x=>x.role==="user"&&x.text===text&&!x.id&&!x.voice); if(m){ m.failed=why; m.input=input; m.ctx=ctx; m.extra=Object.assign({},extra||{},quote?{quote}:{}); } }
+function resend(m){ if(m.voice) return; CHAT.msgs=CHAT.msgs.filter(x=>x!==m); CHAT.ctx=m.ctx||null; CHAT.err=null; sendChat(m.text,m.input,m.extra&&Object.keys(m.extra).length?m.extra:undefined); }
 
 /* From a marked question: the chat opens over it, carrying the question, the right answer and the learner's answer. */
 function askAbout(q,a){ const right=rightOf(q), given=a&&a.given!==undefined?String(a.given).replace(/ \| /g," "):undefined;
@@ -2305,6 +2365,7 @@ function okBlock(b){ if(!b||typeof b!=="object") return null;
     &&Array.isArray(b.verbs)&&b.verbs.includes(b.verb)&&new Set(b.verbs).size===b.verbs.length&&b.verbs.length<=3?b:null;
   if(b.kind==="choose") return S_(b.q)&&Array.isArray(b.options)&&b.options.length>=2&&b.options.length<=4&&new Set(b.options).size===b.options.length&&b.options.includes(b.answer)?b:null;
   if(b.kind==="better") return S_(b.from)&&S_(b.to)?b:null;
+  if(b.kind==="notes"){ const items=uniq(b.items).map(x=>x.slice(0,200).trim()).filter(Boolean).slice(0,8); return items.length?{kind:"notes",items}:null; }
   return null; }
 function blockDone(id){ const st=CHAT.blk[id]; if(!id||!st) return; st.at=new Date().toISOString(); cacheSave();
   chatPost({op:"block",id,result:st}).catch(()=>{}); }
@@ -2316,7 +2377,13 @@ function swapSentence(b,st,pill){ const L=b.sentence.toLowerCase(), i=L.indexOf(
   const wrongV=b.verbs.find(v=>v!==b.verb), j=st.v&&wrongV?L.indexOf(wrongV.toLowerCase(),e):-1;
   if(j<0) return $("p",{class:"bsent"},[b.sentence.slice(0,i),pill,b.sentence.slice(e)]);
   return $("p",{class:"bsent"},[b.sentence.slice(0,i),pill,b.sentence.slice(e,j),$("span",{class:"rightw",text:b.verb}),b.sentence.slice(j+wrongV.length)]); }
-function blockCard(id,b){ if(b.kind==="set") return setCard(id,b);
+/* Notes (his ruling, 2026-12-12): what the tutor wrote down to carry into tomorrow's session. One note per line; an example
+   inside a note (✓ right, ✗ wrong) goes on its own line, drawn like the chat's example lines. Nothing to tap, so nothing is sent back. */
+function notesCard(b){
+  const line=l=>{ const m=/^([✓✗])\s*(.+)$/.exec(l);
+    return m?$("div",{class:"msg ex"},[$("span",{class:"bmark "+(m[1]==="✓"?"ok":"no"),"aria-label":m[1]==="✓"?"Right":"Wrong"},svg(m[1]==="✓"?ICON.check:ICON.x)),$("span",{text:m[2]})]):$("div",{class:"msg",text:l}); };
+  return $("div",{class:"blk"},[tag("Your notes"),...b.items.map(it=>$("div",{class:"bnote"},it.split(/\s*\n\s*|\s+(?=[✓✗]\s)/).filter(Boolean).map(line))),cap("Kept for tomorrow's session.")]); }
+function blockCard(id,b){ if(b.kind==="set") return setCard(id,b); if(b.kind==="notes") return notesCard(b);
   const st=CHAT.blk[id]||(CHAT.blk[id]={}), set=o=>{ Object.assign(st,o); render(); };
   const out=[], teach=t=>S_(t)?$("p",{class:"bteach",text:t}):null, ask=t=>$("p",{class:"bask",text:t});
   const opt=(label,state,fn)=>$("button",{class:"opt"+(state?" "+state:""),disabled:!fn,on:fn?{click:fn}:{}},[$("span",{text:label}),
@@ -2486,8 +2553,8 @@ function chatHeader(over){
     $("div",{class:"htitle"},[$("p",{class:"heading",text:"Chats"}),cap("Tap one to continue it.")]),$("span")]);
   return $("div",{class:"chead"},[over?$("button",{class:"hbtn","aria-label":"Back to the question",on:{click:()=>history.back()}},svg(ICON.back)):null, ava(),
     $("div",{class:"htitle"},[$("p",{class:"heading",text:"Tutor"}),cap(over?"About your answer":"Ask me anything about English")]),
-    $("button",{class:"hbtn","aria-label":"Chats",on:{click:()=>{ CHAT.view="list"; loadList(); render(); }}},svg(ICON.chats)),
-    $("button",{class:"hbtn","aria-label":"New chat",on:{click:newChat}},svg(ICON.plus))]); }
+    $("button",{class:"hbtn","aria-label":"Chats",on:{click:()=>{ stopRec(); CHAT.view="list"; loadList(); render(); }}},svg(ICON.chats)),
+    $("button",{class:"hbtn","aria-label":"New chat",on:{click:()=>{ stopRec(); newChat(); }}},svg(ICON.plus))]); }
 function chatListView(){ const out=[];
   if(CHAT.list===null){ loadList(); out.push(cap("Loading your chats…")); return out; }
   if(CHAT.list==="loading"){ out.push(cap("Loading your chats…")); return out; }
@@ -2522,23 +2589,25 @@ function chatView(over){
   let day=null, pending=false, lastChips=null, lastSet=false; const ms=CHAT.msgs;
   ms.forEach((m,i)=>{ const dk=dayKey(m.at); if(dk!==day){ day=dk; list.append($("p",{class:"daysep",text:dayName(m.at)})); }
     const lastOfGroup=!ms[i+1]||ms[i+1].role!==m.role||dayKey(ms[i+1].at)!==dk;
-    if(m.role==="user"){ list.append(meRow(m.text,lastOfGroup&&!m.failed?hhmm(m.at):null,m.quote));
-      if(m.failed) list.append($("div",{class:"failrow"},[cap(m.failed),tbtn("Resend",()=>resend(m),CHAT.busy)])); }
+    if(m.role==="user"){ const bad=m.failed&&!m.voice; list.append(meRow(m.text,lastOfGroup&&!bad?hhmm(m.at):null,m.quote));
+      if(bad) list.append($("div",{class:"failrow"},[cap(m.failed),tbtn("Resend",()=>resend(m),CHAT.busy)])); }
     else { const t=tutorNodes(m), g=botRow(t.nodes,lastOfGroup&&!t.block?hhmm(m.at):null,lastOfGroup&&!t.block), fresh=m.id===CHAT.fresh||(!m.id&&CHAT.fresh==="new");
       g.dataset.mid=m.id||"new"; if(fresh) g.classList.add("fresh"); list.append(g);
       if(i===ms.length-1){ lastChips=t.chips; lastSet=!!(t.block&&t.block.kind==="set"); }
       if(t.block){ const bc=blockCard(m.id,t.block); if(fresh) bc.classList.add("fresh"); list.append(bc); if(lastOfGroup) list.append($("p",{class:"mtime bot",text:hhmm(m.at)}));
-        const st=CHAT.blk[m.id]; if(i===ms.length-1 && t.block.kind!=="set" && !(st&&(st.pick||st.v||st.seen))) pending=true; } } });
+        const st=CHAT.blk[m.id]; if(i===ms.length-1 && t.block.kind!=="set" && t.block.kind!=="notes" && !(st&&(st.pick||st.v||st.seen))) pending=true; } } });
   const lastBot=[...ms].reverse().find(m=>m.role==="assistant"&&m.id);
   if(lastBot && !CHAT.busy && ms[ms.length-1]===lastBot && !lastSet){ const v=CHAT.fb[lastBot.id];
     if(v||askHelp(lastBot.id)) list.append($("div",{class:"fbrow"+(lastBot.id===CHAT.fresh?" fresh":"")},v?[cap(v==="helped"?"Thanks. The tutor learns how you like to learn.":"Thanks. Next time it will try another way.")]
       :[cap("Did this help?"),tbtn("Helped",()=>vote(lastBot.id,"helped")),tbtn("Not really",()=>vote(lastBot.id,"not"))]));
     else if(!localStorage.getItem("eq-tip-tag")) list.append($("div",{class:"fbrow"+(lastBot.id===CHAT.fresh?" fresh":"")},[cap("Tip: double-tap any line of mine to ask about it.")])); }
+  if(CHAT.voice&&CHAT.voice.st==="fail") list.append($("div",{class:"failrow"},[cap("Not sent. The recording is kept on this phone."),tbtn("Try again",voiceSend),tbtn("Discard",voiceDrop)]));
   if(CHAT.wait) list.append(botRow([$("div",{class:"msg wait",role:"status",text:CHAT.wait})]));
   out.push(list);
   /* Chips: before the first message, a few ways in; after a tutor reply that offers them, its choices (gone once used). */
   let sugs=null;
   if(!CHAT.intake && !CHAT.busy && ms.length===0 && !ctx){ sugs=$("div",{class:"sugs"});
+    const tr=todayRule(); if(tr) sugs.append($("button",{class:"chip",on:{click:()=>sendChat(tr.text,"quick")}},tr.label));
     ["Practise my weak spot","Explain my last mistake","Check my sentence: "].forEach(t=>sugs.append($("button",{class:"chip",on:{click:()=>{ if(t.endsWith(": ")){ CHAT.draft=t; render(); } else sendChat(t,"quick"); }}},t))); }
   else if(lastChips && !CHAT.busy && !CHAT.intake){ sugs=$("div",{class:"sugs"}); lastChips.forEach(t=>sugs.append($("button",{class:"chip",on:{click:()=>sendChat(t,"quick")}},t))); }
   if(CHAT.err) out.push($("p",{class:"caption",role:"alert",text:CHAT.err}));
@@ -2550,8 +2619,11 @@ function chatView(over){
   const go=()=>{ const v=ta.value; if(CHAT.intake){ if(!v.trim()) return; CHAT.intake.ans.sentence=v.trim(); intakeSave(true); CHAT.intake=null; sendChat(v,"intake"); } else sendChat(v); };
   ta.value=CHAT.draft; ta.disabled=connecting||CHAT.busy||(!!CHAT.intake&&!intakeTyping); if(connecting) ta.placeholder="Connecting…";
   const send=$("button",{class:"btn send"+(CHAT.draft.trim()?"":" idle"),"aria-label":"Send",disabled:CHAT.busy,on:{click:go}},svg(ICON.send));
+  /* A voice turn: the mic sits beside Send (signed in, and this phone can record); while it records or sends, the clock and Stop take the text box's place. */
+  const V=CHAT.voice, recOn=!!V&&(V.st==="rec"||V.st==="send");
+  const mic=ME.who&&window.MediaRecorder&&!CHAT.intake?$("button",{class:"btn line","aria-label":"Record a voice message",disabled:CHAT.busy||!!V,on:{click:voiceStart}},svg(ICON.mic)):null;
   /* Over a question the box sits in the dock; on the Ask tab the tab bar owns the bottom, so it ends the page. */
-  const bar=[sugs,quote,$("div",{class:"chatbar"},[ta,send])];
+  const bar=[recOn?null:sugs,quote,$("div",{class:"chatbar"},recOn?voiceBox(V):[ta,mic,send])];
   if(over) out.push($("div",{class:"dock"},bar)); else out.push(...bar.filter(Boolean));
   return out; }
 function vote(id,v){ CHAT.fb[id]=v; cacheSave(); render(); chatPost({op:"feedback",id,value:v}).catch(()=>{}); }
