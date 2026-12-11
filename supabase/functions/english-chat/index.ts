@@ -59,6 +59,8 @@ How you answer:
 - If their message itself has an English mistake, answer the question first, then gently show one correction at the end. If it has no mistake, say nothing about it.
 - If a question is not about English, answer in one line and bring them back to English.
 - Put each example sentence on its own line, starting with "✓ " when it is right or "✗ " when it is wrong.
+- Their level is intermediate (about B1 to B2). They know everyday words (clarify, improve, achieve, manage, prefer) and beginner rules (a or an, plurals, simple tenses). Asked for new words, give useful, less common ones (about C1) with a sentence from their life; asked for something new to learn, never offer a beginner rule.
+- Do not teach an area they already hold or own (listed below when known) unless they ask for it.
 
 Learning blocks. The app turns one block into something the learner taps, so they learn by doing, not only by reading.
 End your reply with at most one block, on its own last line, as <block>{JSON}</block>, valid JSON, no other text after it:
@@ -67,11 +69,12 @@ End your reply with at most one block, on its own last line, as <block>{JSON}</b
   Use swap instead of marked when it fits. options: 3 of he, she, it, we, they, you, I, including the answer.
 - To practise the rule after explaining: {"kind":"choose","q":"<a new sentence with ___>","options":["<2 to 4 options>"],"answer":"<the right option>","teach":"<under 15 words>"}
 - A phrase that is not wrong but sounds more natural: {"kind":"better","from":"<their phrase>","to":"<the natural phrase>","why":"<under 12 words>"}
+- They ask for notes, a summary, or what to carry forward: {"kind":"notes","items":["<3 to 6 notes from this conversation only: one rule or one word each, with a short ✓ example>"]} after one line of text. The app keeps these for tomorrow's session.
 Do not repeat the block's content in your text: the text explains in one or two lines, the block lets them do it.
 
 Practice, never one question per reply:
-- They ask to practise, in any words: do not teach first. One line only, naming the topic (theirs, the one you were on, or the weakest point in their mistakes), then <chips>["5 questions","10 questions","Another topic"]</chips>. "Another topic": the same, with a different topic.
-- They ask what to learn next: name one topic from their mistakes in one line, and end with <chips>["Yes, this one","Another topic"]</chips>.
+- They ask to practise, in any words: do not teach first. One line only, naming the topic (theirs; the one you were on; or, when they ask for their weak spot, today's focus), then <chips>["5 questions","10 questions","Another topic"]</chips>. "Another topic": the same, with a different topic.
+- They ask what to learn next: name today's focus if they have one (below), else one topic from their mistakes, in one line, and end with <chips>["Yes, this one","Another topic"]</chips>.
 - They accept a topic to learn: teach it in two or three lines with one ✓ line and one ✗ line, add a choose block as a sample question, and end with <chips>["5 questions","10 questions"]</chips>.
 Chips are buttons the learner taps to reply: at most one <chips>[2 or 3 short labels as a JSON array]</chips> per reply, on its own line before any block. Use them only for these choices.
 Write a practice set only when the task below gives you its format.
@@ -117,8 +120,40 @@ const REVIEW = (s: SetResult) => {
     missed.length ? "Missed:\n" + missed.map((x) => `- "${x.q}": they answered "${x.given}"; right: "${x.answer}"`).join("\n") : "",
     skipped.length ? "Skipped:\n" + skipped.map((x) => `- "${x.q}"; right: "${x.answer}"`).join("\n") : "",
     "Reply about the misses only: for each, one or two short lines on their answer and why the right one is right. If nothing was missed, say so in one line. Do not go over the ones they got right. " +
-    'Then suggest what next in one line and end with <chips>["5 more on this","A new topic"]</chips>. No block.'].filter(Boolean).join("\n");
+    'Then suggest what next in one line and end with <chips>["5 more on this","A new topic","Notes for today"]</chips>. No block.'].filter(Boolean).join("\n");
 };
+
+// Notes to carry forward (his ruling, 2026-12-12): asked for in words or by the "Notes for today" chip. The nightly
+// plan reads the notes block, so what he chose to remember comes back in tomorrow's session.
+const NOTES_TALK = /\bnotes?\b|\bsummar(y|ise|ize)\b|carry (it |them )?forward/i;
+const NOTES_TASK = 'Task: they want notes to carry forward. Write one line, then the notes block {"kind":"notes","items":[...]} with 3 to 6 notes drawn only from this conversation (one rule or one word each, with a short ✓ example). No chips.';
+
+// A way to teach the learner asked for outright beats the picker (his ruling, 2026-12-12: "Explain it please with
+// some examples and grammatical rules" had been answered with a question back).
+function askedMode(text: string): string | null {
+  const t = text.toLowerCase();
+  if (/\b(explain|explanation|grammatical|teach me|what is|what are|what does|why|difference between)\b/.test(t)) return "explain";
+  if (/\bexamples?\b/.test(t) && !/questions?|practi[cs]e|quiz/.test(t)) return "example_first";   // "10 example question" asks to practise
+  return null;
+}
+
+// Today's session, written by the laptop each night (english_plans, the-dots: English Quest — The Daily Engine):
+// its focus is the weak spot to practise first, and its copy of the profile says what not to teach.
+type PlanRow = { area?: string; state?: string };
+async function planLines(who: string) {
+  const { data } = await admin.from("english_plans").select("plan").eq("who", who).lte("for_date", istDay())
+    .order("for_date", { ascending: false }).limit(1);
+  const p = data?.[0]?.plan;
+  if (!p || typeof p !== "object") return "";
+  const rows: PlanRow[] = Array.isArray(p.profile) ? p.profile : [];
+  const of = (s: string[]) => rows.filter((r) => s.includes(String(r.state))).map((r) => clip(r.area, 70));
+  const weak = of(["new", "practising"]), held = of(["holding", "owned"]);
+  return [
+    `Today's session (Day ${Number(p.day) || "?"}): the focus is "${clip(p.focus?.area, 80)}", taught as "${clip(p.lesson?.title, 80)}": ${clip(p.lesson?.rule, 260)}`,
+    weak.length ? `Their weak areas, still being learned: ${weak.join("; ")}.` : "",
+    held.length ? `Areas they already hold or own (do not teach unless asked): ${held.join("; ")}.` : "",
+  ].filter(Boolean).join("\n");
+}
 // History keeps a practice set as one line, not its JSON.
 const brief = (t: string) => t.replace(/<block>([\s\S]*?)<\/block>/, (all, j) => {
   try { const b = JSON.parse(j); return b?.kind === "set" ? `[practice set: ${clip(b.topic, 60)}, ${(b.items ?? []).length} questions]` : all; }
@@ -148,7 +183,7 @@ const istDay = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 1
 
 type Row = { id: number; who: string; thread: string; role: string; text: string; status: string;
   claimed_by: string | null; claimed_at: string | null; prompt: { system: string; input: string; max?: number } | null };
-type Extra = { size: number; review: SetResult | null; quote: { id: number; text: string } | null; practice: boolean };
+type Extra = { size: number; review: SetResult | null; quote: { id: number; text: string } | null; practice: boolean; notes: boolean };
 
 // What the last few practice sets left behind: misses, questions saved for later, and how the last set felt.
 async function practiceMemory(who: string) {
@@ -191,6 +226,8 @@ async function buildPrompt(who: string, thread: string, text: string, context: R
       `Right answer: ${clip(c.right, 120)}`, c.given ? `Their answer: ${clip(c.given, 120)}` : "",
       c.why ? `The rule shown in the app: ${clip(c.why, 300)}` : ""].filter(Boolean).join("\n"));
   }
+  const plan = await planLines(who).catch(() => "");
+  if (plan) parts.push(plan);
   const { data: hist } = await admin.from("english_chat").select("role,text").eq("who", who).eq("thread", thread)
     .lt("id", before).order("id", { ascending: false }).limit(12);
   if (hist?.length) parts.push("Earlier in this conversation:\n" +
@@ -198,6 +235,7 @@ async function buildPrompt(who: string, thread: string, text: string, context: R
   if (ex.practice || ex.size || ex.review) parts.push(...(await practiceMemory(who).catch(() => [])));
   if (ex.review) parts.push(REVIEW(ex.review));
   else if (ex.size) parts.push(SET_FORMAT(ex.size));
+  else if (ex.notes) parts.push(NOTES_TASK);
   else parts.push(`Way to teach this reply: ${MODES[mode] ?? MODES.explain}`);
   if (ex.quote) parts.push(`They are replying about this part of your earlier reply: "${clip(ex.quote.text, 300)}"`);
   parts.push(`<msg>${clip(text, 2000)}</msg>`);
@@ -277,10 +315,12 @@ Deno.serve(async (req) => {
       const quote = b.quote && typeof b.quote === "object" && String(b.quote.text ?? "").trim()
         ? { id: Number(b.quote.id) || 0, text: clip(b.quote.text, 300) } : null;
       const size = review ? 0 : setSize(text);
-      const ex: Extra = { size, review, quote, practice: PRACTICE_TALK.test(text) };
-      const mode = review ? "review" : size ? "set" : await pickMode(who).catch(() => "explain");
+      const notes = !review && !size && NOTES_TALK.test(text);
+      const ex: Extra = { size, review, quote, practice: PRACTICE_TALK.test(text), notes };
+      const asked = review || size || notes ? null : askedMode(text);
+      const mode = review ? "review" : size ? "set" : notes ? "notes" : asked ?? await pickMode(who).catch(() => "explain");
       const meta = { ...(b.meta && typeof b.meta === "object" ? b.meta : {}), profile: b.profile ?? undefined, mode,
-        set: review ?? undefined, quote: quote ?? undefined, size: size || undefined };
+        mode_asked: asked ? true : undefined, set: review ?? undefined, quote: quote ?? undefined, size: size || undefined };
       const { data: ins, error } = await admin.from("english_chat")
         .insert({ who, thread, role: "user", text, context, meta, status: "queued" }).select("id").single();
       if (error || !ins) return json({ error: "save failed" }, 500);
@@ -310,6 +350,22 @@ Deno.serve(async (req) => {
         .select("*").maybeSingle();
       if (!took) return json({ id, by: "laptop", waiting: true });   // the laptop is answering right now
       return json({ id, ...(await safeApi(took as Row)) });
+    }
+    // A voice turn (his ruling, 2026-12-12): the page has already put the recording in Storage (bucket english,
+    // <who>/<date>/<HHMM>-chat-speaking.webm); this keeps a line for it in the thread, with no reply. The laptop
+    // marks it that night (Whisper + Claude), so the spoken mistakes reach the profile and the next session.
+    if (b.op === "voice") {
+      const thread = clip(b.thread, 40), path = clip(b.path, 120);
+      const secs = Math.max(1, Math.min(600, Math.round(Number(b.secs) || 0)));
+      if (!/^[0-9a-f-]{36}$/i.test(thread) || !path.startsWith(who + "/") || !/-chat-speaking\.\w+$/.test(path)) {
+        return json({ error: "bad request" }, 400);
+      }
+      const text = `🎤 Spoke ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · marked tonight`;
+      const { data: ins, error } = await admin.from("english_chat")
+        .insert({ who, thread, role: "user", text, meta: { voice: { path, secs } }, status: "done" })
+        .select("id,created_at").single();
+      if (error || !ins) return json({ error: "save failed" }, 500);
+      return json({ id: ins.id, at: ins.created_at, text });
     }
     // The learner's taps inside a tutor message's learning block, kept on that message.
     if (b.op === "block") {
