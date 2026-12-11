@@ -330,8 +330,9 @@ body.hasnav .tabbar{display:grid}
 <script>
 const SB_URL='https://tyusfrpcqeholwwfkvzb.supabase.co', SB_KEY='sb_publishable_VHtdUZlWKyQIIBr_pXpqjg_Qs0Z5aPD';
 const TODAY0 = new Date().toLocaleDateString("en-CA");
-const DAY = TODAY0 >= "2026-12-08" ? 11 : TODAY0 >= "2026-12-07" ? 10 : TODAY0 >= "2026-12-05" ? 9 : TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
-const CONCEPT = DAY===11 ? "swap the subject for he, she, it or they: rice and dal are, my father reads" : DAY===10 ? "every verb asks three questions: when? who, one or many? which form?" : DAY===9 ? "one or many, again: cover the extra words, then count; there is one, there are many" : DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+let DAY = TODAY0 >= "2026-12-08" ? 11 : TODAY0 >= "2026-12-07" ? 10 : TODAY0 >= "2026-12-05" ? 9 : TODAY0 >= "2026-12-04" ? 8 : TODAY0 >= "2026-12-03" ? 7 : TODAY0 >= "2026-12-02" ? 6 : TODAY0 >= "2026-12-01" ? 5 : TODAY0 >= "2026-11-30" ? 4 : 3;
+let CONCEPT = DAY===11 ? "swap the subject for he, she, it or they: rice and dal are, my father reads" : DAY===10 ? "every verb asks three questions: when? who, one or many? which form?" : DAY===9 ? "one or many, again: cover the extra words, then count; there is one, there are many" : DAY===8 ? "one or many: the real subject picks the verb: the list is, gaming and sports give" : DAY===7 ? "is, was, will be never sit before a plain verb: I played, I was playing, never I was play" : DAY===6 ? "the time word picks the verb: every day she makes, last week she made" : DAY===5 ? "he, she, it: the verb takes -s" : DAY===4 ? "a finished story stays in the past" : "who, which or that: joining two ideas, never what";
+const DAY0=DAY, CONCEPT0=CONCEPT;   /* the built-in day; a nightly plan (see "The nightly plan") may replace DAY and CONCEPT */
 
 /* Day 1's sets, kept so each person can retry the ones they got wrong. */
 const DAY1 = {
@@ -1340,7 +1341,8 @@ CHECK[11]=[Q(KS,"My brother and his wife ___ in Pune.",["lives","live","is live"
   Q(KS,"The students of this class ___ very loud.",["is","are","was","be"],1,"Swap: they, the students. They are.")];
 
 const REVIEWS={3:REVIEW3x,4:REVIEW4,5:REVIEW5,6:REVIEW6,7:REVIEW7,8:REVIEW8,9:REVIEW9,10:REVIEW10,11:REVIEW11}, INTROS={3:FIXINTRO3,4:FIXINTRO4,5:FIXINTRO5,6:FIXINTRO6,7:FIXINTRO7,8:FIXINTRO8,9:FIXINTRO9,10:FIXINTRO10,11:FIXINTRO11};
-const REVIEW3=REVIEWS[DAY]||REVIEW11, FIXINTRO=INTROS[DAY]||FIXINTRO11;
+let REVIEW3=REVIEWS[DAY]||REVIEW11, FIXINTRO=INTROS[DAY]||FIXINTRO11;
+const REVIEW0=REVIEW3, FIXINTRO0=FIXINTRO;
 const TOPICS=Object.keys(T);
 const WRITE7=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about something that was going on at a moment yesterday (was + -ing), one about something you did.",model:"At eight last night my brother was cooking. After dinner we watched a match.",why:"Was goes with -ing: was cooking. Otherwise the verb alone does the work: watched. Never was cook."});
 const WRITE8=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about two things together (… and … are), one that starts with One of my …",model:"Cricket and football are my favourite sports. One of my friends plays both.",why:"Two things with and: are. One of my friends: one, so plays."});
@@ -1348,6 +1350,7 @@ const WRITE9=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences ab
 const WRITE11=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about two people or things joined by and, one about one person. Swap each subject for he, she or they before you write the verb.",model:"My brother and I play cricket every Sunday. My brother also swims.",why:"My brother and I: we, so play. My brother: he, so swims."});
 const WRITE10=topic=>({t:"write",kind:"Write it yourself",q:"Write 2 sentences about "+topic.toLowerCase()+": one about a habit (Every … my …), one that starts with The … of … . Before each verb, ask: when? who? which form?",model:"Every evening my father reads the news. The price of these phones is too high.",why:"Every evening, a habit; my father, one: reads. Cover 'of these phones': the price, one, so is."});
 const writeQ=topic=>{ const t=T[topic];
+  if(PL) return PL.write?{t:"write",kind:"Write it yourself",q:PL.write.q.split("{topic}").join(topic.toLowerCase()),model:PL.write.model,why:PL.write.why}:null;   /* a plan day: the plan's task, thinking topics too */
   if(t && t.think && DAY>=11) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one about two people joined by and, one about one person. Swap each subject for he, she or they first.",model:"My parents and I dream about a small farm. My father talks about it every evening.",
     why:"My parents and I: we, so dream. My father: he, so talks."};
   if(t && t.think && DAY>=10) return {t:"write",kind:"Write it yourself",q:"Write 2 sentences from your own life on '"+topic.toLowerCase()+"': one about a habit (Every … I …), one that starts with The … of … . Before each verb, ask: when? who? which form?",model:"Every night I think about my plans. The first of my plans is a small robot.",
@@ -1370,6 +1373,7 @@ async function loadDrills(){
   if(error) return; DRILLS={}; for(const r of data||[]) if(!DRILLS[r.who] && Array.isArray(r.drill) && r.drill.length) DRILLS[r.who]=r.drill;
   render(); }
 function fixSet(){
+  if(PL) return REVIEW3[S.who]||[];   /* a plan day: the plan's round only; the speech drill is already folded into it */
   if(S.drill===undefined && DRILLS && S.who){ S.drill=DRILLS[S.who]||[]; persist(); }
   return (REVIEW3[S.who]||[]).concat((S.drill||[]).filter(okDrill)); }
 /* A drill item whose keyed answer repeats the word beside the gap is dropped ("will ___ be" keyed "never be",
@@ -1425,7 +1429,7 @@ const needsTopic=f=>f.some(s=>s==="read"||s==="speak"||s==="practice");
 
 /* Practice: today's set, only the question types the learner chose. When a choice leaves fewer than
    eight, older days' questions on the same topic fill the gap, so a narrow choice still practises. */
-const WYSET=k=>DAY>=11?(WY11[k]||WY9[k]||[]):DAY>=10?(WY10[k]||WY9[k]||[]):DAY>=9?(WY9[k]||[]):[];
+const WYSET=k=>PL?PL.why:DAY>=11?(WY11[k]||WY9[k]||[]):DAY>=10?(WY10[k]||WY9[k]||[]):DAY>=9?(WY9[k]||[]):[];
 function practiceSet(){
   const k=S.topic, ty=(S.mix&&S.mix.types)||{}; if(!k||!T[k]) return [];
   /* Choose and say why is not a base type: it turns up to three of the questions into choose-and-reason ones.
@@ -1434,12 +1438,12 @@ function practiceSet(){
   const id=q=>[q.t,q.q||"",(q.o||[]).join("/"),(q.parts||q.words||[]).join(" ")].join("|");
   const out=[], seen=new Set();
   const add=q=>{ if(q && base[q.t] && q.t!=="write" && out.length<8 && !seen.has(id(q))){ seen.add(id(q)); out.push(q); } };
-  ((DAY>=11?Q11:DAY>=10?Q10:DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[]).forEach(add); for(const src of (DAY>=11?[N11,N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=10?[N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
+  (PL?PL.practice:((DAY>=11?Q11:DAY>=10?Q10:DAY>=9?Q9:DAY>=8?Q8:Q7)[k]||[])).forEach(add); for(const src of (DAY>=11?[N11,N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=10?[N10,N9,N9b,S7,S6,S5,S4,R3]:DAY>=9?[N9,N9b,S7,S6,S5,S4,R3]:DAY>=8?[S8,S7,S6,S5,S4,R3]:[S7,S6,S5,S4,R3])) (src[k]||[]).forEach(add); T[k].qs.forEach(add);
   if(ty.why){ const used=new Set();
     WYSET(k).slice(0,3).forEach(w=>{ let p=out.findIndex((x,j)=>!used.has(j)&&(x.q===w.base||x.q===w.q));
       if(p<0) p=[0,2,4,1,3,5,6,7].find(j=>j<out.length&&!used.has(j));
       if(p===undefined) p=out.length<8?out.length:-1; if(p<0) return; used.add(p); out[p]=w; }); }
-  if(ty.write) out.push(writeQ(k));
+  if(ty.write){ const w=writeQ(k); if(w) out.push(w); }
   return out; }
 
 const fresh=()=>({tab:"today", view:null, inflow:false, flow:null, mix:null, step:0, maxStep:0, who:null, topic:null,
@@ -1511,8 +1515,8 @@ function begin(){ const who=ME.who||S.who;
   if(!mixOf(who)){ openMix(true); return; }
   startSession(); }
 function startSession(){
-  const who=S.who, m=clone(mixOf(who)||defaultMix());
-  const k=fresh(); k.who=who; k.mix=m; S=k; S.flow=buildFlow(m,who);
+  const who=S.who, m=clone(mixOf(who)||defaultMix()), restart=S.flow&&(S.stamp===today()||S.inflow);   /* starting over keeps the day on the card */
+  const k=fresh(); k.who=who; k.mix=m; S=k; if(!restart) syncPlan(); S.flow=buildFlow(m,who); S.plan=PLAN;
   if(needsTopic(S.flow) && !S.flow.includes("wheel")){ S.topic=pickTopic(); keepTopic(); }
   S.stamp=today(); S.inflow=false; go(0); }
 function openMix(then){ const who=ME.who||S.who;
@@ -1672,9 +1676,10 @@ const ME = {user:null, who:null, ready:false};
   if(d){ ME.err=d.replace(/\+/g," "); window.history.replaceState(null,"",location.pathname); } }
 async function refreshMe(){
   if(!sb){ ME.ready=true; return; }
-  try{ const {data:{session}} = await sb.auth.getSession(); ME.user = session ? session.user : null; ME.who = null;
-    if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; if(ME.who){ loadDrills(); loadRem(); } } }catch(e){}
-  ME.ready=true; HIST=null; render(); if(SAY_SIGNIN && ME.who){ SAY_SIGNIN=false; toast("Signed in as "+NAMES[ME.who]); }
+  let known=false;
+  try{ const {data:{session}} = await sb.auth.getSession(); ME.user = session ? session.user : null; ME.who = null; known=true;
+    if(ME.user){ const {data} = await sb.rpc("english_who"); ME.who = data || null; if(ME.who){ loadDrills(); loadRem(); loadPlan(); } } }catch(e){}
+  ME.ready=true; HIST=null; planWho(known); render(); if(SAY_SIGNIN && ME.who){ SAY_SIGNIN=false; toast("Signed in as "+NAMES[ME.who]); }
 }
 let SAY_SIGNIN=false;
 if(sb){ sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){ SAY_SIGNIN=ev==="SIGNED_IN" && ME.ready && !ME.user; setTimeout(refreshMe,0); } }); refreshMe(); }
@@ -1782,7 +1787,114 @@ const LESSONS_ALL = [
   {day:11, title:"Swap it for he, she, it or they", rule:"Swap the subject for a short word, then say it. Two things joined by and, or many: they, so are, have, no -s. One person or thing (and each, every, one of): he, she or it, so is, has, -s.", yes:"Rice and dal are my daily food. Every morning my father reads the newspaper.", no:"Rice and dal is my daily food. Every morning my father read the newspaper."},
   {day:10, title:"Every verb asks three questions", rule:"Before every verb: when? (habit, now, finished, coming) · who, one or many? (cover of …, on …, in …; the nearest word is a trap) · which form? (is goes with -ing or stands alone, never is + plain verb).", yes:"The battery of these phones lasts two days. I talk with my family every night.", no:"The battery of these phones last two days. I am talk with my family every night."}
 ];
-const LESSONS = LESSONS_ALL.filter(l=>l.day<=DAY);
+let LESSONS = LESSONS_ALL.filter(l=>l.day<=DAY);
+
+/* ---- The nightly plan (the-dots: English Quest, the Daily Engine). Each night the laptop writes the learner's next
+   session into english_plans, in this page's own item shapes (test/plan-sample.json is the contract). The page runs it
+   through the same screens by putting it where the built-in day sits (DAY, CONCEPT, the rule, the checks, the relearn,
+   the fix round, the lesson list); practice, writing and speaking read PL. With no plan (signed out, Archita, the laptop
+   never ran, offline with no copy) the built-in day stays, untouched.
+   The newest plan is kept on the phone (eq-plan) and applied at boot, so a returning visit opens on it at once. A
+   started session keeps what it started with (S.plan, or none): a plan that arrives later waits for tomorrow. ---- */
+const PLANKEY="eq-plan", NW=["no","one","two","three","four","five"], nw=n=>NW[n]||String(n);
+let PLAN=null, PL=null, LATEST=null, PUNDO=[], PLANWAIT=false;   /* applied record · its checked form · newest this phone knows · how to take it out · waiting for the first fetch */
+const okS=s=>typeof s==="string"&&s.trim().length>0;
+const okMany=a=>Array.isArray(a)&&a.length>=2&&a.every(okS)&&new Set(a).size===a.length;
+const okAt=(a,n)=>Number.isInteger(a)&&a>=0&&a<n;
+/* One item in the shapes the quiz screen draws (Q, F, E, O, wyOf); null when the screen could not draw it. */
+function planItem(x){
+  if(!x||typeof x!=="object") return null;
+  const why=typeof x.why==="string"?x.why:"", kind=okS(x.kind)?x.kind:(TYPES.find(t=>t[0]===x.t)||[])[1]||"";
+  if(x.t==="mcq"||x.t==="why"){ if(!okS(x.q)||!okMany(x.o)||!okAt(x.a,x.o.length)) return null;
+    if(x.t==="mcq") return {t:"mcq",kind,q:x.q,o:x.o.slice(),a:x.a,why};
+    return Array.isArray(x.rs)&&x.rs.length>=3&&x.rs.slice(0,3).every(okS)?{t:"why",kind,q:x.q,o:x.o.slice(),a:x.a,why,rs:x.rs.slice(0,3)}:null; }
+  if(x.t==="fill"){ const acc=(Array.isArray(x.acc)?x.acc:[]).filter(okS); if(!okS(x.q)||!acc.length) return null;
+    return {t:"fill",kind,q:x.q,acc:acc.concat(acc.map(norm)).filter((a,i,l)=>l.indexOf(a)===i),why}; }
+  if(x.t==="error"){ if(!okMany(x.parts)||!okAt(x.a,x.parts.length)||!okS(x.fix)) return null;
+    return {t:"error",kind,q:okS(x.q)?x.q:"Tap the part that is wrong.",parts:x.parts.slice(),a:x.a,fix:x.fix,why}; }
+  if(x.t==="order"){ if(!okMany(x.words)) return null; return {t:"order",kind,words:x.words.slice(),why}; }
+  return null; }
+const planLesson=l=>l&&typeof l==="object"&&Number.isInteger(l.day)&&l.day>0&&okS(l.title)&&okS(l.rule)&&okS(l.yes)&&okS(l.no)?{day:l.day,title:l.title,rule:l.rule,yes:l.yes,no:l.no}:null;
+/* A plan record {who,id,for_date,day,plan}, checked and tidied: null when it cannot run (the built-in day stays),
+   otherwise only the parts the screens can draw. */
+function cleanPlan(rec){
+  try{
+    if(!rec||typeof rec!=="object"||!["piyus","archita"].includes(rec.who)||rec.id==null) return null;
+    const p=rec.plan; if(!p||typeof p!=="object") return null;
+    const day=p.day!==undefined?p.day:rec.day;
+    if(!Number.isInteger(day)||day<=11||day>=10000||(rec.day!==undefined&&rec.day!==day)) return null;
+    const r=p.rule; if(!r||typeof r!=="object"||!okS(r.title)||!Array.isArray(r.blocks)||!Array.isArray(p.check)||!Array.isArray(p.practice)) return null;
+    const blocks=r.blocks.filter(b=>Array.isArray(b)&&typeof b[0]==="string"&&okS(b[1])).map(b=>[b[0],b[1]]); if(!blocks.length) return null;
+    const items=a=>(Array.isArray(a)?a:[]).map(planItem).filter(Boolean);
+    const l0=planLesson(p.lesson), ls=l0&&l0.day===day?l0:null, hist=(Array.isArray(p.history)?p.history:[]).map(planLesson).filter(Boolean);
+    const rl=p.relearn&&typeof p.relearn==="object"&&p.relearn.day===day-1?p.relearn:null;
+    const mi=rl&&rl.mine&&okS(rl.mine.said)&&okS(rl.mine.right)?{said:rl.mine.said,right:rl.mine.right}:null;
+    const fx=p.fix&&typeof p.fix==="object"?p.fix:{}, wr=p.write&&okS(p.write.q)&&okS(p.write.model)?p.write:null, sp=p.speak&&typeof p.speak==="object"?p.speak:{};
+    return {who:rec.who,id:rec.id,day,concept:okS(p.concept)?p.concept:r.title,
+      lessons:(ls?[ls]:[]).concat(hist).filter((l,i,a)=>a.findIndex(x=>x.day===l.day)===i).sort((a,b)=>a.day-b.day),
+      rule:{title:r.title,blocks,yes:okS(r.yes)?r.yes:ls?ls.yes:"",no:okS(r.no)?r.no:ls?ls.no:"",mine:okS(r.mine)?r.mine:"",say:okS(r.say)?r.say:"Say both green sentences out loud now, once each."},
+      check:items(p.check).slice(0,3), practice:items(p.practice),
+      relearn:rl?{day:rl.day,items:items(rl.items).slice(0,2),mine:mi}:null,
+      fix:{intro:okS(fx.intro)?fx.intro:"",items:items(fx.items)},
+      why:items(p.why).filter(x=>x.t==="why").slice(0,3),
+      write:wr?{q:wr.q,model:wr.model,why:typeof wr.why==="string"?wr.why:""}:null,
+      speak:{pts:okS(sp.pts)?sp.pts:"Say a few sentences about this topic, then one example from your own life.",
+        tip:okS(sp.tip)?sp.tip:"Use today's rule: "+r.title+".", stuck:okS(sp.stuck)?sp.stuck:"I think … · For example … · Because … · In my life …"}};
+  }catch(e){ return null; } }
+function applyPlan(rec,P){
+  const who=P.who, put=(o,k,v)=>{ const had=Object.prototype.hasOwnProperty.call(o,k), old=o[k]; PUNDO.push(()=>{ if(had) o[k]=old; else delete o[k]; }); o[k]=v; };
+  PLAN=rec; PL=P; DAY=P.day; CONCEPT=P.concept;
+  P.lessons.forEach(l=>{ if(!LESSONS_ALL.some(x=>x.day===l.day)){ LESSONS_ALL.push(l); PUNDO.push(()=>{ const i=LESSONS_ALL.indexOf(l); if(i>=0) LESSONS_ALL.splice(i,1); }); } });
+  put(RULE,DAY,{title:P.rule.title,blocks:P.rule.blocks,yes:P.rule.yes,no:P.rule.no,mine:P.rule.mine?{[who]:P.rule.mine}:{},say:P.rule.say});
+  put(CHECK,DAY,P.check);
+  if(P.relearn&&P.relearn.items.length){ put(AGAIN,P.relearn.day,P.relearn.items); if(P.relearn.mine) put(RELEARN_MINE,P.relearn.day,{[who]:P.relearn.mine}); }
+  put(REVIEWS,DAY,{[who]:P.fix.items}); put(INTROS,DAY,P.fix.intro?{[who]:P.fix.intro}:{});
+  REVIEW3=REVIEWS[DAY]; FIXINTRO=INTROS[DAY]; LESSONS=LESSONS_ALL.filter(l=>l.day<=DAY); }
+function revertPlan(){ while(PUNDO.length) PUNDO.pop()();
+  PLAN=null; PL=null; DAY=DAY0; CONCEPT=CONCEPT0; REVIEW3=REVIEW0; FIXINTRO=FIXINTRO0; LESSONS=LESSONS_ALL.filter(l=>l.day<=DAY); }
+const sigOf=r=>r?[r.who,r.id,r.for_date,JSON.stringify(r.plan)].join("|"):"";
+const recOf=r=>({who:r.who,id:r.id,for_date:r.for_date,day:r.day,plan:r.plan});
+const atHome=()=>!S.inflow&&!S.view&&S.tab==="today";
+/* Supabase keeps the session under sb-<project>-auth-token and removes it on sign-out. No session but the key still there
+   means a token that could not be renewed (offline), not a sign-out: the copy of the plan stays. */
+const hasToken=()=>{ try{ return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k)); }catch(e){ return false; } };
+/* Which plan should be on screen now: a started session keeps its own (or none); otherwise the newest this learner has. */
+function wantedRec(){
+  if(S.flow&&(S.stamp===today()||S.inflow)) return S.plan||null;
+  const who=ME.who||S.who;
+  return LATEST&&(!who||LATEST.who===who)?LATEST:null; }
+/* Bring the page to wantedRec(). True when the day on screen changed (the caller renders). */
+function syncPlan(){
+  let want=wantedRec(); if(sigOf(want)===sigOf(PLAN)) return false;
+  const P=want?cleanPlan(want):null;
+  if(want&&!P){ console.warn("english_plans: a plan cannot be used and is ignored",want.id); want=null; if(!PLAN) return false; }
+  revertPlan(); if(want) applyPlan(want,P); return true; }
+function readPlanCache(){ try{ const c=JSON.parse(localStorage.getItem(PLANKEY)||"null"); return c&&cleanPlan(c)?recOf(c):null; }catch(e){ return null; } }
+const keepPlan=r=>{ try{ if(r) localStorage.setItem(PLANKEY,JSON.stringify(r)); else localStorage.removeItem(PLANKEY); }catch(e){} };
+function settlePlan(){ if(!PLANWAIT) return; PLANWAIT=false; if(atHome()) render(); }
+/* Once the page knows who is signed in: a copy that is not his, or no one signed in, is dropped and the built-in day shown. */
+function planWho(known){
+  if(!known) return;
+  if((!ME.user&&!hasToken())||(ME.who&&LATEST&&LATEST.who!==ME.who)){ LATEST=null; keepPlan(null); }
+  syncPlan();
+  if(!ME.who) PLANWAIT=false; }
+/* The newest plan dated today or earlier. A failed fetch changes nothing (the copy, or the built-in day, stands). */
+async function loadPlan(){
+  if(!sb||!ME.who){ settlePlan(); return; }
+  const who=ME.who;
+  try{ const {data,error}=await sb.from("english_plans").select("id,who,for_date,day,plan").eq("who",who).lte("for_date",today()).order("for_date",{ascending:false}).limit(1);
+    if(!error && ME.who===who){ const row=(data||[])[0];
+      if(!row){ LATEST=null; keepPlan(null); }
+      else if(row.who===who){ const rec=recOf(row);
+        if(!cleanPlan(rec)) console.warn("english_plans: the newest plan cannot be used and is ignored",row.id);
+        else if(sigOf(rec)!==sigOf(LATEST)){ LATEST=rec; keepPlan(rec); } } } }catch(e){}
+  const was=PLANWAIT; PLANWAIT=false; if(syncPlan()||(was&&atHome())) render(); }
+/* Boot: the copy on this phone, if it is valid, before anything is drawn. While signed in (or about to be) with no copy
+   dated today, Today waits for the first fetch, four seconds at most, so a stale day never flashes. */
+LATEST=readPlanCache(); syncPlan();
+PLANWAIT=!!sb&&(hasToken()||/[?&]code=/.test(location.search))&&!(S.flow&&S.stamp===today())&&!(PLAN&&PLAN.for_date===today());
+if(PLANWAIT) setTimeout(settlePlan,4000);
+
 
 /* History: sessions grouped by day, newest first. Scores at a glance; mistakes and writing behind a tap. */
 let HIST=null, HWHO="both", HLOAD=false;
@@ -1871,9 +1983,10 @@ function home(){
   const mineDone=ME.who?rows.find(r=>r.who===ME.who):(S.saved&&S.stamp===today()?{result:snapshot()}:null);
   const resume=!mineDone && S.flow && !S.saved && S.stamp===today() && (S.maxStep||0)>0;
   const m=who?mixOf(who):null;
-  const card=$("div",{class:"card"},[tag("Day "+DAY+" · today's rule"),$("p",{class:"heading",text:l?l.title:CONCEPT}),
+  const card=$("div",{class:"card"},PLANWAIT?[tag("Today"),$("p",{class:"caption",role:"status",text:"Getting today's session…"})]:[tag("Day "+DAY+" · today's rule"),$("p",{class:"heading",text:l?l.title:CONCEPT}),
     l?$("p",{class:"yes",text:"✓ "+l.yes}):null]);
-  if(mineDone){ const x=mineDone.result;
+  if(PLANWAIT){}   /* the day is not known yet, so there is nothing to start */
+  else if(mineDone){ const x=mineDone.result;
     card.append($("div",{class:"pills"},[pill("Done today ✓","good"),x.of?pill("Questions "+x.score+"/"+x.of):null,x.review&&x.review.of?pill("Own mistakes "+x.review.score+"/"+x.review.of):null]),
       btn("See today's mistakes",()=>setTab("history")),
       $("div",{class:"trow"},[tbtn("Practise again",()=>{ const k=fresh(); k.who=who; S=k; begin(); })])); }
@@ -1959,9 +2072,9 @@ function relearn(){ const d=DAY-1, l=LESSON(d), mine=(RELEARN_MINE[d]||{})[S.who
     $("div",{class:"card"},[$("div",{class:"say"},[$("span",{class:"lab",text:mine?"You said":"Not like this"}),$("p",{class:"no",text:mine?mine.said:l.no})]),
       $("div",{class:"say"},[$("span",{class:"lab",text:"Say it like this"}),$("p",{class:"yes",text:mine?mine.right:l.yes})])]),
     $("p",{text:l.rule}),
-    dock(btn("Got it, try two",fwd), backT(), skipT("rule"))]; }
-const again=()=>[cap("Day "+(DAY-1)+" · two new questions")].concat(quiz(AGAIN[DAY-1]||[],"rl","li","q"));
-function fix(){ const set=fixSet(), extra=(S.drill||[]).length;
+    dock(btn("Got it, try "+nw((AGAIN[d]||[]).length),fwd), backT(), skipT("rule"))]; }
+const again=()=>{ const n=(AGAIN[DAY-1]||[]).length; return [cap("Day "+(DAY-1)+" · "+nw(n)+" new question"+(n===1?"":"s"))].concat(quiz(AGAIN[DAY-1]||[],"rl","li","q")); };
+function fix(){ const set=fixSet(), extra=PL?0:(S.drill||[]).length;
   return [$("h2",{text:"Your misses"}),$("p",{class:"muted",text:(FIXINTRO[S.who]||"Your own mistakes, one try each.")+(extra?" Then "+extra+" from your last speaking, marked by Claude.":"")})]
     .concat(quiz(set,"rev","ri","fix")); }
 
@@ -2006,13 +2119,15 @@ function read(){
 /* What to say, by day. Day 8: two things and one of them, so the rule is used out loud. */
 const SWAP11="Before each verb, swap the subject: he, she, it or they?";
 const PAUSE10="Before each verb, pause for one breath: when? who, one or many? which form?";
-const SPEAKDAY=()=>DAY>=11?{pts:["Talk about two people you know in this topic: what they both do, then what each one does alone.",SWAP11],stuck:"My father and my mother both … · My father … · She also … · They …"}
+const SPEAKDAY=()=>PL?{pts:[PL.speak.pts,PL.speak.tip],stuck:PL.speak.stuck}
+  :DAY>=11?{pts:["Talk about two people you know in this topic: what they both do, then what each one does alone.",SWAP11],stuck:"My father and my mother both … · My father … · She also … · They …"}
   :DAY>=10?{pts:["Say what you usually do about this topic, then one thing that happened last week.",PAUSE10],stuck:"Every day I … · My friend usually … · Last week I … · The … of my … is …"}
   :DAY>=9?{pts:["Name a problem you see in this topic, then say what causes it.","There is one … / There are many … · The cause of these problems is …"],stuck:"There are many … · One of the problems is … · The cause of it is … · Each of us …"}
   :DAY>=8?{pts:["Name two things about this topic that matter to you, then say one thing about each.","Two things: they are, they give. One thing: it is, it gives. One of them is …"],stuck:"Both … and … are … · One of them is … · Each of them has … · A lot of people …"}
   :{pts:["Tell what you were doing at one moment last night, then what you did after it.","Going on at a moment: I was cooking. Done: then I ate. Never I was cook."],stuck:"At eight last night I was … · Then I … · After that I … · In the end I …"};
 /* Read and Speak both ask this one task. A thinking topic brings its own; the others use the day's. */
 const SPEAK=()=>{ const t=T[S.topic]; if(!(t&&t.say)) return SPEAKDAY();
+  if(PL) return {pts:[t.say.pts[0],PL.speak.tip],stuck:t.say.stuck};
   return DAY>=10?{pts:[t.say.pts[0],DAY>=11?SWAP11:PAUSE10],stuck:t.say.stuck}:t.say; };
 function speak(){
   const clk=tapClock($("div",{class:"clock",text:"2:00"}));
@@ -2053,8 +2168,8 @@ function rule(){ const r=RULE[DAY];
       $("div",{class:"say"},[$("span",{class:"lab",text:"Not like this"}),$("p",{class:"no",text:r.no})])]),
     $("div",{class:"rule"},r.blocks.map(([b,t])=>$("p",{},[$("b",{text:b}),t]))),
     cap((r.mine||{})[S.who]||r.say),
-    dock(btn("Got it, try three",fwd), backT(), skipT("rule"))]; }
-const check=()=>[cap("Three quick checks on today's rule")].concat(quiz(CHECK[DAY]||[],"ck","ci","q"));
+    dock(btn(CHECK[DAY]&&CHECK[DAY].length?"Got it, try "+nw(CHECK[DAY].length):"Got it",fwd), backT(), skipT("rule"))]; }
+const check=()=>{ const n=(CHECK[DAY]||[]).length, w=nw(n); return [cap(w[0].toUpperCase()+w.slice(1)+" quick check"+(n===1?"":"s")+" on today's rule")].concat(quiz(CHECK[DAY]||[],"ck","ci","q")); };
 function practice(){ return [$("p",{class:"topic",text:S.topic})].concat(quiz(practiceSet(),"ans","qi","q")); }
 
 /* Choose and say why, C3: a typed reason is marked at once by Claude, through the Edge Function english-reason
@@ -2571,7 +2686,7 @@ function snapshot(){
   const set=has("practice")&&S.topic?practiceSet():[], rset=has("fix")?fixSet():[], lset=has("again")?(AGAIN[DAY-1]||[]):[], cset=has("check")?(CHECK[DAY]||[]):[];
   const pack=(qs,store)=>qs.map((q,i)=>{ const a=(S[store]||{})[i]; return a?[a.given, a.ok===true?1:(a.ok===false?0:null), typeof a.ms==="number"?a.ms:null, a.paused||0]:null; });
   const wi=set.findIndex(q=>q.t==="write");
-  return {who:S.who,date:today(),day:DAY,topic:S.topic,concept:CONCEPT,reached:STEP[cur()]||"",
+  return {who:S.who,date:today(),day:DAY,topic:S.topic,concept:CONCEPT,plan:PLAN?PLAN.id:null,reached:STEP[cur()]||"",
     parts:PARTS.filter(p=>p.steps.some(has)).map(p=>p.id), types:S.mix?TYPES.map(([t])=>t).filter(t=>S.mix.types[t]):[],
     score:score(set,"ans"),of:set.filter(q=>q.t!=="write").length,ans:pack(set,"ans"),
     review:{score:score(rset,"rev"),of:rset.length,ans:pack(rset,"rev")},
