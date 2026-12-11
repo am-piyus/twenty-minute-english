@@ -1,0 +1,65 @@
+{
+  "v": 1,
+  "id": 9001,
+  "who": "piyus",
+  "for_date": "2026-12-12",
+  "day": 12,
+  "focus": {"row": 3, "area": "Is, was + plain verb", "why": "Three times in the Day 11 speech, and it has not been the focus since Day 7."},
+  "concept": "is, am, was never sit before a plain verb: I believe, my passion drives me",
+  "lesson": {"day": 12, "title": "Is, am, was: never before a plain verb",
+    "rule": "Is, am, was go with -ing (I am reading) or stand alone (I am ready). Before a plain verb, drop them: I believe, it drives me.",
+    "yes": "My passion drives me. I imagine a small lab of my own.",
+    "no": "My passion is drive me. I am imagine a small lab of my own."},
+  "history": [],
+  "rule": {
+    "title": "Is, am, was: never before a plain verb",
+    "blocks": [["With -ing: ", "something going on at a moment. I am reading. She was cooking."],
+               ["Alone: ", "a describing word or a place. I am ready. He is in the lab."],
+               ["Never: ", "is drive, am imagine, was play. Drop is and say the verb: it drives, I imagine, I played."]],
+    "yes": "My passion drives me. I imagine a small lab of my own.",
+    "no": "My passion is drive me. I am imagine a small lab of my own.",
+    "mine": "Test: can you say it without is or am? If yes, drop them. Say both green sentences out loud.",
+    "say": "Say both green sentences out loud now, once each."
+  },
+  "check": [
+    {"t": "mcq", "kind": "Is or the verb alone?", "q": "Every morning my curiosity ___ me out of bed.", "o": ["is drive", "drives", "is driving", "drive"], "a": 1, "why": "A habit, and curiosity is one thing: drives. Never is drive."},
+    {"t": "mcq", "kind": "Is or the verb alone?", "q": "I ___ a small lab of my own one day.", "o": ["am imagine", "imagine", "imagining", "am imagined"], "a": 1, "why": "The verb alone: I imagine. Never am imagine."},
+    {"t": "mcq", "kind": "Is or the verb alone?", "q": "Right now my brother ___ for his exam.", "o": ["is study", "is studying", "studying", "studies now"], "a": 1, "why": "Going on now: is + -ing, is studying."}
+  ],
+  "relearn": {"day": 11,
+    "items": [
+      {"t": "mcq", "kind": "Swap: he, she, it or they?", "q": "My cousin and his friend ___ in a hostel.", "o": ["lives", "live", "is live", "living"], "a": 1, "why": "Swap: they. They live, no -s."},
+      {"t": "fill", "kind": "Swap: he, she, it or they?", "q": "Every evening my grandmother ___ (water) the plants.", "acc": ["waters"], "why": "Swap: she. She waters."}
+    ],
+    "mine": {"said": "My brother and his wife lives in Pune.", "right": "My brother and his wife live in Pune."}},
+  "fix": {"intro": "Five from your Day 11 and the tutor chat, each as a new sentence.",
+    "items": [
+      {"t": "mcq", "kind": "From your Day 11", "q": "Your plans for the next five years ___ clear.", "o": ["is", "are", "was", "be"], "a": 1, "why": "Cover 'for the next five years': your plans, many, so are."},
+      {"t": "fill", "kind": "From the tutor, 10 Dec", "q": "Meera writes ___ (neat) than her brother.", "acc": ["more neatly"], "why": "Writes how? An -ly word, and more before than: more neatly."},
+      {"t": "error", "kind": "From the tutor, 10 Dec", "q": "Tap the part that is wrong.", "parts": ["If he practised more,", "he will", "speak better."], "a": 1, "fix": "he would", "why": "If + past for an imagined case, then would: he would speak better."},
+      {"t": "mcq", "kind": "From your Day 11 speech", "q": "I would like to ___ to my country's growth.", "o": ["be contribute", "contribute", "contributing", "be contributed"], "a": 1, "why": "Would like to + the plain verb: to contribute."},
+      {"t": "order", "kind": "From your Day 11", "words": ["My friends and I", "live", "in the same hostel."], "why": "My friends and I: we, so live."}
+    ]},
+  "practice": [
+    {"t": "mcq", "kind": "Is or the verb alone?", "q": "My father ___ the news every night.", "o": ["is watch", "watches", "watching", "is watches"], "a": 1, "why": "A habit, he: watches. Never is watch."},
+    {"t": "fill", "kind": "Is or the verb alone?", "q": "I ___ (believe) that practice beats talent.", "acc": ["believe"], "why": "A belief: the verb alone, believe. Never am believe."},
+    {"t": "error", "kind": "Is or the verb alone?", "q": "Tap the part that is wrong.", "parts": ["This project", "is need", "more time."], "a": 1, "fix": "needs", "why": "Need is the verb: it needs. Never is need."},
+    {"t": "order", "kind": "Is or the verb alone?", "words": ["Every day", "my sister", "practises", "the guitar."], "why": "A habit, she: practises, no is."},
+    {"t": "mcq", "kind": "Is or the verb alone?", "q": "At eight last night we ___ dinner.", "o": ["were have", "were having", "are having", "have"], "a": 1, "why": "Going on at a moment in the past: were + -ing."},
+    {"t": "fill", "kind": "Is or the verb alone?", "q": "Yesterday the teacher ___ (explain) the circuit twice.", "acc": ["explained"], "why": "Finished: explained. Never was explain."},
+    {"t": "mcq", "kind": "Swap: he, she, it or they?", "q": "The rules of this lab ___ simple.", "o": ["is", "are", "was", "be"], "a": 1, "why": "Cover 'of this lab': the rules, they, so are."},
+    {"t": "mcq", "kind": "If + past, then would", "q": "If I ___ a free day, I would learn to swim.", "o": ["have", "had", "will have", "am having"], "a": 1, "why": "An imagined case: past after if, would in the result."}
+  ],
+  "why": [
+    {"t": "why", "kind": "Choose and say why", "q": "My passion ___ me to work at night.", "o": ["is drive", "drives", "drive", "driving"], "a": 1, "why": "Drives is the verb itself; one thing, so -s.",
+     "rs": ["Drive is the verb, so drop is; one thing takes -s.", "Is shows it is happening now.", "Passion is a feeling, so it takes is."]},
+    {"t": "why", "kind": "Choose and say why", "q": "I ___ in hard work.", "o": ["am believe", "believe", "believing", "am believed"], "a": 1, "why": "Believe is the verb itself: I believe.",
+     "rs": ["Believe is the verb, so it needs no am.", "I always takes am.", "It sounds right when I say it fast."]}
+  ],
+  "write": {"q": "Write 2 sentences about {topic}: one about something you believe (I believe …), one about what drives you (… drives me). No is or am before the verb.",
+            "model": "I believe practice beats talent. Curiosity drives me every day.",
+            "why": "I believe: the verb alone. Curiosity drives me: one thing, -s, no is."},
+  "speak": {"pts": "Say what you believe about this topic, then what drives people in it.",
+            "tip": "Before each verb, ask: can I say it without is or am?",
+            "stuck": "I believe … · It drives … · People usually … · I imagine …"}
+}
