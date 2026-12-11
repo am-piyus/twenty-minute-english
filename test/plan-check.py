@@ -15,6 +15,11 @@ Cases:  a  signed in as piyus with the sample plan: Today, then the whole sessio
         b  signed out: the built-in day            c  Archita, who has no plan: the built-in day
         d  a session already started on built-in content is not switched when a plan arrives
         e  screens at 360x780, light and dark      f..k  cache, waiting, sign-out, offline, newer plans, bad plans
+        n  the tutor's notes card and the set-review chips   r  Today's rule as the first way in to Ask (with a plan only)
+        v  a voice turn in Ask: mic, recording, upload, post, bubble, reload; never Not answered or Resend (v2..v5: the phone's
+           copy, too short, mic refused, no recorder, a failed upload or post and Try again, 60 s, leaving mid-recording)
+        sp the Speak step still records and uploads
+    --only takes case letters (a,d3,v5); the Ask screenshots are chat-*.png beside the others.
 """
 import argparse, copy, datetime, functools, http.server, json, re, sys, tempfile, threading
 from pathlib import Path
@@ -47,11 +52,12 @@ FAKE_JS = r"""
   if (cfg.watchCards) { window.__seen = []; new MutationObserver(() => { const c = document.querySelector("#app .card"), s = c ? c.innerText : null;
       if (s && window.__seen[window.__seen.length - 1] !== s) window.__seen.push(s); }).observe(document, { childList: true, subtree: true, characterData: true }); }
   if (cfg.hideClocks) document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = ".qclock{display:none!important}"; document.head.append(s); });
-  const fake = window.__fake = { who: cfg.who, inserts: [], planCalls: [] };
+  const fake = window.__fake = { who: cfg.who, inserts: [], planCalls: [], chatPosts: [], chatSelects: 0, mic: [], tracksStopped: 0, recorders: 0 };
+  const chatRows = () => { try { return JSON.parse(localStorage.getItem("__chatrows") || "[]"); } catch (e) { return []; } };
   function from(table) {
     const st = { op: "select", single: false, filters: [] };
     const b = {
-      select() { return b; }, order() { return b; }, limit() { return b; },
+      select() { return b; }, order(c, o) { st.order = [c, !(o && o.ascending === false)]; return b; }, limit() { return b; },
       eq(c, v) { st.filters.push(["eq", c, v]); return b; }, lte(c, v) { st.filters.push(["lte", c, v]); return b; }, gt(c, v) { st.filters.push(["gt", c, v]); return b; },
       maybeSingle() { st.single = true; return b; }, single() { st.single = true; return b; },
       insert(row) { st.op = "insert"; st.row = row; return b; }, upsert(row) { st.op = "upsert"; st.row = row; return b; }, update(row) { st.op = "update"; st.row = row; return b; },
@@ -66,6 +72,10 @@ FAKE_JS = r"""
         if (cfg.planError) return { data: null, error: { message: "Failed to fetch" } };
         let plans = cfg.plans; try { plans = JSON.parse(localStorage.getItem("__plans") || "null") || plans; } catch (e) {}
         const r = plans && plans[who]; rows = r ? [r] : [];
+      } else if (table === "english_chat") {
+        fake.chatSelects++; if (cfg.chatDelay) await sleep(cfg.chatDelay);
+        rows = chatRows().filter(x => st.filters.every(f => f[0] !== "eq" || String(x[f[1]]) === String(f[2])));
+        if (st.order) rows = rows.sort((x, y) => (x[st.order[0]] - y[st.order[0]]) * (st.order[1] ? 1 : -1));
       } else if (table === "english_speech" && cfg.drills) rows = [{ who: "piyus", date: "2026-12-10", drill: cfg.drills }];
       return { data: st.single ? (rows[0] || null) : rows, error: null };
     }
@@ -80,6 +90,43 @@ FAKE_JS = r"""
       signInWithOAuth: async () => ({}),
       signOut: async () => { fake.who = null; try { localStorage.removeItem(cfg.tokenKey); } catch (e) {} if (fake.authCb) fake.authCb("SIGNED_OUT", null); return { error: null }; } } };
   window.supabase = { createClient: () => client };
+  /* The tutor's Edge Function, answered here: warm; ask (a canned reply by pattern); voice (it checks the path the way the real one does) */
+  const realFetch = window.fetch.bind(window), saveRows = r => localStorage.setItem("__chatrows", JSON.stringify(r));
+  window.fetch = async (url, opts) => {
+    const u = String((url && url.url) || url);
+    if (!u.includes("/functions/v1/english-chat")) return realFetch(url, opts);
+    const b = JSON.parse(opts.body), out = (status, o) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+    fake.chatPosts.push(b); try { const l = JSON.parse(localStorage.getItem("__chatposts") || "[]"); l.push(b); localStorage.setItem("__chatposts", JSON.stringify(l)); } catch (e) {}
+    const r = chatRows(), id = r.reduce((m, x) => Math.max(m, x.id), 100) + 1, now = new Date().toISOString();
+    if (b.op === "ask") {
+      let t = "Okay."; for (const [re, txt] of (cfg.replies || [])) if (new RegExp(re, "i").test(b.text)) { t = txt; break; }
+      r.push({ id, thread: b.thread, role: "user", text: b.text, created_at: now, context: b.context || null, meta: {} });
+      r.push({ id: id + 1, thread: b.thread, role: "assistant", text: t, created_at: now, reply_to: id, meta: {} }); saveRows(r);
+      return out(200, { id, reply: t, reply_id: id + 1, at: now, by: "api" });
+    }
+    if (b.op === "voice") {
+      fake.voiceCalls = (fake.voiceCalls || 0) + 1;
+      if (cfg.voiceFail && fake.voiceCalls <= cfg.voiceFail) return out(500, { error: "save failed" });
+      const path = String(b.path || ""), thread = String(b.thread || "");
+      if (!/^[0-9a-f-]{36}$/i.test(thread) || !path.startsWith(fake.who + "/") || !/^\w+\/\d{4}-\d{2}-\d{2}\/\d{4}-chat-speaking\.\w+$/.test(path)) return out(400, { error: "bad request" });
+      const secs = Math.max(1, Math.min(600, Math.round(Number(b.secs) || 0)));
+      const text = "🎤 Spoke " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + " · marked tonight";
+      r.push({ id, thread, role: "user", text, created_at: now, context: null, meta: { voice: { path, secs } }, status: "done" }); saveRows(r);
+      return out(200, { id, at: now, text });
+    }
+    return out(200, { ok: true });   // warm, block, feedback, fallback
+  };
+  /* A phone that can record: stand-ins for the microphone and the recorder (one small Blob when it stops) */
+  if (cfg.noRecorder) { try { delete window.MediaRecorder; } catch (e) {} }
+  else if (cfg.voice) {
+    const md = navigator.mediaDevices || (Object.defineProperty(navigator, "mediaDevices", { value: {}, configurable: true }), navigator.mediaDevices), type = cfg.mime || "audio/webm";
+    md.getUserMedia = async c => { fake.mic.push(c); if (cfg.micDelay) await sleep(cfg.micDelay); if (cfg.micDenied) throw new DOMException("Permission denied", "NotAllowedError"); return { getTracks: () => [{ stop() { fake.tracksStopped++; } }] }; };
+    window.MediaRecorder = class {
+      static isTypeSupported(t) { return t === type; }
+      constructor(s, o) { this.mimeType = (o && o.mimeType) || type; this.state = "inactive"; fake.recorders++; }
+      start() { this.state = "recording"; } pause() { this.state = "paused"; } resume() { this.state = "recording"; }
+      stop() { if (this.state === "inactive") return; this.state = "inactive"; if (this.ondataavailable) this.ondataavailable({ data: new Blob([new Uint8Array(64)], { type: this.mimeType }) }); setTimeout(() => this.onstop && this.onstop({}), 0); } };
+  }
 })();
 """
 
@@ -98,7 +145,7 @@ class Open:
     def __init__(self, browser, base, cfg, scheme="light", size=(360, 780), scale=1):
         self.ctx = browser.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=scale, color_scheme=scheme,
                                        reduced_motion="reduce", service_workers="block")
-        self.errors, self.warnings, self.uploads, self.stray = [], [], [], []
+        self.errors, self.warnings, self.uploads, self.stray, self.audio = [], [], [], [], []
         cfg = dict(cfg); seed = dict(BASE_SEED); seed.update(cfg.get("seed", {}))
         if cfg.get("who") or cfg.get("signedInKey"): seed["sb-%s-auth-token" % SB_REF] = "{}"
         cfg["seed"] = seed; cfg["tokenKey"] = "sb-%s-auth-token" % SB_REF
@@ -108,7 +155,10 @@ class Open:
             if u.startswith(base): return r.continue_()
             if "cdn.jsdelivr.net" in u: return r.fulfill(status=200, content_type="application/javascript", body="")
             if "fonts.googleapis.com" in u or "fonts.gstatic.com" in u: return r.fulfill(status=200, content_type="text/css", body="")
-            if "/storage/v1/object/" in u: self.uploads.append((u, r.request.post_data))
+            if "-speaking." in u:                                   # a recording: the Speak step's, or a voice turn's
+                self.audio.append((u.split("/storage/v1/object/english/", 1)[-1], r.request.headers.get("content-type")))
+                if "-chat-speaking." in u and len(self.audio) <= cfg.get("uploadFail", 0): return r.abort("failed")
+            elif "/storage/v1/object/" in u: self.uploads.append((u, r.request.post_data))
             else: self.stray.append(u)
             return r.fulfill(status=200, content_type="application/json", body="{}")
         self.ctx.route("**/*", route)
@@ -258,8 +308,10 @@ for _s in (sys.stdout, sys.stderr):
 def check(name, ok, detail=""):
     RESULTS.append((name, bool(ok), detail)); print(("PASS  " if ok else "FAIL  ") + name + (("  | " + detail) if detail and (not ok or "-v" in sys.argv) else ""), flush=True)
 
-def no_errors(name, o):
-    check(name + ": no console errors", not o.errors, "; ".join(o.errors[:3]))
+def no_errors(name, o, allow=()):
+    """No console errors; `allow` names ones the case caused on purpose (an upload it aborted), and says so."""
+    bad = [e for e in o.errors if not any(a in e for a in allow)]
+    check(name + ": no console errors" + (" (except the %s we caused on purpose)" % " / ".join(allow) if allow else ""), not bad, "; ".join(bad[:3]))
 
 def wait_card(page, text, timeout=8000):
     page.wait_for_function("t => document.querySelector('#app .card') && document.querySelector('#app .card').innerText.includes(t)", arg=text, timeout=timeout)
@@ -504,7 +556,213 @@ def case_k(browser, base):
     check("k2: the text says two checks, and no writing task or missing speak text shows", "Two quick checks" in w.text("check") and "undefined" not in w.text("speak"))
     o.close()
 
-CASES = [case_a, case_b, case_c, case_d, case_d3, case_e, case_f, case_g, case_h, case_i, case_j, case_j4, case_k]
+# ---------------------------------------------------------------- Ask: notes, a voice turn, today's rule
+ASK_SEED = {"eq-profile-piyus": {"done": True, "skipped": True}, "eq-tip-tag": "1"}   # no first-open questions, no tip row
+CHIPS3 = ["5 more on this", "A new topic", "Notes for today"]
+NOTES = ["Never is before a plain verb ✓ it drives me.", "✓ I believe in hard work.", "✗ I am believe in hard work.", "Word: ambition"]
+THREAD = "11111111-2222-4333-8444-555555555555"
+VOICE_PATH = re.compile(r"^piyus/\d{4}-\d{2}-\d{2}/\d{4}-chat-speaking\.\w+$")
+
+def notes_reply(items, lead="Here are your notes."): return lead + "\n<block>" + json.dumps({"kind": "notes", "items": items}, ensure_ascii=False) + "</block>"
+REPLIES = [["^Practise my weak spot", "One slip so far.\n<chips>" + json.dumps(CHIPS3) + "</chips>"], ["^Notes for today", notes_reply(NOTES)]]
+
+def ask_cfg(**kw): return dict({"who": "piyus", "plans": {}, "voice": True, "seed": ASK_SEED, "replies": REPLIES}, **kw)
+def open_ask(page):
+    page.locator("#tabs").get_by_role("button", name="Ask", exact=True).click(); page.locator("#chatin").wait_for()
+def tap_mic(page): page.get_by_role("button", name="Record a voice message", exact=True).click(); page.locator(".vbox").wait_for()
+def tap_stop(page): page.get_by_role("button", name="Stop and send", exact=True).click()
+def posts(o, op): return [p for p in o.fake("chatPosts") if p["op"] == op]
+def toast_text(page): return page.locator("#toast .toast").inner_text()
+def type_and_send(page, text): page.fill("#chatin", text); page.get_by_role("button", name="Send", exact=True).click()
+def absent(page, *words):
+    t = body_text(page); return not [w for w in words if w in t]
+def notes_card(page): return page.locator("#app .blk").filter(has=page.locator(".tag", has_text="Your notes"))
+
+def case_n(browser, base):
+    """A tutor reply with a notes block: the card, then the set-review chips that lead to it."""
+    o = Open(browser, base, ask_cfg(), scale=2); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page)
+    page.get_by_role("button", name="Practise my weak spot", exact=True).click()
+    page.get_by_role("button", name="Notes for today", exact=True).wait_for()
+    chips = page.locator("#app .sugs .chip").all_inner_texts()
+    check("n: after a set review the tutor's chips (5 more on this, A new topic, Notes for today) are offered", chips == CHIPS3, str(chips))
+    page.get_by_role("button", name="Notes for today", exact=True).click()
+    card = notes_card(page); card.wait_for()
+    check("n: tapping a chip sends its label as the question", posts(o, "ask")[-1]["text"] == "Notes for today", str(posts(o, "ask")[-1]["text"]))
+    plain, exs = card.locator(".bnote > .msg:not(.ex)").all_inner_texts(), card.locator(".bnote > .msg.ex").all_inner_texts()
+    check("n: the notes card has the tag Your notes, one block per note, each example on its own line as an example line (✓ or ✗ drawn as an icon), and the caption",
+          card.locator(".tag").inner_text() == "Your notes" and card.locator(".bnote").count() == 4 and plain == ["Never is before a plain verb", "Word: ambition"]
+          and exs == ["it drives me.", "I believe in hard work.", "I am believe in hard work."] and card.locator(".bmark.ok").count() == 2 and card.locator(".bmark.no").count() == 1
+          and card.locator(".caption").inner_text() == "Kept for tomorrow's session.", str((plain, exs)))
+    check("n: no undefined / null / NaN / [object Object] on the screen", not BAD.search(body_text(page)))
+    check("n: notes need no taps: no block result is posted, and the box is not asking for an answer", not posts(o, "block") and page.locator("#chatin").get_attribute("placeholder") == "Ask anything about English")
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(200); shot_pair("chat-notes")(page)
+    no_errors("n", o); o.close()
+
+def case_n2(browser, base):
+    """Notes that are too many, too long, empty or not a list."""
+    replies = [["^edge many", notes_reply(["note %d" % i for i in range(1, 11)] + ["", "   "])], ["^edge long", notes_reply(["x" * 300, "short"])],
+               ["^edge none", notes_reply(["", "  "])], ["^edge junk", 'Plain text.\n<block>{"kind":"notes","items":"not a list"}</block>']]
+    o = Open(browser, base, ask_cfg(replies=replies)); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page)
+    def ask(text):
+        n = notes_card(page).count(); type_and_send(page, text); page.wait_for_function("() => !CHAT.busy"); return n
+    ask("edge many"); texts = notes_card(page).last.locator(".bnote").all_inner_texts()
+    check("n2: more than eight notes: the first eight, blank ones dropped", texts == ["note %d" % i for i in range(1, 9)], str(texts))
+    ask("edge long"); lens = [len(t) for t in notes_card(page).last.locator(".bnote").all_inner_texts()]
+    check("n2: a note is cut at 200 characters", lens == [200, 5], str(lens))
+    n = ask("edge none"); n2 = ask("edge junk")
+    check("n2: notes with nothing in them, or not a list, show no card and no raw JSON, and the reply's own line stays", notes_card(page).count() == 2 and absent(page, '"kind"', "items", "<block>") and "Plain text." in body_text(page), body_text(page)[-300:])
+    no_errors("n2", o); o.close()
+
+def case_r(browser, base):
+    """Today's rule as a way in: first chip with a plan, none without."""
+    o = Open(browser, base, ask_cfg(plans={"piyus": plan_row()}), scale=2); page = o.go(); wait_card(page, PLAN_TITLE); open_ask(page)
+    check("r: a brand-new chat opens at once (not stuck on Opening your chat)", "Opening your chat" not in body_text(page) and page.locator("#app .sugs .chip").count() == 4)
+    chips = page.locator("#app .sugs .chip").all_inner_texts()
+    check("r: with a plan applied, Today's rule: <lesson title> is the first chip, then the usual three", chips == ["Today's rule: " + PLAN_TITLE, "Practise my weak spot", "Explain my last mistake", "Check my sentence:"], str(chips))
+    shot_pair("chat-chip")(page)
+    page.locator("#app .sugs .chip").first.click(); page.wait_for_function("() => !CHAT.busy")
+    ask = posts(o, "ask")
+    check("r: tapping it asks for ten questions on the rule (op ask, the text the function sizes as a set of 10)", len(ask) == 1 and ask[0]["text"] == "10 questions on today's rule: " + PLAN_TITLE, str([a["text"] for a in ask]))
+    no_errors("r", o); o.close()
+    o = Open(browser, base, ask_cfg()); page = o.go(); page.wait_for_function("window.__fake.planCalls.length > 0"); page.wait_for_timeout(300); open_ask(page)
+    chips = page.locator("#app .sugs .chip").all_inner_texts()
+    check("r: with no plan there is no such chip (the usual three)", chips == ["Practise my weak spot", "Explain my last mistake", "Check my sentence:"], str(chips))
+    no_errors("r2", o); o.close()
+
+def case_v(browser, base):
+    """A voice turn: the mic, the recording, the upload, the one post, the bubble; then a reload."""
+    o = Open(browser, base, ask_cfg(chatDelay=2500), scale=2); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page)
+    check("v: the mic sits beside Send (signed in, on a phone that can record)", page.get_by_role("button", name="Record a voice message", exact=True).count() == 1 and page.get_by_role("button", name="Send", exact=True).count() == 1)
+    tap_mic(page); clock = page.locator(".vbox b")
+    check("v: recording: the clock and Stop take the text box's place, and the mic was asked for audio once",
+          page.locator("#chatin").count() == 0 and page.get_by_role("button", name="Stop and send", exact=True).count() == 1 and re.fullmatch(r"0:0\d", clock.inner_text()) and o.fake("mic") == [{"audio": True}], clock.inner_text())
+    page.wait_for_timeout(1300); shot_pair("chat-recording")(page); page.wait_for_timeout(3600)
+    c = clock.inner_text()
+    check("v: the clock counts the wall clock (about five seconds in)", re.fullmatch(r"0:0[4-9]", c), c)
+    tap_stop(page); bubble = page.locator("#app .mrow.me .msg", has_text="Spoke"); bubble.wait_for()
+    voice = posts(o, "voice"); secs = voice[0]["secs"] if voice else 0
+    check("v: one upload, to <who>/<date>/<HHMM>-chat-speaking.<ext>, as audio", len(o.audio) == 1 and VOICE_PATH.match(o.audio[0][0]) and o.audio[0][1] == "audio/webm", str(o.audio))
+    check("v: one op voice post: the same path, this chat's thread, secs of at least 3, and nothing asked of the tutor",
+          len(voice) == 1 and voice[0]["path"] == o.audio[0][0] and re.fullmatch(r"[0-9a-f-]{36}", voice[0]["thread"]) and secs >= 3 and not posts(o, "ask"), json.dumps(voice))
+    check("v: the learner's bubble shows the returned text, as a normal learner bubble", bubble.inner_text() == "🎤 Spoke 0:%02d · marked tonight" % secs and bubble.count() == 1, bubble.inner_text())
+    check("v: no Resend and no Not answered anywhere; the microphone and the timers were released", absent(page, "Resend", "Not answered") and o.fake("tracksStopped") >= 1 and page.evaluate("timers.length") == 0)
+    cache = (o.ls("eq-chat-cache") or {}).get("msgs", [{}])[-1]
+    check("v: the row is kept in the copy on the phone, marked as a voice row", (cache.get("voice") or {}).get("path") == voice[0]["path"] and cache.get("id"), str(cache))
+    shot_pair("chat-voice")(page)
+    page.reload(wait_until="domcontentloaded"); page.locator("#app .card").first.wait_for()
+    page.locator("#tabs").get_by_role("button", name="Ask", exact=True).click(); bubble.wait_for()
+    check("v: after a reload the thread opens from the copy on the phone, voice bubble and no Resend, while the server is still away",
+          bubble.count() == 1 and absent(page, "Resend", "Not answered") and not page.evaluate("CHAT.synced"))
+    page.wait_for_function("CHAT.synced === true", timeout=8000); page.wait_for_timeout(300)
+    ops = [p["op"] for p in (o.ls("__chatposts") or [])]
+    check("v: and once the server's copy arrives (the row has meta.voice and no reply): the same bubble, no Resend, no fallback and no ask, ever",
+          bubble.count() == 1 and page.evaluate("CHAT.msgs.map(m => !!m.voice)") == [True] and absent(page, "Resend", "Not answered") and ops.count("voice") == 1 and "ask" not in ops and "fallback" not in ops, str(ops))
+    no_errors("v", o); o.close()
+
+def case_v2(browser, base):
+    """The copy on the phone may carry a failed mark: a text message keeps its Resend, a voice row never gets one."""
+    at = datetime.datetime.now().astimezone().isoformat()
+    text_row = {"role": "user", "text": "Explain my last mistake", "at": at, "failed": "Not answered.", "input": "quick", "ctx": None, "extra": {}}
+    voice_row = {"id": 301, "role": "user", "text": "🎤 Spoke 0:42 · marked tonight", "at": at, "voice": {"path": "piyus/%s/0900-chat-speaking.webm" % TODAY, "secs": 42}, "failed": "Not answered."}
+    seed = dict(ASK_SEED, **{"eq-chat-thread": THREAD, "eq-chat-cache": {"thread": THREAD, "msgs": [text_row, voice_row], "blk": {}, "fb": {}}})
+    o = Open(browser, base, ask_cfg(chatDelay=6000, seed=seed)); page = o.go(); page.locator("#app .card").first.wait_for()
+    page.locator("#tabs").get_by_role("button", name="Ask", exact=True).click(); page.locator("#app .mrow.me .msg", has_text="Spoke").wait_for(); t = body_text(page)
+    check("v2: a text message that went unanswered still shows Not answered and Resend, once (unchanged)", t.count("Resend") == 1 and t.count("Not answered.") == 1 and t.index("Resend") < t.index("Spoke"), t)
+    check("v2: the voice row beside it, though its copy carries the same mark, has none: no Not answered, no Resend, no time hidden", page.locator("#app .failrow").count() == 1 and page.locator("#app .mtime").count() >= 1)
+    page.get_by_role("button", name="Resend", exact=True).click(); page.wait_for_function("() => !CHAT.busy")
+    asks = [a["text"] for a in posts(o, "ask")]
+    check("v2: Resend sends the text message, never the voice row's text", asks == ["Explain my last mistake"], str(asks))
+    no_errors("v2", o); o.close()
+
+def case_v3(browser, base):
+    """Too short, mic refused, a phone that cannot record."""
+    o = Open(browser, base, ask_cfg()); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page)
+    tap_mic(page); page.wait_for_timeout(800); tap_stop(page); page.locator("#toast .toast").wait_for()
+    check("v3: under 3 s is discarded with the toast Too short: hold on and speak for a few seconds", toast_text(page) == "Too short: hold on and speak for a few seconds", toast_text(page))
+    page.wait_for_timeout(300)
+    check("v3: nothing was uploaded or posted, and the box is back", not o.audio and not posts(o, "voice") and page.locator("#chatin").count() == 1 and page.locator(".vbox").count() == 0 and page.evaluate("CHAT.voice") is None)
+    no_errors("v3", o); o.close()
+    o = Open(browser, base, ask_cfg(micDenied=True)); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page)
+    page.get_by_role("button", name="Record a voice message", exact=True).click(); page.locator("#toast .toast").wait_for()
+    check("v3: a refused mic gives the toast Microphone blocked: allow it to speak here, and no recording state", toast_text(page) == "Microphone blocked: allow it to speak here" and page.locator(".vbox").count() == 0 and page.locator("#chatin").count() == 1 and not o.audio, toast_text(page))
+    check("v3: the refusal is a failure toast (it stays until acted on)", "bad" in page.locator("#toast .toast").get_attribute("class"))
+    no_errors("v3b", o); o.close()
+    o = Open(browser, base, ask_cfg(noRecorder=True)); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page)
+    check("v3: a phone without MediaRecorder has no mic button", page.get_by_role("button", name="Record a voice message").count() == 0 and page.get_by_role("button", name="Send", exact=True).count() == 1)
+    no_errors("v3c", o); o.close()
+    o = Open(browser, base, ask_cfg(seed={"eq-tip-tag": "1"})); page = o.go(); page.locator("#app .card").first.wait_for()
+    page.locator("#tabs").get_by_role("button", name="Ask", exact=True).click(); page.locator("#app .blk").first.wait_for()
+    check("v3: during the first-open questions there is no mic (the intake is not cut short)", page.get_by_role("button", name="Record a voice message").count() == 0 and "English tutor" in body_text(page))
+    no_errors("v3d", o); o.close()
+    o = Open(browser, base, ask_cfg(micDelay=1500)); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page)
+    page.get_by_role("button", name="Record a voice message", exact=True).click()
+    check("v3: while the phone is still asking, the mic cannot be tapped twice", page.get_by_role("button", name="Record a voice message", exact=True).is_disabled())
+    page.locator("#tabs").get_by_role("button", name="Today", exact=True).click(); page.wait_for_timeout(2200)
+    check("v3: leaving Ask while the phone asks for the microphone: when it answers nothing records, and the microphone is let go",
+          o.fake("recorders") == 0 and o.fake("tracksStopped") == 1 and page.evaluate("CHAT.voice") is None and page.evaluate("timers.length") == 0)
+    no_errors("v3e", o); o.close()
+
+def case_v4(browser, base):
+    """A recording that does not get through is kept, with Try again that sends the same one."""
+    def record(page, ms=3400): tap_mic(page); page.wait_for_timeout(ms); tap_stop(page)
+    # the post fails once: the upload is not repeated
+    o = Open(browser, base, ask_cfg(voiceFail=1)); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page); record(page)
+    fail = page.locator("#app .failrow"); fail.wait_for(); page.locator("#toast .toast.bad").wait_for()
+    check("v4: a failed post shows Not sent (kept on this phone) with Try again, inline and as a failure toast; no bubble yet",
+          "Not sent. The recording is kept on this phone." in fail.inner_text() and page.get_by_role("button", name="Try again", exact=True).count() == 2 and "Try again" in page.locator("#toast .toast").inner_text()
+          and page.locator("#app .mrow.me").count() == 0 and page.evaluate("CHAT.voice.st") == "fail", fail.inner_text())
+    page.locator("#app .failrow").get_by_role("button", name="Try again", exact=True).click(); page.locator("#app .mrow.me .msg", has_text="Spoke").wait_for()
+    check("v4: Try again posts the same recording again without uploading it twice, and the bubble appears", len(o.audio) == 1 and len(posts(o, "voice")) == 2 and posts(o, "voice")[0]["path"] == posts(o, "voice")[1]["path"] and page.locator("#app .failrow").count() == 0 and page.evaluate("CHAT.voice") is None,
+          "%d uploads, %d posts" % (len(o.audio), len(posts(o, "voice"))))
+    no_errors("v4", o); o.close()
+    # the upload fails once: Try again uploads the same file to the same path, then posts
+    o = Open(browser, base, ask_cfg(uploadFail=1)); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page); record(page)
+    page.locator("#app .failrow").wait_for()
+    check("v4: a failed upload posts nothing and keeps the recording", len(o.audio) == 1 and not posts(o, "voice") and page.evaluate("CHAT.voice.st") == "fail" and page.evaluate("!!CHAT.voice.blob"))
+    page.locator("#app .failrow").get_by_role("button", name="Try again", exact=True).click(); page.locator("#app .mrow.me .msg", has_text="Spoke").wait_for()
+    check("v4: Try again uploads the same file to the same path, then posts once", len(o.audio) == 2 and o.audio[0][0] == o.audio[1][0] and len(posts(o, "voice")) == 1 and posts(o, "voice")[0]["path"] == o.audio[1][0], str(o.audio))
+    no_errors("v4b", o, allow=("net::ERR_FAILED",)); o.close()   # Chrome logs the upload this case aborts on purpose
+    # Discard lets it go, on purpose
+    o = Open(browser, base, ask_cfg(voiceFail=9)); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page); record(page)
+    page.locator("#app .failrow").wait_for(); page.locator("#app .failrow").get_by_role("button", name="Discard", exact=True).click()
+    check("v4: Discard drops it: no row, the box is back, nothing more is sent", page.locator("#app .failrow").count() == 0 and page.locator("#chatin").count() == 1 and len(posts(o, "voice")) == 1 and page.evaluate("CHAT.voice") is None)
+    no_errors("v4c", o); o.close()
+
+def case_v5(browser, base):
+    """Sixty seconds stops it; leaving the chat while it records stops it and sends it (as the Speak step does); the file ending follows the phone."""
+    o = Open(browser, base, ask_cfg()); page = o.page; page.clock.install(); page.goto(base + "/index.html", wait_until="domcontentloaded")
+    page.locator("#app .card").first.wait_for(); open_ask(page); tap_mic(page); page.clock.run_for(30000)
+    check("v5: at 30 s the clock reads 0:30 and it is still recording", page.locator(".vbox b").inner_text() == "0:30" and page.evaluate("rec.state") == "recording")
+    page.clock.run_for(31000); page.locator("#app .mrow.me .msg", has_text="Spoke").wait_for(timeout=8000)
+    voice = posts(o, "voice")
+    check("v5: at 60 s it stops by itself and is sent as 1:00", len(voice) == 1 and voice[0]["secs"] == 60 and page.locator("#app .mrow.me .msg").first.inner_text() == "🎤 Spoke 1:00 · marked tonight" and len(o.audio) == 1, json.dumps(voice))
+    no_errors("v5", o); o.close()
+    o = Open(browser, base, ask_cfg(mime="audio/mp4")); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page); tap_mic(page); page.wait_for_timeout(3400)
+    page.locator("#tabs").get_by_role("button", name="Today", exact=True).click(); page.wait_for_function("window.__fake.chatPosts.some(p => p.op === 'voice')")
+    check("v5: leaving Ask while recording stops it and sends it (3 s or more), once, and releases the microphone",
+          len(posts(o, "voice")) == 1 and posts(o, "voice")[0]["secs"] >= 3 and len(o.audio) == 1 and o.fake("tracksStopped") == 1 and page.evaluate("timers.length") == 0 and page.evaluate("rec.state") == "inactive")
+    check("v5: the file ending follows the phone's type (audio/mp4 gives .m4a)", o.audio[0][0].endswith("-chat-speaking.m4a") and o.audio[0][1] == "audio/mp4", str(o.audio))
+    page.locator("#tabs").get_by_role("button", name="Ask", exact=True).click(); page.locator("#app .mrow.me .msg", has_text="Spoke").wait_for()
+    check("v5: back in Ask the bubble is there, no Resend", absent(page, "Resend", "Not answered"))
+    no_errors("v5b", o); o.close()
+    o = Open(browser, base, ask_cfg()); page = o.go(); page.locator("#app .card").first.wait_for(); open_ask(page); tap_mic(page); page.wait_for_timeout(3400)
+    thread = page.evaluate("CHAT.voice.thread"); page.get_by_role("button", name="New chat", exact=True).click(); page.wait_for_function("window.__fake.chatPosts.some(p => p.op === 'voice')")
+    check("v5: New chat while recording stops it and sends it to the chat it was made in; the new chat is empty and not recording",
+          posts(o, "voice")[0]["thread"] == thread and page.evaluate("CHAT.thread") is None and page.locator("#chatin").count() == 1 and page.locator(".vbox").count() == 0 and "Hello, Piyus." in body_text(page), str(posts(o, "voice")))
+    no_errors("v5c", o); o.close()
+
+def case_sp(browser, base):
+    """The Speak step still records and uploads (it shares the recorder's type and file ending with a voice turn)."""
+    s = started(); s.update(step=6, maxStep=6, inflow=True)
+    for mime, ext in (("audio/webm", "webm"), ("audio/mp4", "m4a")):
+        o = Open(browser, base, {"who": "piyus", "plans": {}, "voice": True, "mime": mime, "seed": {"eq4": s}}); page = o.go()
+        page.get_by_role("button", name="Record", exact=True).click(); page.get_by_role("button", name="Stop", exact=True).wait_for(); page.wait_for_timeout(1200)
+        page.get_by_role("button", name="Stop", exact=True).click(); page.wait_for_function("document.body.innerText.includes('Sent ✓')")
+        check("sp: the Speak step uploads <who>/<date>/<HHMM>-speaking.%s as %s and says Sent" % (ext, mime), len(o.audio) == 1 and re.fullmatch(r"piyus/\d{4}-\d{2}-\d{2}/\d{4}-speaking\.%s" % ext, o.audio[0][0]) and o.audio[0][1] == mime, str(o.audio))
+        no_errors("sp " + ext, o); o.close()
+
+CASES = [case_a, case_b, case_c, case_d, case_d3, case_e, case_f, case_g, case_h, case_i, case_j, case_j4, case_k,
+         case_n, case_n2, case_r, case_v, case_v2, case_v3, case_v4, case_v5, case_sp]
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--root", default=str(HERE.parent)); ap.add_argument("--transcript"); ap.add_argument("--only"); ap.add_argument("-v", action="store_true")
